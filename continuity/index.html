@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curve continuity simulator: G0, G1, C1, G2 and G3</title>
+<meta name="claude:search" content="An interactive curve continuity simulator: two Bézier curves meet at a joint, and students choose the continuity at the joint (none, G0, G1, C1, G2 or G3). The simulator keeps the control points obeying the condition with beta-constraint shape parameters while students drag, and shows curvature combs, a curvature graph, the rate of change of curvature, a moving osculating circle and parameter dots, with a checklist of which conditions hold. Includes classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive curve continuity simulator: join two Bézier curves with G0, G1, C1, G2 or G3 continuity, drag the control points, and see the difference in curvature combs, curvature graphs and the osculating circle. With classroom exercises.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/continuity/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Curve continuity simulator: G0, G1, C1, G2 and G3">
+<meta property="og:description" content="Join two Bézier curves with G0, G1, C1, G2 or G3 continuity and see the difference in curvature combs and curvature graphs. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/continuity/">
+<meta property="og:image" content="https://spline-simulator.com/continuity/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two Bézier curves joined with a curvature comb">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Curve continuity simulator">
+<meta name="twitter:description" content="G0, G1, C1, G2 and G3 joins between Bézier curves, with curvature combs and graphs.">
+<meta name="twitter:image" content="https://spline-simulator.com/continuity/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+<style>
+#kg,#dg{width:100%;height:230px;display:block;touch-action:none;user-select:none}
+.gw{display:grid;gap:6px}
+.gw h3{margin:10px 0 0;font-size:16px}
+.cb{fill:none;stroke-width:1.1;opacity:.55}
+.cbo{fill:none;stroke-width:1.8;opacity:.9}
+.trk{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:3 5}
+.tan{stroke:var(--acc);stroke-width:1.5;stroke-dasharray:8 6;opacity:.7}
+.osc{fill:none;stroke:var(--acc);stroke-width:2;opacity:.85}
+.lkd{stroke:var(--bg);stroke-width:2.5}
+.ck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.ck div{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font:700 15px "Red Hat Display",system-ui,sans-serif}
+.ck div small{display:block;font:500 12px "Red Hat Text",system-ui,sans-serif;color:var(--mute)}
+.ck .y{border-color:#13a89e;background:color-mix(in srgb,#13a89e 14%,transparent)}
+.ck .y small{color:inherit}
+.ck .n{opacity:.55}
+.bs .ws{grid-template-columns:36px minmax(0,1fr) 58px}
+.bs .ws.off{opacity:.35}
+.lvx{display:grid;gap:12px}
+.lvx>div{border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.lvx>div.off{opacity:.4}
+.lvx h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:10px}
+.lvx h3 span{font:500 13px "Red Hat Text",system-ui,sans-serif;color:var(--mute)}
+.lvx .eq{font-size:16px;line-height:2;white-space:normal}
+.lvx .terms{margin:4px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.key i.sq{border-radius:2px}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline simulators</a>
+  <div class="lk"><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../nurbs/">NURBS</a><a href="../continuity/" aria-current="page">Continuity</a></div>
+</div></nav>
+<header class="band"><div class="in">
+  <h1>Curve continuity simulator</h1>
+  <p>Two Bézier curves meet at a joint: curve A (blue, points P<sub>i</sub>) ends where curve B (orange, points Q<sub>i</sub>) begins. Choose how smooth the joint must be, then drag the points. The simulator moves the points next to the joint so the condition always holds, and the curvature comb and graphs show what each level of smoothness really means.</p>
+  <div class="bar">
+    <div class="grp"><span class="lab">Continuity at the joint</span><div class="row" id="lv"><button data-v="none">None</button><button data-v="G0">G0</button><button data-v="G1">G1</button><button data-v="C1">C1</button><button data-v="G2">G2</button><button data-v="G3">G3</button></div></div>
+    <div class="grp"><span class="lab">Degree of A</span><div class="row" id="da"><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button></div></div>
+    <div class="grp"><span class="lab">Degree of B</span><div class="row" id="dbb"><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button></div></div>
+    <div class="grp"><span class="lab">Show</span><div class="row"><button id="cm" aria-pressed="true">Curvature comb</button><button id="oc" aria-pressed="true">Osculating circle</button><button id="pd" aria-pressed="false">Parameter dots</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <svg id="cv" aria-label="Two Bézier curves joined at a point, with their control points"></svg>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="u" class="hint" style="margin:0">Travel along A then B</label><input id="u" type="range" min="0" max="2000" value="800"><output id="uo"></output></div>
+    <div class="key"><span><i style="background:#3a6ee8"></i>Curve A, free point</span><span><i style="background:#f08a24"></i>Curve B, free point</span><span><i class="sq" style="background:#f08a24;transform:rotate(45deg)"></i>Slides along its dotted track</span><span><i class="sq" style="background:var(--mute)"></i>Fixed by the condition</span></div>
+    <p class="hint" id="lvh"></p>
+  </div>
+  <div class="side">
+    <h3>At the joint</h3>
+    <div class="terms" id="jt"></div>
+    <h3>Conditions that hold</h3>
+    <div class="ck" id="ck"></div>
+    <div id="bsw"><hr><h3>Shape values</h3>
+      <p class="hint" style="margin:0 0 8px">Each β reshapes curve B without breaking the joint. β<sub>1</sub> is the speed ratio; β<sub>2</sub> and β<sub>3</sub> slide Q<sub>2</sub> and Q<sub>3</sub> parallel to the tangent.</p>
+      <div class="bs" id="bs"></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Curvature along the curve</h2><p>Both curves are drawn against arc length s, so the joint (dashed line) sits where A ends. G1 lets curvature <b>jump</b> at the joint. G2 joins it, but the graph may have a <b>kink</b>. G3 also matches the slope dκ/ds, so the graph passes through <b>smoothly</b>. Click a graph to move the travelling point.</p></div></div>
+  <div class="gw">
+    <h3>Curvature κ (1 / radius)</h3>
+    <svg id="kg" aria-label="Graph of curvature against arc length"></svg>
+    <h3>Rate of change of curvature dκ/ds</h3>
+    <svg id="dg" aria-label="Graph of the rate of change of curvature against arc length"></svg>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <div class="hd2"><div><h2>How the joint is enforced</h2><p>Each level adds one equation, and each equation fixes one more point of curve B next to the joint. The shape values β<sub>1</sub>, β<sub>2</sub>, β<sub>3</sub> come from reparametrizing B; they are the "beta-constraints" of Barsky and DeRose. Numbers update as you drag; coordinates run 0 to 1.6 across and 0 to 1 upward.</p></div></div>
+  <div class="lvx" id="eqs"></div>
+</div></section>
+
+<section class="band" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Continuity is easiest to understand by breaking it. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
+  <div class="use">
+    <div><h3>Lecture demo</h3><p>Start at G1 with the comb on. Students see a smooth-looking curve, then the comb and the κ graph reveal the jump. Step up to G2 and G3 and watch the jump become a kink and then disappear.</p></div>
+    <div><h3>Lab</h3><p>Pairs work through the exercises below, writing a prediction before they touch the simulator and explaining any mismatch.</p></div>
+    <div><h3>Bridge to design</h3><p>Finish with the last two exercises, on cubic B-splines and on why car-body designers ask for G2 or G3 surfaces.</p></div>
+  </div>
+  <div class="ex">
+    <article>
+      <h3>G0 is only touching</h3>
+      <p><b>Set up:</b> G0, comb on.</p>
+      <p><b>Ask:</b> Drag P<sub>n−1</sub> and Q<sub>1</sub>. What can the joint look like? Which conditions in the checklist pass?</p>
+      <details><summary>Answer</summary><p>Only G0: the curves share a point, but they may meet at any angle, so the joint can be a sharp corner. The tangent angle in the readout can take any value.</p></details>
+    </article>
+    <article>
+      <h3>G1 but not C1</h3>
+      <p><b>Set up:</b> G1, parameter dots on.</p>
+      <p><b>Ask:</b> Drag Q<sub>1</sub> along the dashed tangent line. What stays the same, what changes, and what happens to the parameter dots at the joint?</p>
+      <details><summary>Answer</summary><p>The tangent direction stays matched, so G1 always holds. The speed ratio β<sub>1</sub> = |B′(0)| / |A′(1)| changes, and C1 passes only when β<sub>1</sub> = 1. With β<sub>1</sub> ≠ 1 the dots bunch up or spread out at the joint: the curve is smooth as a shape, but its parametrization changes speed suddenly.</p></details>
+    </article>
+    <article>
+      <h3>The hidden jump</h3>
+      <p><b>Set up:</b> G1, comb on, osculating circle on. Press Play.</p>
+      <p><b>Ask:</b> The curve looks smooth. What do the comb, the κ graph and the circle do at the joint?</p>
+      <details><summary>Answer</summary><p>The comb's spines change length suddenly, the κ graph jumps, and the osculating circle changes size instantly as the point crosses the joint. A car driven along this road would need its steering wheel turned instantly at the joint. A reflection on a G1 surface shows a visible break for the same reason.</p></details>
+    </article>
+    <article>
+      <h3>From G1 to G2</h3>
+      <p><b>Set up:</b> G2, any degrees.</p>
+      <p><b>Ask:</b> Which point does G2 add to the locked set? Drag it: along which line can it move, and why does that keep the curvature the same?</p>
+      <details><summary>Answer</summary><p>Q<sub>2</sub>. At the start of B, κ<sub>B</sub>(0) = ((m − 1) / m) · h / |Q<sub>1</sub> − Q<sub>0</sub>|², where h is the distance of Q<sub>2</sub> from the tangent line. Matching κ<sub>A</sub>(1) fixes h, so Q<sub>2</sub> may only slide parallel to the tangent. That slide is the shape value β<sub>2</sub>.</p></details>
+    </article>
+    <article>
+      <h3>Kink or smooth?</h3>
+      <p><b>Set up:</b> G2, then G3. Watch the κ graph at the dashed line.</p>
+      <p><b>Ask:</b> In G2 the two pieces of the κ graph meet. What more does G3 ask for? Read dκ/ds from the lower graph.</p>
+      <details><summary>Answer</summary><p>G3 also matches dκ/ds, the slope of the κ graph with respect to arc length. In G2 the graph is continuous but usually has a corner (a kink). In G3 the corner disappears and the two slopes in the lower graph meet too.</p></details>
+    </article>
+    <article>
+      <h3>No points left</h3>
+      <p><b>Set up:</b> G3, degree of B = 3.</p>
+      <p><b>Ask:</b> Which points of B can you still drag freely? What changes when you raise B to degree 4 or 5?</p>
+      <details><summary>Answer</summary><p>None: G3 fixes Q<sub>0</sub>, Q<sub>1</sub>, Q<sub>2</sub> and Q<sub>3</sub>, and a cubic has only four points. Its shape is set entirely by A and the three β values. Each extra degree adds one free point at the far end. In general, G<sup>k</sup> continuity uses up k + 1 points next to the joint.</p></details>
+    </article>
+    <article>
+      <h3>G3 but not C1</h3>
+      <p><b>Set up:</b> G3. Move the β<sub>1</sub> slider away from 1.</p>
+      <p><b>Ask:</b> Which conditions hold now? Is a G3 joint always C1?</p>
+      <details><summary>Answer</summary><p>G0 to G3 all hold, but C1 fails. Geometric continuity is about the shape (direction, curvature, rate of curvature), while C<sup>k</sup> continuity also demands matching parametric speed. So G3 does not imply C1, but C1 with a non-zero derivative does imply G1.</p></details>
+    </article>
+    <article>
+      <h3>Cubic B-splines and designers</h3>
+      <p><b>Set up:</b> here, G2 and G3; then the B-spline simulator with degree 3.</p>
+      <p><b>Ask:</b> A cubic B-spline is C2 at a simple knot. Which G level does that guarantee? Why do car-body designers ask for G2 or G3?</p>
+      <details><summary>Answer</summary><p>C2 with non-zero speed gives G2, but generally not G3: the κ graph of a cubic B-spline has kinks at its knots. Designers judge a surface by reflections, which follow the surface normal; G2 keeps reflection lines unbroken, and G3 keeps them flowing without a visible change in how they bend, so "Class-A" surfaces aim for G2 or G3.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>G0: position</h3><p>The curves share the joint point. They may meet at a corner.</p></div>
+  <div><h3>G1: direction</h3><p>The tangent directions match. C1 also matches the parametric speed, which is a property of the formula, not of the shape.</p></div>
+  <div><h3>G2: curvature</h3><p>The curvature matches, so the osculating circle does not jump. This is the usual minimum for visible product surfaces.</p></div>
+  <div><h3>G3: curvature rate</h3><p>The rate at which curvature changes along the curve matches too, so the curvature graph has no kink and reflections flow evenly.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The methods in this simulator are described in the following sources.</p>
+  <ul>
+    <li>Barsky, B. A., &amp; DeRose, T. D. (1988). <i>Three characterizations of geometric continuity for parametric curves</i> (Technical Report No. UCB/CSD-88-417). University of California, Berkeley. <a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/1988/5276.html">https://www2.eecs.berkeley.edu/Pubs/TechRpts/1988/5276.html</a></li>
+    <li>Barsky, B. A., &amp; DeRose, T. D. (1990). Geometric continuity of parametric curves: Constructions of geometrically continuous splines. <i>IEEE Computer Graphics and Applications, 10</i>(1), 60–68. <a href="https://doi.org/10.1109/38.45811">https://doi.org/10.1109/38.45811</a></li>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann.</li>
+    <li>Peters, J. (2002). Geometric continuity. In G. Farin, J. Hoschek, &amp; M.-S. Kim (Eds.), <i>Handbook of computer aided geometric design</i> (pp. 193–227). Elsevier.</li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+  <p class="cr ai" style="margin-top:.4em;border:0;padding-top:0">The code for this site was generated by Claude, an AI model made by Anthropic, under David Kelley's direction.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=2"></script>
+<script>
+{
+const{bezierPoint,elevate,f3}=SplineCore;
+const $=id=>document.getElementById(id);
+const CA='#3a6ee8',CB='#f08a24',OK='#13a89e';
+const WX=1.6,WY=1;
+const RANK={none:0,G0:1,G1:2,C1:3,G2:4,G3:5};
+const A0=[[.08,.78],[.2,.18],[.48,.26],[.8,.42]],B0=[[.8,.42],[1.02,.55],[1.28,.86],[1.52,.3]];
+const lift=(P,d)=>{let Q=P.map(q=>q.slice());while(Q.length-1<d)Q=elevate(Q);return Q};
+const S={A:lift(A0,3),Q:lift(B0,3),lv:'G1',b:[1,0,0],u:.8,comb:true,osc:true,dots:false};
+const H=[];
+const save=()=>{H.push(JSON.stringify({A:S.A,Q:S.Q,lv:S.lv,b:S.b}));if(H.length>80)H.shift()};
+
+/* ---------- vectors ---------- */
+const add=(p,q)=>[p[0]+q[0],p[1]+q[1]],sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],mul=(p,k)=>[p[0]*k,p[1]*k];
+const dot=(p,q)=>p[0]*q[0]+p[1]*q[1],crs=(p,q)=>p[0]*q[1]-p[1]*q[0],len=p=>Math.hypot(p[0],p[1]);
+const lin=(...t)=>t.reduce((a,[k,p])=>[a[0]+k*p[0],a[1]+k*p[1]],[0,0]);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const BR=[[.2,3],[-3,3],[-6,6]];
+
+/* ---------- derivatives at the joint ---------- */
+// A at t = 1 and B at t = 0, from the last / first control points.
+const endA=()=>{const P=S.A,n=P.length-1,p=i=>P[n-i],k2=n*(n-1),k3=k2*(n-2);
+  return{n,d1:lin([n,p(0)],[-n,p(1)]),d2:lin([k2,p(0)],[-2*k2,p(1)],[k2,p(2)]),d3:lin([k3,p(0)],[-3*k3,p(1)],[3*k3,p(2)],[-k3,p(3)])}};
+const startB=Q=>{const m=Q.length-1,k2=m*(m-1),k3=k2*(m-2);
+  return{m,d1:lin([m,Q[1]],[-m,Q[0]]),d2:lin([k2,Q[2]],[-2*k2,Q[1]],[k2,Q[0]]),d3:lin([k3,Q[3]],[-3*k3,Q[2]],[3*k3,Q[1]],[-k3,Q[0]])}};
+
+/* Beta-constraints:  B'(0) = b1 A'(1),  B''(0) = b1² A''(1) + b2 A'(1),
+   B'''(0) = b1³ A'''(1) + 3 b1 b2 A''(1) + b3 A'(1).  C1 is G1 with b1 = 1. */
+const rank=()=>RANK[S.lv];
+const apply=()=>{const r=rank();if(r<1)return;const P=S.A,n=P.length-1,Q=S.Q,m=Q.length-1,E=endA();
+  Q[0]=P[n].slice();if(r<2)return;
+  if(r===3)S.b[0]=1;
+  const[b1,b2,b3]=S.b;
+  Q[1]=add(Q[0],mul(E.d1,b1/m));if(r<4)return;
+  const B2=lin([b1*b1,E.d2],[b2,E.d1]);Q[2]=lin([2,Q[1]],[-1,Q[0]],[1/(m*(m-1)),B2]);if(r<5)return;
+  const B3=lin([b1**3,E.d3],[3*b1*b2,E.d2],[b3,E.d1]);Q[3]=lin([3,Q[2]],[-3,Q[1]],[1,Q[0]],[1/(m*(m-1)*(m-2)),B3])};
+// Exact b values of the current curve B (used after raising a degree, which keeps the shape).
+const fitAll=()=>{const E=endA(),G=startB(S.Q),a2=dot(E.d1,E.d1);if(a2<1e-12)return;
+  let b1=dot(G.d1,E.d1)/a2;if(!(b1>=BR[0][0]))b1=1;b1=clamp(b1,...BR[0]);
+  const b2=clamp(dot(sub(G.d2,mul(E.d2,b1*b1)),E.d1)/a2,...BR[1]);
+  const b3=clamp(dot(lin([1,G.d3],[-(b1**3),E.d3],[-3*b1*b2,E.d2]),E.d1)/a2,...BR[2]);
+  S.b=[b1,b2,b3]};
+// After a level change: conditions that were already on keep their b; a new G1 takes b1 from where Q1 is,
+// and a new G2 or G3 starts from the neutral b2 = 0 or b3 = 0.
+const fit=from=>{const E=endA(),G=startB(S.Q),a2=dot(E.d1,E.d1);let[b1,b2,b3]=S.b;
+  if(from<2){b1=a2>1e-12?dot(G.d1,E.d1)/a2:1;if(!(b1>=BR[0][0]))b1=1;b1=clamp(b1,...BR[0])}
+  if(from<4)b2=0;if(from<5)b3=0;S.b=[b1,b2,b3]};
+// Dragging a sliding point: project the wanted position onto its track and read off b.
+const slide=(i,X)=>{const E=endA(),Q=S.Q,m=Q.length-1,a2=dot(E.d1,E.d1);if(a2<1e-12)return;const[b1,b2]=S.b;
+  if(i===1)S.b[0]=clamp(dot(mul(sub(X,Q[0]),m),E.d1)/a2,...BR[0]);
+  if(i===2){const B2=mul(lin([1,X],[-2,Q[1]],[1,Q[0]]),m*(m-1));S.b[1]=clamp(dot(sub(B2,mul(E.d2,b1*b1)),E.d1)/a2,...BR[1])}
+  if(i===3){const B3=mul(lin([1,X],[-3,Q[2]],[3,Q[1]],[-1,Q[0]]),m*(m-1)*(m-2));S.b[2]=clamp(dot(lin([1,B3],[-(b1**3),E.d3],[-3*b1*b2,E.d2]),E.d1)/a2,...BR[2])}};
+// What the condition does to Q_i: 'free', 'joint', 'slide' or 'fixed'.
+const role=i=>{const r=rank();if(i===0)return r>=1?'joint':'free';if(i===1)return r===3?'fixed':r>=2?'slide':'free';if(i===2)return r>=4?'slide':'free';if(i===3)return r>=5?'slide':'free';return'free'};
+
+/* ---------- curve geometry ---------- */
+const hodo=P=>{const n=P.length-1;return P.slice(1).map((q,i)=>mul(sub(q,P[i]),n))};
+const evaluator=P=>{const D1=hodo(P),D2=hodo(D1),D3=hodo(D2);return t=>[bezierPoint(P,t),bezierPoint(D1,t),bezierPoint(D2,t),bezierPoint(D3,t)]};
+// Curvature k and dk/ds in world coordinates (y down). Shown to students with the sign flipped (y up).
+const geo=([r,d1,d2,d3])=>{const sp=len(d1),N=crs(d1,d2),D=sp**3;if(D<1e-12)return{r,d1,sp,k:0,dk:0};
+  const k=N/D,dk=(crs(d1,d3)*D-N*3*sp*dot(d1,d2))/(D*D)/sp;return{r,d1,sp,k,dk}};
+const NS=180;
+let SM=null;
+const sample=()=>{const out=[];let s=0;
+  [S.A,S.Q].forEach((P,c)=>{const ev=evaluator(P);let prev=null;
+    for(let q=0;q<=NS;q++){const t=q/NS,g=geo(ev(t));if(prev)s+=(prev.sp+g.sp)/2/NS;out.push({c,t,s,...g});prev=g}});
+  const jA=geo(evaluator(S.A)(1)),jB=geo(evaluator(S.Q)(0));
+  SM={pts:out,L:s,sJ:out[NS].s,jA,jB};return SM};
+const atU=u=>u<=1?{c:0,g:geo(evaluator(S.A)(u)),t:u}:{c:1,g:geo(evaluator(S.Q)(u-1)),t:u-1};
+
+/* ---------- canvas ---------- */
+const PD=28;
+const cvMap=()=>{const sv=$('cv'),W=sv.clientWidth,Hh=sv.clientHeight,sc=Math.min((W-2*PD)/WX,(Hh-2*PD)/WY),ox=(W-sc*WX)/2,oy=(Hh-sc*WY)/2;
+  return{W,H:Hh,sc,X:x=>ox+x*sc,Y:y=>oy+y*sc,ix:px=>(px-ox)/sc,iy:py=>(py-oy)/sc}};
+const sb=s=>`<sub>${s}</sub>`,sb2=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
+const pathOf=(P,X,Y,N=150)=>{let d='';for(let q=0;q<=N;q++){const c=bezierPoint(P,q/N);d+=(q?'L':'M')+X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)}return d};
+const poly=(P,X,Y)=>P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
+const J=v=>[-v[1],v[0]];
+const drawC=()=>{const sv=$('cv'),{X,Y,sc}=cvMap(),A=S.A,Q=S.Q,n=A.length-1,m=Q.length-1,r=rank(),E=endA(),sm=SM;let h='';
+  const ln=(p,q,cls,extra='')=>`<line class="${cls}" x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" ${extra}/>`;
+  const u1=len(E.d1)>1e-9?mul(E.d1,1/len(E.d1)):[1,0];
+  if(r>=2)h+=ln(add(A[n],mul(u1,-2)),add(A[n],mul(u1,2)),'tan');
+  [2,3].forEach(i=>{if(role(i)==='slide')h+=ln(add(Q[i],mul(u1,-.35)),add(Q[i],mul(u1,.35)),'trk')});
+  h+=`<polyline class="poly" points="${poly(A,X,Y)}" style="stroke:${CA}"/><polyline class="poly" points="${poly(Q,X,Y)}" style="stroke:${CB}"/>`;
+  if(S.comb){let mx=0;sm.pts.forEach(p=>mx=Math.max(mx,Math.abs(p.k)));const kc=mx>1e-9?Math.min(.22/mx,.25):0;
+    [0,1].forEach(c=>{const col=c?CB:CA;let sp='',out='';sm.pts.filter(p=>p.c===c).forEach((p,q)=>{if(p.sp<1e-9)return;const tip=sub(p.r,mul(J(mul(p.d1,1/p.sp)),p.k*kc));
+      if(q%3===0)sp+=`M${X(p.r[0]).toFixed(1)} ${Y(p.r[1]).toFixed(1)}L${X(tip[0]).toFixed(1)} ${Y(tip[1]).toFixed(1)}`;out+=(out?'L':'M')+X(tip[0]).toFixed(1)+' '+Y(tip[1]).toFixed(1)});
+      h+=`<path class="cb" stroke="${col}" d="${sp}"/><path class="cbo" stroke="${col}" d="${out}"/>`})}
+  h+=`<path class="cur" style="stroke:${CA}" d="${pathOf(A,X,Y)}"/><path class="cur" style="stroke:${CB}" d="${pathOf(Q,X,Y)}"/>`;
+  if(S.dots)[[A,CA],[Q,CB]].forEach(([P,col])=>{for(let q=0;q<=20;q++){const c=bezierPoint(P,q/20);h+=`<circle cx="${X(c[0]).toFixed(1)}" cy="${Y(c[1]).toFixed(1)}" r="3.2" fill="${col}" stroke="var(--bg)" stroke-width="1.2"/>`}});
+  const mv=atU(S.u),g=mv.g;
+  if(S.osc&&Math.abs(g.k)>1e-6&&g.sp>1e-9){const R=1/Math.abs(g.k);if(R<6){const ctr=add(g.r,mul(J(mul(g.d1,1/g.sp)),1/g.k));
+    h+=`<circle class="osc" cx="${X(ctr[0]).toFixed(1)}" cy="${Y(ctr[1]).toFixed(1)}" r="${(R*sc).toFixed(1)}"/>`+ln(ctr,g.r,'trk','style="stroke:var(--acc)"')}}
+  A.forEach((q,i)=>{h+=`<circle class="cp" cx="${X(q[0])}" cy="${Y(q[1])}" r="9" fill="${CA}"/>`;
+    h+=`<text class="lbl" x="${X(q[0])+12}" y="${Y(q[1])-11}">P${sb2(i)}${i===n&&r>=1?' = Q'+sb2(0):''}</text>`});
+  Q.forEach((q,i)=>{const ro=role(i),x=X(q[0]),y=Y(q[1]);if(ro==='joint')return;
+    if(ro==='free')h+=`<circle class="cp" cx="${x}" cy="${y}" r="9" fill="${CB}"/>`;
+    else if(ro==='slide')h+=`<rect class="cp" x="${x-8}" y="${y-8}" width="16" height="16" fill="${CB}" transform="rotate(45 ${x} ${y})" style="cursor:move"/>`;
+    else h+=`<rect class="lkd" x="${x-7}" y="${y-7}" width="14" height="14" fill="var(--mute)"/>`;
+    h+=`<text class="lbl" x="${x+12}" y="${y+(i?20:-11)}">Q${sb2(i)}</text>`});
+  h+=`<circle class="ct" cx="${X(g.r[0])}" cy="${Y(g.r[1])}" r="7"/>`;
+  sv.innerHTML=h};
+
+/* ---------- side panel ---------- */
+const fx=(v,d=4)=>(Math.abs(v)<5e-10?0:v).toFixed(d);
+const checks=()=>{const{jA,jB}=SM,gap=len(sub(jB.r,jA.r)),ang=Math.atan2(crs(jA.d1,jB.d1),dot(jA.d1,jB.d1)),
+  sA=jA.sp,sB=jB.sp,ka=-jA.k,kb=-jB.k,da=-jA.dk,db=-jB.dk;
+  const g0=gap<1e-9,g1=g0&&sA>1e-9&&sB>1e-9&&Math.abs(ang)<1e-7,c1=g0&&len(sub(jB.d1,jA.d1))<1e-9*Math.max(1,sA),
+    g2=g1&&Math.abs(ka-kb)<1e-7*Math.max(1,Math.abs(ka)),g3=g2&&Math.abs(da-db)<1e-6*Math.max(1,Math.abs(da));
+  return{gap,ang,ratio:sA>1e-12?sB/sA:NaN,ka,kb,da,db,g0,g1,c1,g2,g3}};
+const drawSide=()=>{const c=checks();
+  $('jt').innerHTML=`<div><span>Gap |Q${sb(0)} − P${sb('n')}|</span><b>${fx(c.gap)}</b></div>
+   <div><span>Turn in tangent direction</span><b>${fx(c.ang*180/Math.PI,2)}°</b></div>
+   <div><span>Speed ratio |B′(0)| / |A′(1)|</span><b>${isFinite(c.ratio)?fx(c.ratio,3):'—'}</b></div>
+   <div><span>κ at end of A / start of B</span><b>${fx(c.ka,3)} / ${fx(c.kb,3)}</b></div>
+   <div><span>dκ/ds at end of A / start of B</span><b>${fx(c.da,2)} / ${fx(c.db,2)}</b></div>`;
+  const it=[['G0','position',c.g0],['G1','direction',c.g1],['C1','derivative',c.c1],['G2','curvature',c.g2],['G3','κ rate',c.g3]];
+  $('ck').innerHTML=it.map(([k,d,y])=>`<div class="${y?'y':'n'}" title="${k}: ${y?'holds':'does not hold'}">${y?'✓':'✗'} ${k}<small>${d}</small></div>`).join('');
+  const r=rank(),use=[r>=2&&r!==3,r>=4,r>=5];$('bsw').hidden=r<2;
+  if(!$('bs').childElementCount)$('bs').innerHTML=[0,1,2].map(i=>`<div class="ws"><label for="b${i}">β${sb(i+1)}</label><input id="b${i}" type="range" min="${BR[i][0]}" max="${BR[i][1]}" step="0.01"><output id="bo${i}"></output></div>`).join('');
+  [0,1,2].forEach(i=>{const e=$('b'+i);e.disabled=!use[i];e.closest('.ws').classList.toggle('off',!use[i]);if(document.activeElement!==e)e.value=S.b[i];$('bo'+i).textContent=(i===0&&r===3?'1 (C1)':fx(S.b[i],2))})};
+
+/* ---------- curvature graphs ---------- */
+const gm={};
+const pct=(a,p)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*(s.length-1)))]};
+const drawG=(id,key,lab)=>{const sv=$(id),W=sv.clientWidth,Hh=sv.clientHeight,L=52,R=W-14,T0=14,B=Hh-30,sm=SM;
+  const vals=sm.pts.map(p=>-p[key]),lim=Math.max(.5,pct(vals.map(Math.abs),.97)*1.25),
+    X=s=>L+s/sm.L*(R-L),Y=v=>T0+(lim-clamp(v,-lim,lim))/(2*lim)*(B-T0);
+  gm[id]={L,R,inv:x=>clamp((x-L)/(R-L),0,1)*sm.L};let h='';
+  [-lim,0,lim].forEach(v=>{h+=`<line class="gl" x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" ${v?'':'style="stroke:var(--mute)"'}/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(lim<5?2:0)}</text>`});
+  h+=`<text class="ax" x="${R}" y="${B+20}" text-anchor="end">arc length s → ${sm.L.toFixed(2)}</text><text class="ax" x="${L}" y="${B+20}">0</text>`;
+  const xj=X(sm.sJ);h+=`<line x1="${xj}" x2="${xj}" y1="${T0-4}" y2="${B}" stroke="var(--mute)" stroke-dasharray="5 5"/><text class="ax" x="${xj+5}" y="${T0+8}">joint</text>`;
+  [0,1].forEach(c=>{let d='';sm.pts.filter(p=>p.c===c).forEach((p,q)=>d+=(q?'L':'M')+X(p.s).toFixed(1)+' '+Y(-p[key]).toFixed(1));h+=`<path d="${d}" fill="none" stroke="${c?CB:CA}" stroke-width="2.6"/>`});
+  [[sm.jA,CA],[sm.jB,CB]].forEach(([g,col])=>h+=`<circle cx="${xj}" cy="${Y(-g[key])}" r="5" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`);
+  const mv=S.u<=1?sm.pts[Math.round(S.u*NS)]:sm.pts[NS+1+Math.round((S.u-1)*NS)];
+  if(mv){const xm=X(mv.s);h+=`<line class="tl" x1="${xm}" x2="${xm}" y1="${T0-4}" y2="${B}"/><circle cx="${xm}" cy="${Y(-mv[key])}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;
+    h+=`<text x="${Math.min(xm+6,R-120)}" y="${B-6}" font-size="13" font-weight="700" style="fill:var(--acc)">${lab} = ${fx(-mv[key],3)}</text>`}
+  sv.innerHTML=h};
+const sToU=s=>{const p=SM.pts;let best=0,bd=1e9;p.forEach((q,i)=>{const d=Math.abs(q.s-s);if(d<bd){bd=d;best=i}});const q=p[best];return q.c?1+q.t:q.t};
+
+/* ---------- equations ---------- */
+const xyT=q=>`(${f3(q[0])}, ${f3(1-q[1])})`,vT=q=>`(${f3(q[0])}, ${f3(-q[1])})`;
+const drawE=()=>{const r=rank(),A=S.A,Q=S.Q,n=A.length-1,m=Q.length-1,E=endA(),[b1,b2,b3]=S.b,P=i=>`P${sb(i)}`,Qn=i=>`Q${sb(i)}`,nm=k=>k===0?'n':`n−${k}`;
+  const blk=(on,title,why,body)=>`<div class="${on?'':'off'}"><h3>${title}<span>${on?why:'not required at this level'}</span></h3>${body}</div>`;
+  const B2=lin([b1*b1,E.d2],[b2,E.d1]),B3=lin([b1**3,E.d3],[3*b1*b2,E.d2],[b3,E.d1]);
+  $('eqs').innerHTML=[
+   blk(r>=1,'G0: share the point','fixes Q₀',`<p class="eq">${Qn(0)} = ${P('n')}</p><div class="terms"><div class="res"><span>${Qn(0)}</span><b>${xyT(Q[0])}</b></div></div>`),
+   blk(r>=2,`G1: same tangent direction${r===3?' (C1: β₁ = 1)':''}`,r===3?'fixes Q₁':'Q₁ slides on the tangent line',
+     `<p class="eq">B′(0) = β${sb(1)} A′(1), &nbsp; A′(1) = ${n} (${P('n')} − ${P(nm(1))})</p><p class="eq">${Qn(1)} = ${Qn(0)} + (β${sb(1)} / ${m}) A′(1)</p>
+     <div class="terms"><div><span>A′(1)</span><b>${vT(E.d1)}</b></div><div><span>β${sb(1)}</span><b>${fx(b1,3)}</b></div><div class="res"><span>${Qn(1)}</span><b>${xyT(Q[1])}</b></div></div>`),
+   blk(r>=4,'G2: same curvature','Q₂ slides parallel to the tangent',
+     `<p class="eq">B″(0) = β${sb(1)}² A″(1) + β${sb(2)} A′(1), &nbsp; A″(1) = ${n*(n-1)} (${P('n')} − 2${P(nm(1))} + ${P(nm(2))})</p><p class="eq">${Qn(2)} = 2${Qn(1)} − ${Qn(0)} + B″(0) / ${m*(m-1)}</p>
+     <div class="terms"><div><span>A″(1)</span><b>${vT(E.d2)}</b></div><div><span>β${sb(2)}</span><b>${fx(b2,3)}</b></div><div><span>B″(0)</span><b>${vT(B2)}</b></div><div class="res"><span>${Qn(2)}</span><b>${xyT(Q[2])}</b></div></div>`),
+   blk(r>=5,'G3: same rate of change of curvature','Q₃ slides parallel to the tangent',
+     `<p class="eq">B‴(0) = β${sb(1)}³ A‴(1) + 3β${sb(1)}β${sb(2)} A″(1) + β${sb(3)} A′(1)</p><p class="eq">A‴(1) = ${n*(n-1)*(n-2)} (${P('n')} − 3${P(nm(1))} + 3${P(nm(2))} − ${P(nm(3))})</p><p class="eq">${Qn(3)} = 3${Qn(2)} − 3${Qn(1)} + ${Qn(0)} + B‴(0) / ${m*(m-1)*(m-2)}</p>
+     <div class="terms"><div><span>A‴(1)</span><b>${vT(E.d3)}</b></div><div><span>β${sb(3)}</span><b>${fx(b3,3)}</b></div><div><span>B‴(0)</span><b>${vT(B3)}</b></div><div class="res"><span>${Qn(3)}</span><b>${xyT(Q[3])}</b></div></div>`)
+  ].join('')};
+
+/* ---------- controls ---------- */
+const HINT={none:'No condition: the two curves are independent. Drag Q₀ away from P<sub>n</sub> to see a gap.',
+  G0:'G0 joins the curves at one point. They may still meet at a corner.',
+  G1:'G1 keeps Q₁ on the tangent line through P<sub>n−1</sub> and P<sub>n</sub>. Drag the diamond Q₁ along it to change the speed ratio β₁.',
+  C1:'C1 fixes Q₁ completely: B′(0) = A′(1), so the curves leave the joint with the same speed as well as the same direction.',
+  G2:'G2 also fixes the curvature. Q₂ may only slide parallel to the tangent (its dotted track), which is β₂.',
+  G3:'G3 also fixes the rate of change of curvature. Q₃ may only slide along its dotted track, which is β₃.'};
+const drawUI=()=>{document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.lv)));
+  document.querySelectorAll('#da button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===S.A.length-1)));
+  document.querySelectorAll('#dbb button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===S.Q.length-1)));
+  $('cm').setAttribute('aria-pressed',String(S.comb));$('oc').setAttribute('aria-pressed',String(S.osc));$('pd').setAttribute('aria-pressed',String(S.dots));
+  const m=S.Q.length-1;let h=HINT[S.lv];if(S.lv==='G3'&&m===3)h+=' Curve B is cubic, so all four of its points are set by the joint: raise B to degree 4 or 5 to free its far end.';
+  $('lvh').innerHTML=h;$('u').value=Math.round(S.u*1000);$('uo').textContent=(S.u<=1?'A, t = '+S.u.toFixed(2):'B, t = '+(S.u-1).toFixed(2))};
+const draw=()=>{apply();sample();drawUI();drawC();drawSide();drawG('kg','k','κ');drawG('dg','dk','dκ/ds');drawE()};
+
+let drag=null;
+const local=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const hit=(px,py,rad=16)=>{const{X,Y}=cvMap(),all=S.A.map(q=>[X(q[0]),Y(q[1])]).concat(S.Q.map(q=>[X(q[0]),Y(q[1])])),i=SplineCore.nearest(all,px,py,rad);
+  if(i<0)return null;if(i<S.A.length)return{c:0,i};const j=i-S.A.length,ro=role(j);if(ro==='joint')return{c:0,i:S.A.length-1};if(ro==='fixed')return null;return{c:1,i:j,ro}};
+$('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=local(e),h=hit(px,py,SplineCore.grabRadius(e));if(h){save();drag=h;$('cv').setPointerCapture(e.pointerId)}});
+$('cv').addEventListener('pointermove',e=>{const[px,py]=local(e);if(!drag){const h=hit(px,py);$('cv').style.cursor=h?(h.ro==='slide'?'move':'grab'):'default';return}
+  const{ix,iy}=cvMap(),w=[clamp(ix(px),0,WX),clamp(iy(py),0,WY)];
+  if(drag.c===0)S.A[drag.i]=w;else if(drag.ro==='slide')slide(drag.i,w);else S.Q[drag.i]=w;draw()});
+const end=()=>{drag=null};$('cv').addEventListener('pointerup',end);$('cv').addEventListener('pointercancel',end);
+
+['kg','dg'].forEach(id=>{let on=false;const set=e=>{const g=gm[id];if(!g)return;S.u=sToU(g.inv(e.clientX-$(id).getBoundingClientRect().left));draw()};
+  $(id).addEventListener('pointerdown',e=>{on=true;$(id).setPointerCapture(e.pointerId);set(e)});
+  $(id).addEventListener('pointermove',e=>{if(on)set(e)});$(id).addEventListener('pointerup',()=>on=false);$(id).addEventListener('pointercancel',()=>on=false)});
+
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save();apply();const from=rank();S.lv=b.dataset.v;fit(from);draw()});
+const setDeg=(key,base,d)=>{if(d===S[key].length-1)return;save();apply();let P=S[key];const up=d>P.length-1;if(d>P.length-1)P=lift(P,d);else if(d<P.length-1)P=lift(base,d);S[key]=P;if(up)fitAll();else fit(0);draw()};
+$('da').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDeg('A',A0,+b.dataset.d)});
+$('dbb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDeg('Q',B0,+b.dataset.d)});
+$('cm').addEventListener('click',()=>{S.comb=!S.comb;draw()});$('oc').addEventListener('click',()=>{S.osc=!S.osc;draw()});$('pd').addEventListener('click',()=>{S.dots=!S.dots;draw()});
+$('rl').addEventListener('click',()=>{save();S.A=lift(A0,S.A.length-1);S.Q=lift(B0,S.Q.length-1);fit(0);draw()});
+$('bs').addEventListener('input',e=>{const i=+e.target.id.slice(1);if(isNaN(i))return;S.b[i]=+e.target.value;draw()});
+$('bs').addEventListener('pointerdown',()=>save());
+const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));draw()};
+$('un').addEventListener('click',undo);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
+$('u').addEventListener('input',e=>{S.u=e.target.value/1000;draw()});
+let raf=0,prev=0;
+const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.u=(S.u+dt*.2)%2;draw();raf=requestAnimationFrame(tick)};
+$('pt').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;$('pt').textContent='Play';$('pt').setAttribute('aria-pressed','false')}else{prev=0;raf=requestAnimationFrame(tick);$('pt').textContent='Pause';$('pt').setAttribute('aria-pressed','true')}});
+
+const ro=new ResizeObserver(()=>draw());
+ro.observe($('cv'));ro.observe($('kg'));
+window.SimContinuity={S,checks,draw,apply,fit,slide,role,sample};
+window.claude?.hot?.snapshot?.(()=>({A:S.A,Q:S.Q,lv:S.lv,b:S.b,u:S.u,comb:S.comb,osc:S.osc,dots:S.dots}));
+const ok=d=>d&&Array.isArray(d.A)&&Array.isArray(d.Q)&&d.A.length>=4&&d.A.length<=6&&d.Q.length>=4&&d.Q.length<=6&&d.lv in RANK;
+const start=d=>{if(ok(d))Object.assign(S,d);else fit(0);draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to '' (use the same code on every page).
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
