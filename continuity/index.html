@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Curve continuity simulator: G0, G1, C1, G2 and G3</title>
-<meta name="claude:search" content="An interactive curve continuity simulator: two Bézier curves meet at a joint, and students choose the continuity at the joint (none, G0, G1, C1, G2 or G3). The simulator keeps the control points obeying the condition with beta-constraint shape parameters while students drag, and shows curvature combs, a curvature graph, the rate of change of curvature, a moving osculating circle and parameter dots, with a checklist of which conditions hold. Includes classroom exercises and an APA reference list.">
+<meta name="claude:search" content="An interactive curve continuity simulator: two Bézier curves meet at a joint, and students choose the continuity at the joint (none, G0, G1, C1, G2 or G3). The simulator keeps the control points obeying the condition with beta-constraint shape parameters while students drag, and shows curvature combs, a curvature graph, the rate of change of curvature, a moving osculating circle, parameter dots and a WebGL zebra-stripe reflection view of the extruded surface, with a checklist of which conditions hold. Includes classroom exercises and an APA reference list.">
 <meta name="description" content="Free interactive curve continuity simulator: join two Bézier curves with G0, G1, C1, G2 or G3 continuity, drag the control points, and see the difference in curvature combs, curvature graphs and the osculating circle. With classroom exercises.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -54,6 +54,13 @@
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
 .key i.sq{border-radius:2px}
+#zc{width:100%;height:clamp(300px,50vh,480px);display:block;background:#0b1f4b;border-radius:14px;touch-action:none}
+.zb{display:grid;gap:10px}
+.zb .lab2{font-size:14px;color:var(--mute)}
+.zb .ws{grid-template-columns:92px minmax(0,1fr) 46px}
+.zb .zt{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;font-size:14px;margin:0}
+.zb .zt b{font-family:"Red Hat Display",system-ui,sans-serif}
+.zb .zt .on{color:var(--acc);font-weight:700}
 </style>
 </head>
 <body>
@@ -88,6 +95,22 @@
     <div id="bsw"><hr><h3>Shape values</h3>
       <p class="hint" style="margin:0 0 8px">Each β reshapes curve B without breaking the joint. β<sub>1</sub> is the speed ratio; β<sub>2</sub> and β<sub>3</sub> slide Q<sub>2</sub> and Q<sub>3</sub> parallel to the tangent.</p>
       <div class="bs" id="bs"></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Zebra stripes on the extruded surface</h2><p>Both curves are pushed straight out of the screen to make two strips of surface that meet along a straight seam; the coloured top and bottom edges show which strip is A (blue) and which is B (orange). The camera looks along the normal of curve A at its last control point P<sub>n</sub>, and the surface is a mirror reflecting a striped light panel placed just behind the camera. Designers judge a seam by how the stripes cross it.</p></div></div>
+  <div class="cx">
+    <div><canvas id="zc" aria-label="Zebra stripe reflections on the surface extruded from both curves"></canvas><p class="hint" id="zmsg" hidden>This browser cannot draw WebGL, so the zebra view is not available here.</p><p class="hint">Drag the points in the curve view above: the stripes update as you go. Drag in this view to turn and tilt the camera.</p></div>
+    <div class="card zb">
+      <div class="grp"><span class="lab2">View</span><div class="row"><button id="zz" aria-pressed="true">Zebra</button><button id="zs" aria-pressed="false">Shaded</button><button id="zf" aria-pressed="false">Flip side</button><button id="zr">Reset camera</button></div></div>
+      <div class="ws"><label for="zk">Stripes</label><input id="zk" type="range" min="4" max="40" step="1"><output id="zko"></output></div>
+      <div class="ws"><label for="za">Stripe angle</label><input id="za" type="range" min="0" max="90" step="1"><output id="zao"></output></div>
+      <div class="ws"><label for="zt">Turn</label><input id="zt" type="range" min="-70" max="70" step="1"><output id="zto"></output></div>
+      <div class="ws"><label for="ze">Tilt</label><input id="ze" type="range" min="-60" max="60" step="1"><output id="zeo"></output></div>
+      <div class="ws"><label for="zd">Distance</label><input id="zd" type="range" min="0.4" max="3" step="0.05"><output id="zdo"></output></div>
+      <div class="zt" id="ztab"></div>
+    </div>
   </div>
 </div></section>
 
@@ -137,6 +160,12 @@
       <p><b>Set up:</b> G2, any degrees.</p>
       <p><b>Ask:</b> Which point does G2 add to the locked set? Drag it: along which line can it move, and why does that keep the curvature the same?</p>
       <details><summary>Answer</summary><p>Q<sub>2</sub>. At the start of B, κ<sub>B</sub>(0) = ((m − 1) / m) · h / |Q<sub>1</sub> − Q<sub>0</sub>|², where h is the distance of Q<sub>2</sub> from the tangent line. Matching κ<sub>A</sub>(1) fixes h, so Q<sub>2</sub> may only slide parallel to the tangent. That slide is the shape value β<sub>2</sub>.</p></details>
+    </article>
+    <article>
+      <h3>Reading zebra stripes</h3>
+      <p><b>Set up:</b> zebra view, 12 stripes. Step through G0, G1, G2 and G3.</p>
+      <p><b>Ask:</b> Before each click, predict what the stripes will do at the seam. Which levels can you tell apart by eye, and which is hardest?</p>
+      <details><summary>Answer</summary><p>G0: the stripes break and jump sideways, because the surface normal jumps. G1: they meet but turn a sharp corner, because the normal is continuous but its rate of change (curvature) jumps. G2: no corner, but the stripes bend differently on each side. G3: they flow through evenly. G2 and G3 are the hardest to tell apart; try more stripes, a larger stripe angle or a little Turn.</p></details>
     </article>
     <article>
       <h3>Kink or smooth?</h3>
@@ -365,7 +394,69 @@ const drawUI=()=>{document.querySelectorAll('#lv button').forEach(b=>b.setAttrib
   $('cm').setAttribute('aria-pressed',String(S.comb));$('oc').setAttribute('aria-pressed',String(S.osc));$('pd').setAttribute('aria-pressed',String(S.dots));
   const m=S.Q.length-1;let h=HINT[S.lv];if(m===2)h+=' G3 is dimmed because curve B is quadratic: it has no point Q₃ to set the rate of change of curvature.';if(m===2&&S.A.length===3&&S.lv==='G2'&&Math.abs(S.b[1])<1e-9)h+=' With β₂ = 0, curve B is exactly the continuation of A\'s parabola, so the checklist shows G3 anyway. Move β₂ to break it.';if(S.lv==='G3'&&m===3)h+=' Curve B is cubic, so all four of its points are set by the joint: raise B to degree 4 or 5 to free its far end.';
   $('lvh').innerHTML=h;$('u').value=Math.round(S.u*1000);$('uo').textContent=(S.u<=1?'A, t = '+S.u.toFixed(2):'B, t = '+(S.u-1).toFixed(2))};
-const draw=()=>{apply();sample();drawUI();drawC();drawSide();drawG('kg','k','κ');drawG('dg','dk','dκ/ds');drawE()};
+/* ---------- zebra view of the extruded surface ----------
+   3D frame: x across, y up (world y flipped), z = extrusion direction. The surface normal at a curve point is the
+   in-plane normal of the curve. The reflected view ray r is followed to a striped light panel through the camera,
+   facing the surface; the stripe value is f = k (H · axis) / 2 at the hit point H, where axis lies in the panel at the
+   stripe angle from the extrusion direction. Rays that miss the panel are drawn grey. */
+const ZH=.6,ZD={mode:0,k:12,ang:35,az:0,el:12,dist:1.3,flip:false};
+const Z={...ZD};let gl=null,zprog=null,zbuf=null,zL={},zU={},zDer=false,zCam=null;
+const v3={s:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],d:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},m:(a,k)=>a.map(v=>v*k),a:(...t)=>t.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0])};
+const persp=(f,a,n,fa)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]};
+const look=(e,c,u)=>{const z=v3.n(v3.s(e,c)),x=v3.n(v3.x(u,z)),y=v3.x(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-v3.d(x,e),-v3.d(y,e),-v3.d(z,e),1]};
+const mul4=(a,b)=>{const o=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
+// Position and unit normal of a curve point in the 3D frame.
+const p3=(g,z)=>[g.r[0],-g.r[1],z];
+const n3=g=>{const t=v3.n([g.d1[0],-g.d1[1],0]);return[-t[1],t[0],0]};
+// Camera on the normal of curve A at P_n, on the outside of the bend unless flipped.
+const zCamera=()=>{const jA=SM.jA,J=p3(jA,0),nA=n3(jA),tA=[nA[1],-nA[0],0],side=v3.m(nA,(jA.k>=0?1:-1)*(Z.flip?-1:1)),
+  az=Z.az*Math.PI/180,el=Z.el*Math.PI/180,dir=v3.a(v3.m(v3.a(v3.m(side,Math.cos(az)),v3.m(tA,Math.sin(az))),Math.cos(el)),[0,0,Math.sin(el)]),
+  eye=v3.a(J,v3.m(dir,Z.dist)),pn=v3.n(v3.s(eye,J)),zp=v3.n(v3.s([0,0,1],v3.m(pn,pn[2]))),xp=v3.x(zp,pn),
+  an=Z.ang*Math.PI/180,axis=v3.a(v3.m(zp,Math.cos(an)),v3.m(xp,Math.sin(an)));
+  return{J,eye,axis,pn}};
+// The stripe value f at a surface point, the same formula as the shader (used to test the seam).
+const zebraF=(g,z,cam=zCamera())=>{let n=n3(g);const v=v3.n(v3.s(p3(g,z),cam.eye));if(v3.d(n,v)>0)n=v3.m(n,-1);const r=v3.s(v,v3.m(n,2*v3.d(v,n))),P=p3(g,z),den=v3.d(r,cam.pn);if(den<=1e-6)return NaN;
+  const H=v3.a(P,v3.m(r,v3.d(v3.s(cam.eye,P),cam.pn)/den));return Z.k*.5*v3.d(v3.s(H,cam.eye),cam.axis)};
+const zInit=()=>{const cv=$('zc');try{gl=cv.getContext('webgl',{antialias:true})}catch(e){gl=null}if(!gl){$('zmsg').hidden=false;return}
+  zDer=!!gl.getExtension('OES_standard_derivatives');
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const vs='attribute vec3 aP;attribute vec3 aN;attribute float aS;uniform mat4 uM;varying vec3 vP;varying vec3 vN;varying float vS;void main(){vP=aP;vN=aN;vS=aS;gl_Position=uM*vec4(aP,1.0);}';
+  const fs=(zDer?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;varying vec3 vP;varying vec3 vN;varying float vS;
+uniform vec3 uE;uniform vec3 uA;uniform vec3 uPn;uniform float uK;uniform float uMode;uniform float uH;
+void main(){vec3 n=normalize(vN);vec3 v=normalize(vP-uE);if(dot(n,v)>0.0)n=-n;vec3 r=reflect(v,n);
+ vec3 base=vS<0.5?vec3(0.23,0.43,0.91):vec3(0.94,0.54,0.14);vec3 col;
+ if(abs(vP.z)>uH*0.95){col=base;}
+ else if(uMode<0.5&&dot(r,uPn)<=0.000001){col=vec3(0.42);}
+ else if(uMode<0.5){vec3 H=vP+r*(dot(uE-vP,uPn)/dot(r,uPn));float f=uK*0.5*dot(H-uE,uA);float q=abs(fract(f)-0.5)-0.25;`+(zDer?'float w=fwidth(f);float s=mix(smoothstep(-w,w,q),0.5,smoothstep(0.2,0.45,w));':'float s=step(0.0,q);')+`col=vec3(mix(0.05,0.97,s));}
+ else{vec3 L=normalize(vec3(0.3,0.6,0.75));col=base*(0.22+0.7*max(dot(n,L),0.0))+vec3(0.85)*pow(max(dot(r,L),0.0),48.0);}
+ gl_FragColor=vec4(col,1.0);}`;
+  try{zprog=gl.createProgram();gl.attachShader(zprog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(zprog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(zprog);
+    if(!gl.getProgramParameter(zprog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(zprog))}catch(e){console.warn(e);gl=null;$('zmsg').hidden=false;return}
+  ['aP','aN','aS'].forEach(a=>zL[a]=gl.getAttribLocation(zprog,a));['uM','uE','uA','uPn','uK','uMode','uH'].forEach(u=>zU[u]=gl.getUniformLocation(zprog,u));
+  zbuf=gl.createBuffer();gl.enable(gl.DEPTH_TEST)};
+const drawZ=()=>{const sl=[['zk',Z.k,v=>v],['za',Z.ang,v=>v+'°'],['zt',Z.az,v=>v+'°'],['ze',Z.el,v=>v+'°'],['zd',Z.dist,v=>(+v).toFixed(2)]];
+  sl.forEach(([id,v,f])=>{if(document.activeElement!==$(id))$(id).value=v;$(id+'o').textContent=f(v)});
+  $('zz').setAttribute('aria-pressed',String(Z.mode===0));$('zs').setAttribute('aria-pressed',String(Z.mode===1));$('zf').setAttribute('aria-pressed',String(Z.flip));
+  const r=rank(),rows=[['G0','stripes break and jump sideways',1],['G1','stripes meet at a sharp corner',2],['G2','no corner; the bend changes across the seam',4],['G3','stripes flow through evenly',5]];
+  $('ztab').innerHTML=`<span class="lab2" style="grid-column:1/-1">At the seam, by level${r===0?' (now: no condition, the strips may not even meet)':r===3?' (now C1, which looks like G1)':''}</span>`+rows.map(([k,t,q])=>{const on=r===q||(r===3&&q===2);return`<b class="${on?'on':''}">${k}</b><span class="${on?'on':''}">${t}</span>`}).join('');
+  if(!gl)return;const cv=$('zc'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),Hh=Math.round(cv.clientHeight*dpr);
+  if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh}
+  const data=[],cnt=[];[0,1].forEach(c=>{let k=0;SM.pts.forEach(p=>{if(p.c!==c||p.sp<1e-9)return;const n=n3(p);[-ZH,ZH].forEach(z=>{data.push(...p3(p,z),...n,c);k++})});cnt.push(k)});
+  gl.bindBuffer(gl.ARRAY_BUFFER,zbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+  gl.viewport(0,0,W,Hh);gl.clearColor(.043,.122,.294,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(zprog);
+  const F=28;gl.vertexAttribPointer(zL.aP,3,gl.FLOAT,false,F,0);gl.vertexAttribPointer(zL.aN,3,gl.FLOAT,false,F,12);gl.vertexAttribPointer(zL.aS,1,gl.FLOAT,false,F,24);
+  ['aP','aN','aS'].forEach(a=>gl.enableVertexAttribArray(zL[a]));
+  const cam=zCamera();zCam=cam;gl.uniformMatrix4fv(zU.uM,false,new Float32Array(mul4(persp(50*Math.PI/180,W/Hh,.01,30),look(cam.eye,cam.J,[0,0,1]))));
+  gl.uniform3fv(zU.uE,cam.eye);gl.uniform3fv(zU.uA,cam.axis);gl.uniform3fv(zU.uPn,cam.pn);gl.uniform1f(zU.uK,Z.k);gl.uniform1f(zU.uMode,Z.mode);gl.uniform1f(zU.uH,ZH);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,cnt[0]);gl.drawArrays(gl.TRIANGLE_STRIP,cnt[0],cnt[1])};
+const draw=()=>{apply();sample();drawUI();drawC();drawSide();drawG('kg','k','κ');drawG('dg','dk','dκ/ds');drawE();drawZ()};
+zInit();
+[['zk','k'],['za','ang'],['zt','az'],['ze','el'],['zd','dist']].forEach(([id,k])=>$(id).addEventListener('input',e=>{Z[k]=+e.target.value;drawZ()}));
+$('zz').addEventListener('click',()=>{Z.mode=0;drawZ()});$('zs').addEventListener('click',()=>{Z.mode=1;drawZ()});
+$('zf').addEventListener('click',()=>{Z.flip=!Z.flip;drawZ()});$('zr').addEventListener('click',()=>{Object.assign(Z,{az:ZD.az,el:ZD.el,dist:ZD.dist,flip:false});drawZ()});
+{let zd=null;$('zc').addEventListener('pointerdown',e=>{zd=[e.clientX,e.clientY,Z.az,Z.el];$('zc').setPointerCapture(e.pointerId)});
+ $('zc').addEventListener('pointermove',e=>{if(!zd)return;Z.az=clamp(Math.round(zd[2]-(e.clientX-zd[0])*.3),-70,70);Z.el=clamp(Math.round(zd[3]+(e.clientY-zd[1])*.3),-60,60);drawZ()});
+ const up=()=>zd=null;$('zc').addEventListener('pointerup',up);$('zc').addEventListener('pointercancel',up)}
 
 let drag=null;
 const local=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -399,8 +490,8 @@ const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.u=(S.u+dt*.2)%2;draw();
 $('pt').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;$('pt').textContent='Play';$('pt').setAttribute('aria-pressed','false')}else{prev=0;raf=requestAnimationFrame(tick);$('pt').textContent='Pause';$('pt').setAttribute('aria-pressed','true')}});
 
 const ro=new ResizeObserver(()=>draw());
-ro.observe($('cv'));ro.observe($('kg'));
-window.SimContinuity={S,checks,draw,apply,fit,slide,role,sample};
+ro.observe($('cv'));ro.observe($('kg'));ro.observe($('zc'));
+window.SimContinuity={S,checks,draw,apply,fit,slide,role,sample,Z,zebraF,geo,evaluator,zCamera,gl:()=>gl};
 window.claude?.hot?.snapshot?.(()=>({A:S.A,Q:S.Q,lv:S.lv,b:S.b,u:S.u,comb:S.comb,osc:S.osc,dots:S.dots}));
 const ok=d=>d&&Array.isArray(d.A)&&Array.isArray(d.Q)&&d.A.length>=3&&d.A.length<=6&&d.Q.length>=3&&d.Q.length<=6&&d.lv in RANK&&!(d.lv==='G3'&&d.Q.length<4);
 const start=d=>{if(ok(d))Object.assign(S,d);else fit(0);draw()};
