@@ -68,9 +68,9 @@ When you change `assets/style.css` or `assets/spline-core.js`, raise the `?v=2` 
 
 ## Visitor counting
 
-Every page counts visits with [GoatCounter](https://www.goatcounter.com) under the code `splines`; see the numbers at https://splines.goatcounter.com. It uses no cookies, so no consent banner is needed, and it does not run inside claude.ai.
+Every page counts visits with [GoatCounter](https://www.goatcounter.com) under the code `kelle1ds`; see the numbers at https://kelle1ds.goatcounter.com. It uses no cookies, so no consent banner is needed, and it does not run inside claude.ai.
 
-To switch it off, change `const GOATCOUNTER_CODE='splines';` to `const GOATCOUNTER_CODE='';` near the end of each `index.html` and upload the changed files.
+To switch it off, change `const GOATCOUNTER_CODE='kelle1ds';` to `const GOATCOUNTER_CODE='';` near the end of each `index.html` and upload the changed files.
 
 ## Help people find it
 
