@@ -1,0 +1,5 @@
+# Send www.spline-simulator.com to spline-simulator.com (permanent, keeps the path).
+# Read by Hostinger's web server; GitHub Pages ignores this file.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.spline-simulator\.com$ [NC]
+RewriteRule ^(.*)$ https://spline-simulator.com/$1 [R=301,L]
