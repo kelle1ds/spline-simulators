@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spline simulators</title>
-<meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a Bézier curve simulator, a B-spline simulator and a NURBS simulator. Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
-<meta name="description" content="Free interactive simulators for learning Bézier curves, B-splines and NURBS: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms. Includes classroom exercises with answers.">
+<meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a Bézier curve simulator, a B-spline simulator, a NURBS simulator and a curve continuity simulator (G0 to G3). Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
+<meta name="description" content="Free interactive simulators for learning Bézier curves, B-splines, NURBS and curve continuity: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms, and compare G0 to G3 joins. Includes classroom exercises with answers.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Spline simulators">
-<meta property="og:description" content="Free interactive Bézier, B-spline and NURBS simulators for students, with step-by-step algorithms and classroom exercises.">
+<meta property="og:description" content="Free interactive Bézier, B-spline, NURBS and curve continuity simulators for students, with step-by-step algorithms and classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/">
 <meta property="og:image" content="https://spline-simulator.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -20,23 +20,24 @@
 <meta property="og:image:alt" content="A spline curve with coloured control points">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Spline simulators">
-<meta name="twitter:description" content="Free interactive Bézier, B-spline and NURBS simulators for students.">
+<meta name="twitter:description" content="Free interactive Bézier, B-spline, NURBS and curve continuity simulators for students.">
 <meta name="twitter:image" content="https://spline-simulator.com/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=2">
+<style>.path{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}</style>
 </head>
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="./" aria-current="page"><img src="assets/favicon.svg" alt="">Spline simulators</a>
-  <div class="lk"><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="nurbs/">NURBS</a></div>
+  <div class="lk"><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a></div>
 </div></nav>
 
 <header class="band hero"><div class="in">
   <h1>See how splines are built</h1>
   <p>Free interactive simulators for students of computer graphics, CAD and numerical analysis. Drag the control points, then step through the algorithm behind every curve, one calculation at a time.</p>
-  <div class="row"><a class="btn" href="bezier/">Start with Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="nurbs/">Go to NURBS</a></div>
+  <div class="row"><a class="btn" href="bezier/">Start with Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a></div>
 </div></header>
 
 <section class="band"><div class="in">
@@ -60,6 +61,12 @@
         <p>Weighted control points, rational basis functions, homogeneous coordinates in 3D, conic sections from a single weight, exact circles, the rational de Boor algorithm and knot insertion.</p>
         <span class="go">Open the NURBS simulator →</span></div>
     </a>
+    <a class="sim" href="continuity/">
+      <img src="continuity/og-image.png" alt="Two Bézier curves joined at a G2 joint, with a curvature comb" width="1200" height="630">
+      <div class="bd"><span class="st">Also · ready</span><h3>Curve continuity</h3>
+        <p>Join two Bézier curves with G0, G1, C1, G2 or G3 continuity, and see the difference in curvature combs, curvature graphs and the osculating circle.</p>
+        <span class="go">Open the continuity simulator →</span></div>
+    </a>
   </div>
 </div></section>
 
@@ -67,7 +74,7 @@
   <div class="use">
     <div><h3>For instructors</h3><p>Every simulator ends with classroom exercises: the settings to use, a question, and an answer students open when they are ready. They work as a lecture demo, a lab or a check for homework.</p></div>
     <div><h3>Free to use and adapt</h3><p>Everything here is licensed under CC BY 4.0: share it, change it and use it in your own courses, as long as you give credit.</p></div>
-    <div><h3>Planned</h3><ul class="later"><li>Knot removal for B-splines</li><li>Bézier ↔ B-spline conversion</li><li>Interpolating curves through points</li><li>Continuity and curvature combs</li><li>B-spline and NURBS surfaces</li></ul></div>
+    <div><h3>Planned</h3><ul class="later"><li>Knot removal for B-splines</li><li>Bézier ↔ B-spline conversion</li><li>Interpolating curves through points</li><li>B-spline and NURBS surfaces</li></ul></div>
   </div>
 </div></section>
 
