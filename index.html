@@ -3,597 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B-spline basis simulator</title>
-<meta name="claude:search" content="An interactive B-spline simulator: choose 2 to 10 control points and drag them, pick a degree from 1 to 4, and watch the curve, its basis functions and the knot vector update live. A step-by-step Cox-de Boor recursion triangle shows how each basis value is computed from lower-degree ones. An animated de Boor construction cuts the control polygon level by level, and a NURBS mode adds point weights and an exact circle. Includes classroom exercises with answers and an APA reference list. Like a NURBS or spline teaching applet with a parameter slider and draggable knots.">
-<meta name="description" content="Free interactive B-spline simulator for students: drag control points, change the degree and knots, and watch the basis functions, the Cox–de Boor recursion and the de Boor algorithm step by step. Includes NURBS weights and classroom exercises.">
-<meta name="author" content="Your name">
+<title>Spline simulators</title>
+<meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a Bézier curve simulator, a B-spline simulator and a NURBS simulator. Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
+<meta name="description" content="Free interactive simulators for learning Bézier curves, B-splines and NURBS: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms. Includes classroom exercises with answers.">
+<meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<!-- After publishing on GitHub Pages, replace YOUR-GITHUB-USERNAME below (4 places) with your GitHub username. -->
-<link rel="canonical" href="https://YOUR-GITHUB-USERNAME.github.io/bspline-simulator/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://kelle1ds.github.io/spline-simulators/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="B-spline basis simulator">
-<meta property="og:description" content="Drag control points and watch B-spline basis functions, the Cox–de Boor recursion and the de Boor algorithm work step by step. Free, with classroom exercises.">
-<meta property="og:url" content="https://YOUR-GITHUB-USERNAME.github.io/bspline-simulator/">
-<meta property="og:image" content="https://YOUR-GITHUB-USERNAME.github.io/bspline-simulator/og-image.png">
+<meta property="og:title" content="Spline simulators">
+<meta property="og:description" content="Free interactive Bézier, B-spline and NURBS simulators for students, with step-by-step algorithms and classroom exercises.">
+<meta property="og:url" content="https://kelle1ds.github.io/spline-simulators/">
+<meta property="og:image" content="https://kelle1ds.github.io/spline-simulators/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A B-spline curve with coloured control points and the curve point C(t) highlighted">
+<meta property="og:image:alt" content="A spline curve with coloured control points">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="B-spline basis simulator">
-<meta name="twitter:description" content="Interactive B-spline basis functions, Cox–de Boor recursion and de Boor algorithm, step by step.">
-<meta name="twitter:image" content="https://YOUR-GITHUB-USERNAME.github.io/bspline-simulator/og-image.png">
+<meta name="twitter:title" content="Spline simulators">
+<meta name="twitter:description" content="Free interactive Bézier, B-spline and NURBS simulators for students.">
+<meta name="twitter:image" content="https://kelle1ds.github.io/spline-simulators/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0b1f4b,#e9edf8);--mute:light-dark(#5b678a,#98a4c6);--line:light-dark(#d9dfeb,#22325f);--panel:light-dark(#f4f6fb,#0c1838);--acc:light-dark(#e0115f,#ff4a8b);--band:#0b1f4b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.in{max-width:1240px;margin:0 auto}
-header,footer{background:var(--band);color:#fff}
-h1{font:800 clamp(32px,5vw,52px)/1.05 "Red Hat Display",system-ui,sans-serif;margin:0 0 10px}
-h2{font:700 clamp(24px,3vw,32px)/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 0 6px}
-h3{font:700 18px/1.2 "Red Hat Display",system-ui,sans-serif;margin:0 0 10px}
-header p{max-width:68ch;margin:0 0 22px;color:#c9d3f0}
-.bar{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end}
-.grp{display:flex;flex-direction:column;gap:6px}
-.lab{font-size:14px;color:#c9d3f0}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-button{font:500 15px "Red Hat Text",system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-header button,header select{background:#16316f;color:#fff;border:1px solid #3a4f8a}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-header button[aria-pressed=true]{background:#fff;color:#0b1f4b;border-color:#fff}
-button:disabled{opacity:.35;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-select{font:16px "Red Hat Text",system-ui,sans-serif;min-height:44px;border-radius:10px;padding:0 12px}
-.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px}
-.cx{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:900px){.main,.cx{grid-template-columns:minmax(0,1fr)}}
-#cv{width:100%;height:clamp(320px,54vh,540px);display:block;background:var(--panel);border-radius:14px;touch-action:none;user-select:none}
-.tr{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.tr output{font:500 16px "Red Hat Mono",monospace;min-width:7.5em}
-input[type=range]{flex:1;min-width:180px;accent-color:var(--acc);height:44px;margin:0}
-.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
-.side p{margin:0 0 12px}
-.wr{display:grid;grid-template-columns:12px 36px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:15px;padding:3px 0}
-.wr i{width:12px;height:12px;border-radius:50%}
-.wr b{height:12px;background:var(--line);border-radius:6px;overflow:hidden;display:block}
-.wr em{display:block;height:100%}
-.wr code,.sum code{font:500 14px "Red Hat Mono",monospace;text-align:right}
-.wr.off{opacity:.35}
-.sum{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
-#kv{font:14px/1.75 "Red Hat Mono",monospace;overflow-wrap:anywhere;margin:0 0 8px}
-#kv .hi{color:var(--acc);font-weight:700}
-.side hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-.hd2{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}
-.hd2 p{margin:0;max-width:70ch;color:var(--mute)}
-#bg{width:100%;height:320px;display:block;touch-action:none;user-select:none}
-svg text{font-family:"Red Hat Text",system-ui,sans-serif;fill:var(--ink)}
-.poly{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:5 5}
-.cur{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}
-.cur.on{stroke:var(--acc);stroke-width:6}
-#db{width:100%;height:clamp(320px,50vh,480px);display:block;background:var(--panel);border-radius:14px}
-.faint{fill:none;stroke:var(--ink);stroke-width:2.5;opacity:.22;stroke-linecap:round}
-.leg{stroke:var(--ink);stroke-width:1.6;opacity:.55}
-.cutl{stroke:var(--acc);stroke-width:3.5;stroke-linecap:round}
-.dp{fill:var(--ink);stroke:var(--bg);stroke-width:2}
-.dnow{fill:var(--bg);stroke:var(--acc);stroke-width:3.5}
-.dl{font-size:12px;font-weight:700}
-#dstp{font-size:14px;color:var(--mute);margin-left:auto}
-.ghost{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:2 6;stroke-linecap:round;opacity:.8}
-.wl{font-size:11px;font-weight:500;fill:var(--mute)}
-.ws{display:grid;grid-template-columns:12px 36px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:15px}
-.ws i{width:12px;height:12px;border-radius:50%}
-.ws input{min-width:0;height:36px}
-.ws output{font:500 14px "Red Hat Mono",monospace;text-align:right}
-.cp{stroke:var(--bg);stroke-width:2.5;cursor:grab}
-.ct{fill:var(--acc);stroke:var(--bg);stroke-width:3}
-.kd{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-.lbl{font-size:13px;font-weight:700}
-.msg{fill:var(--mute);font-size:16px;text-anchor:middle}
-.gl{stroke:var(--line)}
-.ax{font-size:12px;fill:var(--mute)}
-.out{fill:var(--panel)}
-.tl{stroke:var(--acc);stroke-width:2}
-.kn{fill:var(--ink);stroke:var(--bg);stroke-width:2;cursor:ew-resize}
-.axl{stroke:var(--mute);stroke-width:2}
-.asp{stroke:var(--acc);stroke-width:6;stroke-linecap:round}
-.alt{background:var(--panel)}
-.tw{overflow-x:auto;padding-bottom:8px}
-#tri{position:relative;display:grid;grid-auto-rows:22px;column-gap:46px;width:max-content}
-.hd{grid-row:1;font:700 14px "Red Hat Display",system-ui,sans-serif;color:var(--mute);align-self:end;padding-left:4px}
-.cell{margin:2px 0;min-height:0;padding:0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:8px;font-size:14px;background:var(--bg);border:1px solid var(--line)}
-.cell b{font:500 14px "Red Hat Mono",monospace}
-.cell.z{opacity:.45;border-style:dashed;background:transparent}
-.cell.pend b{color:var(--mute)}
-.cell.c{border-color:var(--ink)}
-.cell.now{background:var(--acc);border-color:var(--acc);color:#fff}
-.cell.pl,.cell.pr{outline:3px solid var(--acc);outline-offset:1px}
-#ar{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-#ar line{stroke:var(--mute);stroke-width:1.3;opacity:.6}
-#ar line.zr{stroke-dasharray:3 4;opacity:.4}
-#ar line.now{stroke:var(--acc);stroke-width:2.5;opacity:1}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:sticky;top:16px}
-.card p{margin:0 0 12px}
-.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-#stp{font-size:14px;color:var(--mute);margin-left:auto}
-.eq{font-size:17px;line-height:2.3;overflow-x:auto;white-space:nowrap}
-.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.35;margin:0 3px}
-.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
-.z0{color:var(--mute)}
-.terms{display:grid;gap:6px;margin:4px 0 14px}
-.terms div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
-.terms b{font:500 15px "Red Hat Mono",monospace}
-.terms .res{border:0;color:var(--acc);font-weight:700}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px 30px}
-.notes h3{color:#fff}
-.notes p{margin:0;color:#c9d3f0}
-.refs{border-top:1px solid #2c4382;margin-top:clamp(28px,4vw,48px);padding-top:clamp(24px,3vw,36px)}
-.use{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px 30px;margin-bottom:28px}
-.use p{margin:0;color:var(--mute)}
-.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
-.ex article{background:var(--panel);border-radius:14px;padding:18px 20px}
-.ex p{margin:0 0 10px}
-.ex details{border-top:1px solid var(--line);padding-top:6px}
-.ex summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
-.ex details p{margin:6px 0 0}
-.refs .rn{color:#c9d3f0;margin:0 0 14px}
-.refs ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:90ch}
-.refs li{padding-left:2em;text-indent:-2em;color:#e3e9f8}
-.refs a,.cr a{color:#fff;overflow-wrap:anywhere}
-.cr{color:#c9d3f0;font-size:15px;margin:28px 0 0;padding-top:18px;border-top:1px solid #2c4382;max-width:90ch}
-.cr .nm{color:#fff;font-weight:700}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body>
-<header class="band"><div class="in">
-  <h1>B-spline basis simulator</h1>
-  <p>Choose 2 to 10 control points, drag them into shape, and pick a degree from 1 to 4. The basis functions decide how hard each point pulls on the curve at every parameter value t, and the Cox–de Boor recursion is how they are computed.</p>
-  <div class="bar">
-    <div class="grp"><span class="lab">Degree p</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button></div></div>
-    <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (dragged)</option></select></div>
-    <div class="grp"><span class="lab">Curve type</span><div class="row"><button id="nw" aria-pressed="false">NURBS weights</button></div></div>
-    <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
-    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
-  </div>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="./" aria-current="page"><img src="assets/favicon.svg" alt="">Spline simulators</a>
+  <div class="lk"><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="nurbs/">NURBS</a></div>
+</div></nav>
+
+<header class="band hero"><div class="in">
+  <h1>See how splines are built</h1>
+  <p>Free interactive simulators for students of computer graphics, CAD and numerical analysis. Drag the control points, then step through the algorithm behind every curve, one calculation at a time.</p>
+  <div class="row"><a class="btn" href="bezier/">Start with Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="nurbs/">Go to NURBS</a></div>
 </div></header>
 
-<section class="band"><div class="in main">
-  <div>
-    <svg id="cv" aria-label="Control points and B-spline curve"></svg>
-    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="420"><output id="to">t = 0.42</output></div>
-    <p class="hint">Choose how many control points to use at the top; drag any point to reshape the curve. The pink stretch is the knot span that holds t.</p>
-  </div>
-  <div class="side">
-    <h3 id="wh">Weights at t</h3>
-    <div id="wl"></div>
-    <div class="sum"><span>Sum of all <span id="sn">N</span><sub>i,p</sub>(t)</span><code id="sum">1.000</code></div>
-    <div id="wts" hidden>
-      <hr>
-      <h3>NURBS point weights w<sub>i</sub></h3>
-      <p class="hint" style="margin:0 0 8px">A heavier point pulls the curve toward itself; a lighter one lets it go. Scroll the mouse wheel over a point on the canvas to change it too.</p>
-      <div id="wsl"></div>
-      <div class="row" style="margin-top:8px"><button id="wr">Reset all to 1</button><button id="wc">Circle arc</button></div>
-    </div>
-    <hr>
-    <h3>Knot vector</h3>
-    <p id="kv"></p>
-    <p id="sp" class="hint"></p>
-  </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2">
-    <div><h2>Basis functions</h2><p>Each control point P<sub>i</sub> owns one curve N<sub>i,p</sub>, drawn in its colour. Click the graph to move t; drag the knot dots below the axis to reshape every function at once.</p></div>
-    <div class="grp"><span class="lab" style="color:var(--mute)">Show degree</span><div class="row" id="lv"></div></div>
-  </div>
-  <svg id="bg" aria-label="Graph of the B-spline basis functions"></svg>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>de Boor algorithm</h2><p>The same point C(t), found geometrically instead of by weights: cut each leg of the active control polygon at a ratio set by the knots, join the new points, and repeat p times. The last point lands exactly on the curve.</p></div></div>
-  <div class="cx">
-    <div>
-      <svg id="db" aria-label="de Boor construction of the curve point"></svg>
-      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="420"><output id="to2">t = 0.42</output></div>
-    </div>
-    <div class="card">
-      <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
-      <div id="dex"></div>
-    </div>
+<section class="band"><div class="in">
+  <div class="hd2"><div><h2>A learning path</h2><p>The simulators build on each other. Each one uses the same layout, so once students know one, they know them all.</p></div></div>
+  <div class="path">
+    <a class="sim" href="bezier/">
+      <img src="bezier/og-image.png" alt="A Bézier curve with its control points" width="1200" height="630">
+      <div class="bd"><span class="st">Start here · ready</span><h3>Bézier curves</h3>
+        <p>Bernstein polynomials, the de Casteljau algorithm, splitting a curve, raising its degree and the convex hull.</p>
+        <span class="go">Open the Bézier simulator →</span></div>
+    </a>
+    <a class="sim" href="bspline/">
+      <img src="bspline/og-image.png" alt="A B-spline curve with its control points" width="1200" height="630">
+      <div class="bd"><span class="st">Next · ready</span><h3>B-splines</h3>
+        <p>Knot vectors, basis functions, the Cox–de Boor recursion, the de Boor algorithm, knot insertion, degree elevation, local control and a first look at NURBS weights.</p>
+        <span class="go">Open the B-spline simulator →</span></div>
+    </a>
+    <a class="sim" href="nurbs/">
+      <img src="nurbs/og-image.png" alt="A NURBS circle with weighted control points" width="1200" height="630">
+      <div class="bd"><span class="st">Then · ready</span><h3>NURBS</h3>
+        <p>Weighted control points, rational basis functions, homogeneous coordinates in 3D, conic sections from a single weight, exact circles, the rational de Boor algorithm and knot insertion.</p>
+        <span class="go">Open the NURBS simulator →</span></div>
+    </a>
   </div>
 </div></section>
 
 <section class="band alt"><div class="in">
-  <div class="hd2"><div><h2>Cox–de Boor recursion, step by step</h2><p>Degree 0 functions switch on one knot span each. Every higher column blends two neighbours from the column to its left. Only the triangle that grows out of the span holding t is ever non-zero; dashed cells are zero because t is outside their support.</p></div></div>
-  <div class="cx">
-    <div class="tw"><div id="tri"></div></div>
-    <div class="card">
-      <div class="steps"><button id="rs">Start over</button><button id="bk">Back</button><button id="nx">Next</button><button id="ps" aria-pressed="false">Play</button><button id="al">Show all</button><span id="stp"></span></div>
-      <div id="ex"></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="band" id="instructors"><div class="in">
-  <div class="hd2"><div><h2>For instructors</h2><p>The simulator works as a lecture demo, a 30–40 minute lab, or a check for hand calculations set as homework. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
   <div class="use">
-    <div><h3>Lecture demo</h3><p>Project the page, set t with the slider, and step through the Cox–de Boor triangle and the de Boor construction one click at a time while students predict the next value.</p></div>
-    <div><h3>Lab</h3><p>Pairs work through the exercises below. Ask them to write a prediction before they touch the simulator, then explain any mismatch.</p></div>
-    <div><h3>Homework</h3><p>Set the hand calculations in the Cox–de Boor and de Boor exercises; students then use the step-by-step panels to find their own mistakes.</p></div>
-  </div>
-  <div class="ex">
-    <article>
-      <h3>How many basis functions are non-zero?</h3>
-      <p><b>Set up:</b> 7 control points, degree 3, clamped uniform knots.</p>
-      <p><b>Ask:</b> Before moving t, predict how many N<sub>i,3</sub>(t) are non-zero at a typical t, and what they add up to. Then sweep t and watch the weights panel.</p>
-      <details><summary>Answer</summary><p>At most p + 1 = 4, because each N<sub>i,p</sub> is non-zero only on the p + 1 knot spans from u<sub>i</sub> to u<sub>i+p+1</sub>. Exactly 4 inside a span; when t sits exactly on a simple interior knot one of them is 0, leaving 3. They always add up to 1 (partition of unity).</p></details>
-    </article>
-    <article>
-      <h3>Local control</h3>
-      <p><b>Set up:</b> 8 control points, degree 2, clamped uniform knots.</p>
-      <p><b>Ask:</b> Which part of the curve can change if you drag P<sub>4</sub>? Predict the parameter range, then drag P<sub>4</sub> and watch the hollow knot dots on the curve.</p>
-      <details><summary>Answer</summary><p>Only where N<sub>4,2</sub> is non-zero: t in [u<sub>4</sub>, u<sub>7</sub>) = [0.333, 0.833), three knot spans. Outside that range the curve does not move at all.</p></details>
-    </article>
-    <article>
-      <h3>Repeated knots and smoothness</h3>
-      <p><b>Set up:</b> 7 control points, degree 3, clamped uniform knots (interior knots 0.25, 0.5, 0.75).</p>
-      <p><b>Ask:</b> Under the basis graph, drag the knot at 0.75 onto 0.5, then the knot at 0.25 onto 0.5. What happens to the curve each time, and why?</p>
-      <details><summary>Answer</summary><p>A knot of multiplicity r gives continuity C<sup>p−r</sup> there. With 0.5 doubled the curve is still C<sup>1</sup> (smooth, but its curvature can jump). Tripled (r = p = 3) it is only C<sup>0</sup>: the curve passes through a control point and can form a sharp corner there.</p></details>
-    </article>
-    <article>
-      <h3>Cox–de Boor by hand</h3>
-      <p><b>Set up:</b> 4 control points, degree 2, clamped uniform knots, so U = [0, 0, 0, 0.5, 1, 1, 1].</p>
-      <p><b>Ask:</b> By hand, find N<sub>0,2</sub>, N<sub>1,2</sub> and N<sub>2,2</sub> at t = 0.25. Then set t = 0.25 and check with Start over and Next in the Cox–de Boor panel.</p>
-      <details><summary>Answer</summary><p>t lies in span [u<sub>2</sub>, u<sub>3</sub>), so N<sub>2,0</sub> = 1. Degree 1: N<sub>1,1</sub> = 0.5 and N<sub>2,1</sub> = 0.5. Degree 2: N<sub>0,2</sub> = 0.25, N<sub>1,2</sub> = 0.625, N<sub>2,2</sub> = 0.125, which add up to 1. The 0/0 term in N<sub>0,2</sub> counts as 0.</p></details>
-    </article>
-    <article>
-      <h3>The de Boor ratios</h3>
-      <p><b>Set up:</b> the same curve as the previous exercise, t = 0.25.</p>
-      <p><b>Ask:</b> Compute every α the de Boor algorithm uses, using α = (t − u<sub>j</sub>) / (u<sub>j+p+1−r</sub> − u<sub>j</sub>). Then step through the de Boor panel to check.</p>
-      <details><summary>Answer</summary><p>Level 1: α = 0.5 for j = 1 and α = 0.25 for j = 2. Level 2: α = 0.5 for j = 2. Three cuts in all, and the last point matches C(t) from the basis-function sum.</p></details>
-    </article>
-    <article>
-      <h3>Clamped or uniform ends</h3>
-      <p><b>Set up:</b> 6 control points, degree 3. Switch the knot vector between clamped uniform and uniform.</p>
-      <p><b>Ask:</b> Where does the curve start in each case? Which knots make the difference?</p>
-      <details><summary>Answer</summary><p>Clamped: the first p + 1 knots are equal, so the curve starts exactly at P<sub>0</sub>, tangent to the first leg. Uniform: it starts at (P<sub>0</sub> + 4P<sub>1</sub> + P<sub>2</sub>) / 6, inside the control polygon, and the shaded parts of the basis graph lie outside the curve's domain.</p></details>
-    </article>
-    <article>
-      <h3>Why √2⁄2 makes a circle</h3>
-      <p><b>Set up:</b> turn on NURBS weights and press Circle arc.</p>
-      <p><b>Ask:</b> Set the four corner weights (P<sub>1</sub>, P<sub>3</sub>, P<sub>5</sub>, P<sub>7</sub>) to 1, then to 3, then to 0.3. Describe each shape. Why is the circle's weight 0.71?</p>
-      <details><summary>Answer</summary><p>Weight 1 gives the plain quadratic B-spline, which bulges toward the corners and is no longer a circle. Larger weights pull it toward the square; smaller ones flatten it toward the diamond joining the edge midpoints. Each corner spans a 90° arc, and the middle weight of a conic arc is cos(θ⁄2) = cos 45° = √2⁄2 ≈ 0.71.</p></details>
-    </article>
+    <div><h3>For instructors</h3><p>Every simulator ends with classroom exercises: the settings to use, a question, and an answer students open when they are ready. They work as a lecture demo, a lab or a check for homework.</p></div>
+    <div><h3>Free to use and adapt</h3><p>Everything here is licensed under CC BY 4.0: share it, change it and use it in your own courses, as long as you give credit.</p></div>
+    <div><h3>Planned</h3><ul class="later"><li>Knot removal for B-splines</li><li>Bézier ↔ B-spline conversion</li><li>Interpolating curves through points</li><li>Continuity and curvature combs</li><li>B-spline and NURBS surfaces</li></ul></div>
   </div>
 </div></section>
 
-<footer class="band"><div class="in notes">
-  <div><h3>Local control</h3><p>P<sub>i</sub> only affects the curve where N<sub>i,p</sub> is non-zero: the p + 1 knot spans from u<sub>i</sub> to u<sub>i+p+1</sub>. Drag a point and watch the far end stay put.</p></div>
-  <div><h3>Partition of unity</h3><p>Inside the domain the basis values always sum to 1, so C(t) is a weighted average of at most p + 1 points and stays in their convex hull.</p></div>
-  <div><h3>Knots and smoothness</h3><p>With simple knots the curve is C<sup>p−1</sup>. A knot repeated r times drops it to C<sup>p−r</sup>; drag knot dots together to make a corner appear.</p></div>
-  <div><h3>NURBS weights</h3><p>A NURBS divides by the weighted sum: R<sub>i,p</sub> = w<sub>i</sub>N<sub>i,p</sub> / Σ w<sub>j</sub>N<sub>j,p</sub>. That extra freedom draws exact conics. Try Circle arc: degree 2 with corner weights of √2⁄2.</p></div>
-  <div><h3>Clamped ends</h3><p>Repeating the end knots p + 1 times pins the curve to P<sub>0</sub> and P<sub>n</sub>. Uniform knots let the ends float inside the control polygon.</p></div>
-</div>
-<div class="in refs" id="references">
-  <h2>References</h2>
-  <p class="rn">The methods in this simulator are described in the following sources.</p>
-  <ul>
-    <li>Cox, M. G. (1972). The numerical evaluation of B-splines. <i>Journal of the Institute of Mathematics and Its Applications, 10</i>(2), 134–149. <a href="https://doi.org/10.1093/imamat/10.2.134">https://doi.org/10.1093/imamat/10.2.134</a></li>
-    <li>de Boor, C. (1972). On calculating with B-splines. <i>Journal of Approximation Theory, 6</i>(1), 50–62. <a href="https://doi.org/10.1016/0021-9045(72)90080-9">https://doi.org/10.1016/0021-9045(72)90080-9</a></li>
-    <li>de Boor, C. (2001). <i>A practical guide to splines</i> (Rev. ed., Applied Mathematical Sciences, Vol. 27). Springer.</li>
-    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann.</li>
-    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
-    <li>Schoenberg, I. J. (1946). Contributions to the problem of approximation of equidistant data by analytic functions: Part A. On the problem of smoothing or graduation. A first class of analytic approximation formulae. <i>Quarterly of Applied Mathematics, 4</i>(1), 45–99. <a href="https://doi.org/10.1090/qam/15914">https://doi.org/10.1090/qam/15914</a></li>
-    <li>Tiller, W. (1983). Rational B-splines for curve and surface representation. <i>IEEE Computer Graphics and Applications, 3</i>(6), 61–69. <a href="https://doi.org/10.1109/MCG.1983.263244">https://doi.org/10.1109/MCG.1983.263244</a></li>
-    <li>Versprille, K. J. (1975). <i>Computer-aided design applications of the rational B-spline approximation form</i> [Doctoral dissertation, Syracuse University]. SURFACE. <a href="https://surface.syr.edu/eecs_etd/262">https://surface.syr.edu/eecs_etd/262</a></li>
-  </ul>
-  <p class="cr">Created by <span class="nm">Your name</span>. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+<footer class="band"><div class="in">
+  <p class="cr" style="margin:0;border:0;padding:0">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. These simulators are licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>.</p>
 </div></footer>
-
-<script>
-{
-const PAL=['#3a6ee8','#f08a24','#13a89e','#8e5bd8','#d8463b','#1fa5d6','#8c9a1f','#a0652b','#d6a400','#64748f'];
-const $=id=>document.getElementById(id);
-const layout=n=>Array.from({length:n},(_,i)=>[+(.07+.86*i/(n-1)).toFixed(4),i%2?.25:.75]);
-const S={pts:layout(6),w:layout(6).map(()=>1),nurbs:false,p:3,kt:'clamped',U:null,f:.42,step:null,lvl:null,zc:null};
-const H=[];
-const save=()=>{H.push(JSON.stringify({pts:S.pts,w:S.w,nurbs:S.nurbs,p:S.p,pd:S.pd,kt:S.kt,U:S.U}));if(H.length>80)H.shift()};
-const Wt=i=>S.nurbs?(S.w[i]??1):1;
-const rat=N=>{if(!S.nurbs)return N;let d=0;N.forEach((v,i)=>d+=Wt(i)*v);return N.map((v,i)=>d>0?Wt(i)*v/d:0)};
-const wFmt=w=>w.toFixed(2);
-const fmt=v=>String(+v.toFixed(3));
-const f3=v=>(Math.abs(v)<5e-10?0:v).toFixed(3);
-const sb=s=>`<sub>${s}</sub>`;
-const Nn=(i,k)=>`N${sb(i+','+k)}`;
-const un=j=>`u${sb(j)}`;
-const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
-
-const knots=(n,p,kt)=>{const m=n+p+1,U=[];for(let j=0;j<=m;j++)U.push(kt==='uniform'?j/m:j<=p?0:j>=m-p?1:(j-p)/(m-2*p));return U};
-const span=(t,U)=>{const m=U.length-1;let s=-1;for(let i=0;i<m;i++)if(U[i]<U[i+1]&&t>=U[i])s=i;return s};
-const spanD=(t,U,p)=>{const m=U.length-1;let s=-1;for(let i=p;i<m-p;i++)if(U[i]<U[i+1]&&t>=U[i])s=i;if(s<0)for(let i=p;i<m-p;i++)if(U[i]<U[i+1]){s=i;break}return s};
-const table=(t,U,P,s)=>{const m=U.length-1,T=[[]];for(let i=0;i<m;i++)T[0][i]=i===s?1:0;
-  for(let k=1;k<=P;k++){T[k]=[];for(let i=0;i<m-k;i++){const d1=U[i+k]-U[i],d2=U[i+k+1]-U[i+1];
-    T[k][i]=(d1?(t-U[i])/d1*T[k-1][i]:0)+(d2?(U[i+k+1]-t)/d2*T[k-1][i+1]:0)}}return T};
-const ok=()=>S.pts.length>=2;
-const fix=()=>{if(!Array.isArray(S.w))S.w=[];while(S.w.length<S.pts.length)S.w.push(1);S.w.length=S.pts.length;const n=S.pts.length-1;if(n<1){S.U=null;return}if(S.pd==null)S.pd=S.p;S.p=Math.min(S.pd,n);const m=n+S.p+1;
-  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'&&(!S.U||S.U.length!==m+1))S.kt='clamped';S.U=knots(n,S.p,S.kt)}
-  if(S.lvl!=null&&S.lvl>S.p)S.lvl=null};
-const G=()=>{const n=S.pts.length-1,p=S.p,U=S.U,m=U.length-1,a=U[p],b=U[m-p],t=a+S.f*(b-a);return{n,p,U,m,a,b,t,s:spanD(t,U,p)}};
-const pt=(t,s,poly)=>{const N0=table(t,S.U,S.p,s)[S.p],N=poly?N0:rat(N0);let x=0,y=0;S.pts.forEach((q,i)=>{x+=N[i]*q[0];y+=N[i]*q[1]});return[x,y]};
-const weighted=()=>S.nurbs&&S.w.some(w=>Math.abs(w-1)>1e-9);
-const seqOf=g=>{const r=[];for(let k=0;k<=g.p;k++)for(let i=g.s-k;i<=g.s;i++)if(i>=0&&i<g.m-k)r.push([i,k]);return r};
-
-/* ---------- curve view ---------- */
-const PD=30;
-const cvMap=()=>{const sv=$('cv'),W=sv.clientWidth,H=sv.clientHeight;return{W,H,X:x=>PD+x*(W-2*PD),Y:y=>PD+y*(H-2*PD)}};
-const drawC=()=>{const sv=$('cv'),{W,H,X,Y}=cvMap(),P=S.pts;let h='';
-  if(P.length>1)h+=`<polyline class="poly" points="${P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}"/>`;
-  if(ok()){const g=G(),N=rat(table(g.t,g.U,g.p,g.s)[g.p]),c=pt(g.t,g.s),gh=weighted();
-    N.forEach((w,i)=>{if(w>1e-6)h+=`<circle cx="${X(P[i][0])}" cy="${Y(P[i][1])}" r="${10+36*w}" fill="${PAL[i]}" opacity=".17"/>`});
-    for(let j=g.p;j<g.m-g.p;j++){if(!(g.U[j]<g.U[j+1]))continue;let d='',d0='';
-      for(let q=0;q<=48;q++){const t=g.U[j]+(g.U[j+1]-g.U[j])*q/48,r=pt(t,j);d+=(q?'L':'M')+X(r[0]).toFixed(1)+' '+Y(r[1]).toFixed(1);
-        if(gh){const r0=pt(t,j,1);d0+=(q?'L':'M')+X(r0[0]).toFixed(1)+' '+Y(r0[1]).toFixed(1)}}
-      if(gh)h+=`<path class="ghost" d="${d0}"/>`;
-      h+=`<path class="cur${j===g.s?' on':''}" d="${d}"/>`}
-    for(let j=g.p+1;j<g.m-g.p;j++){if(g.U[j]===g.U[j-1]||!(g.U[j]<g.b))continue;const r=pt(g.U[j],spanD(g.U[j],g.U,g.p));h+=`<circle class="kd" cx="${X(r[0])}" cy="${Y(r[1])}" r="4.5"/>`}
-    N.forEach((w,i)=>{if(w>1e-6)h+=`<line x1="${X(c[0])}" y1="${Y(c[1])}" x2="${X(P[i][0])}" y2="${Y(P[i][1])}" stroke="${PAL[i]}" stroke-width="${(1+3*w).toFixed(2)}" opacity=".6"/>`});
-    P.forEach((q,i)=>{const w=Wt(i),r=S.nurbs?Math.max(5,Math.min(16,9*Math.sqrt(w))):9;h+=`<circle class="cp" cx="${X(q[0])}" cy="${Y(q[1])}" r="${r.toFixed(1)}" fill="${PAL[i]}"/><text class="lbl" x="${X(q[0])+r+3}" y="${Y(q[1])-r-2}">P${sb2(i)}${S.nurbs&&Math.abs(w-1)>1e-9?`<tspan class="wl" dx="4">w ${wFmt(w)}</tspan>`:''}</text>`});
-    h+=`<circle class="ct" cx="${X(c[0])}" cy="${Y(c[1])}" r="8"/><text class="lbl" x="${X(c[0])+13}" y="${Y(c[1])+20}" style="fill:var(--acc)">C(t)</text>`;
-  }else{P.forEach((q,i)=>{h+=`<circle class="cp" cx="${X(q[0])}" cy="${Y(q[1])}" r="9" fill="${PAL[i]}"/><text class="lbl" x="${X(q[0])+12}" y="${Y(q[1])-11}">P${sb2(i)}</text>`});
-    h+=`<text class="msg" x="${W/2}" y="${H/2}">${P.length?'Add one more point to start a curve':'Click anywhere to place control points (up to 10)'}</text>`}
-  sv.innerHTML=h};
-const sb2=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
-
-/* ---------- basis graph ---------- */
-let bgM=null;
-const drawB=()=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight;
-  if(!ok()){sv.innerHTML=`<text class="msg" x="${W/2}" y="${Hh/2}">Add at least two control points</text>`;bgM=null;return}
-  const g=G(),k=S.lvl??g.p,U=g.U,u0=U[0],u1=U[g.m],L=44,R=W-16,T0=18,B=Hh-92,ax=Hh-26,
-    X=u=>L+(u-u0)/(u1-u0)*(R-L),Y=v=>B-v*(B-T0);
-  bgM={L,R,B,ax,X,inv:x=>u0+(x-L)/(R-L)*(u1-u0)};
-  let h='';
-  if(g.a>u0)h+=`<rect class="out" x="${L}" y="${T0}" width="${X(g.a)-L}" height="${B-T0}"/>`;
-  if(g.b<u1)h+=`<rect class="out" x="${X(g.b)}" y="${T0}" width="${R-X(g.b)}" height="${B-T0}"/>`;
-  if(g.a>u0&&X(g.a)-L>90)h+=`<text class="ax" x="${L+6}" y="${T0+14}">outside domain</text>`;
-  [0,.5,1].forEach(v=>{h+=`<line class="gl" x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
-  const RB=S.nurbs&&k===g.p,gh=RB&&weighted();
-  const smp=[];for(let j=0;j<g.m;j++){if(!(U[j]<U[j+1]))continue;for(let q=0;q<=40;q++){const u=U[j]+(U[j+1]-U[j])*q/40,r=table(u,U,k,j)[k];smp.push([u,RB?rat(r):r,r])}}
-  const cnt=g.m-k;
-  for(let i=0;i<cnt;i++){const a=U[i],b=U[i+k+1];const pts=smp.filter(s=>s[0]>=a&&s[0]<=b);if(pts.length<2||!(a<b))continue;
-    const col=PAL[i%10];let d='',d0='',mx=0,mu=a;
-    pts.forEach((s,q)=>{const v=s[1][i];d+=(q?'L':'M')+X(s[0]).toFixed(1)+' '+Y(v).toFixed(1);if(gh)d0+=(q?'L':'M')+X(s[0]).toFixed(1)+' '+Y(s[2][i]).toFixed(1);if(v>mx){mx=v;mu=s[0]}});
-    if(gh)h+=`<path d="${d0}" fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="4 4" opacity=".55"/>`;
-    h+=`<path d="${d}L${X(pts[pts.length-1][0]).toFixed(1)} ${Y(0)}L${X(pts[0][0]).toFixed(1)} ${Y(0)}Z" fill="${col}" opacity=".09"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>`;
-    if(mx>.05)h+=`<text x="${Math.max(L+22,Math.min(R-22,X(mu)))}" y="${Math.max(14,Y(mx)-7)}" text-anchor="middle" font-size="13" font-weight="700" style="fill:${col}">${RB?'R':'N'}<tspan baseline-shift="sub" font-size="10">${i},${k}</tspan></text>`}
-  if(gh)h+=`<text class="ax" x="${(L+R)/2}" y="${B+16}" text-anchor="middle">solid R = rational basis · dashed N = unweighted</text>`;
-  const Tr=table(g.t,U,k,g.s)[k],Tt=RB?rat(Tr):Tr,xt=X(g.t);
-  h+=`<line class="tl" x1="${xt}" x2="${xt}" y1="${T0-6}" y2="${ax}"/>`;
-  Tt.forEach((v,i)=>{if(v>1e-6)h+=`<circle cx="${xt}" cy="${Y(v)}" r="5" fill="${PAL[i%10]}" stroke="var(--bg)" stroke-width="2"/>`});
-  h+=`<text x="${Math.min(xt+6,R-60)}" y="${T0+2}" font-size="13" font-weight="700" style="fill:var(--acc)">t = ${fmt(g.t)}</text>`;
-  h+=`<line class="axl" x1="${L}" x2="${R}" y1="${ax}" y2="${ax}"/><line class="asp" x1="${X(U[g.s])}" x2="${X(U[g.s+1])}" y1="${ax}" y2="${ax}"/><text class="ax" x="${L-8}" y="${ax+4}" text-anchor="end">u</text>`;
-  const grp=groups(U);let last=-1e9;
-  grp.forEach(([v,js])=>{js.forEach((j,r)=>{h+=`<circle class="kn" cx="${X(v)}" cy="${ax-r*11}" r="5"/>`});
-    if(X(v)-last>=36){h+=`<text class="ax" x="${X(v)}" y="${ax+20}" text-anchor="middle">${fmt(v)}</text>`;last=X(v)}});
-  sv.innerHTML=h};
-const groups=U=>{const r=[];U.forEach((v,j)=>{const l=r[r.length-1];if(l&&l[0]===v)l[1].push(j);else r.push([v,[j]])});return r};
-
-/* ---------- side panel ---------- */
-const drawW=()=>{if(!ok()){$('wl').innerHTML='<p class="hint">No curve yet.</p>';$('sum').textContent='–';$('kv').textContent='';$('sp').textContent='';return}
-  const g=G(),N=rat(table(g.t,g.U,g.p,g.s)[g.p]);
-  $('wh').textContent=S.nurbs?'Rational weights at t':'Weights at t';$('sn').textContent=S.nurbs?'R':'N';
-  $('wl').innerHTML=N.map((w,i)=>`<div class="wr${w>1e-9?'':' off'}"><i style="background:${PAL[i]}"></i><span>P${sb(i)}</span><b><em style="width:${(w*100).toFixed(1)}%;background:${PAL[i]}"></em></b><code>${f3(w)}</code></div>`).join('');
-  $('sum').textContent=f3(N.reduce((a,b)=>a+b,0));
-  $('kv').innerHTML='U = [ '+g.U.map((u,j)=>`<span class="${j===g.s||j===g.s+1?'hi':''}">${fmt(u)}</span>`).join(', ')+' ]';
-  const lo=Math.max(0,g.s-g.p);
-  $('sp').innerHTML=`${g.n+1} points + degree ${g.p} → ${g.m+1} knots. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}) = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}), so only ${Nn(lo,g.p)} … ${Nn(g.s,g.p)} can be non-zero: P${sb(lo)}–P${sb(g.s)} shape this piece.`};
-
-/* ---------- Cox–de Boor triangle ---------- */
-const stepInfo=g=>{const sq=seqOf(g),L=sq.length,st=S.step==null?L:Math.max(0,Math.min(S.step,L));return{sq,L,st}};
-const drawX=()=>{const box=$('tri');
-  if(!ok()){box.style.gridTemplateColumns='';box.innerHTML='<p class="hint">Add at least two control points.</p>';$('ex').innerHTML='';$('stp').textContent='';return}
-  const g=G(),T=table(g.t,g.U,g.p,g.s),{sq,L,st}=stepInfo(g),idx={};sq.forEach(([i,k],q)=>idx[i+','+k]=q);
-  const cur=st<L?sq[st]:null;let h='';
-  for(let k=0;k<=g.p;k++)h+=`<div class="hd" style="grid-column:${k+1}">Degree ${k}</div>`;
-  for(let k=0;k<=g.p;k++)for(let i=0;i<g.m-k;i++){const q=idx[i+','+k];
-    let c=q==null?'z':q<st?'c':q===st?'c now':'pend';
-    if(cur&&cur[1]>0&&k===cur[1]-1&&(i===cur[0]||i===cur[0]+1))c+=i===cur[0]?' pl':' pr';
-    if(S.zc&&S.zc[0]===i&&S.zc[1]===k)c+=' pl';
-    const v=q==null?'0':q>st?'?':f3(T[k][i]);
-    h+=`<button class="cell ${c}" id="c${i}_${k}" data-i="${i}" data-k="${k}" style="grid-column:${k+1};grid-row:${2*i+k+2}/span 2"><span>${Nn(i,k)}</span><b>${v}</b></button>`}
-  box.style.gridTemplateColumns=`repeat(${g.p+1},104px)`;
-  box.innerHTML=h+'<svg id="ar"></svg>';
-  arrows(g,sq,st);
-  $('stp').textContent=st<L?`Step ${st+1} of ${L}`:`All ${L} steps done`;
-  $('bk').disabled=st===0;$('nx').disabled=st>=L;$('al').disabled=st>=L;
-  $('ex').innerHTML=S.zc?exZero(g,...S.zc):cur?exCell(g,T,cur[0],cur[1]):exDone(g,T)};
-const arrows=(g,sq,st)=>{const box=$('tri'),sv=$('ar');sv.setAttribute('width',box.scrollWidth);sv.setAttribute('height',box.scrollHeight);
-  const R=(i,k)=>{const e=$(`c${i}_${k}`);return e&&{l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth,y:e.offsetTop+e.offsetHeight/2}};
-  const tri=new Set(sq.map(([i,k])=>i+','+k));let h='',top='';
-  sq.forEach(([i,k],q)=>{if(!k||q>st)return;const b=R(i,k);
-    [[i,k-1],[i+1,k-1]].forEach(([pi,pk])=>{const a=R(pi,pk);if(!a||!b)return;
-      const ln=`<line x1="${a.r}" y1="${a.y}" x2="${b.l-2}" y2="${b.y}" class="${q===st?'now':tri.has(pi+','+pk)?'':'zr'}"/>`;if(q===st)top+=ln;else h+=ln})});
-  sv.innerHTML=h+top};
-const exCell=(g,T,i,k)=>{const U=g.U,t=g.t;
-  if(k===0){const on=i===g.s;return `<p class="eq">${Nn(i,0)}(t) = 1 if ${un(i)} ≤ t &lt; ${un(i+1)}, else 0</p><p>Here ${un(i)} = ${fmt(U[i])}, ${un(i+1)} = ${fmt(U[i+1])} and t = ${fmt(t)}, so t ${on?'is':'is not'} in this span and ${Nn(i,0)}(t) = <b>${on?1:0}</b>.</p><p class="hint">Degree-0 functions are on/off switches, one per knot span. Only the span holding t switches on, and everything above grows from it.</p>`}
-  const d1=U[i+k]-U[i],d2=U[i+k+1]-U[i+1],A=d1?(t-U[i])/d1:0,B=d2?(U[i+k+1]-t)/d2:0,l=T[k-1][i],r=T[k-1][i+1];
-  const fa=d1?fr(`${fmt(t)} − ${fmt(U[i])}`,`${fmt(U[i+k])} − ${fmt(U[i])}`):'<span class="z0">(0/0 → 0)</span>';
-  const fb=d2?fr(`${fmt(U[i+k+1])} − ${fmt(t)}`,`${fmt(U[i+k+1])} − ${fmt(U[i+1])}`):'<span class="z0">(0/0 → 0)</span>';
-  return `<p class="eq">${Nn(i,k)}(t) = ${fr('t − '+un(i),un(i+k)+' − '+un(i))}${Nn(i,k-1)}(t) + ${fr(un(i+k+1)+' − t',un(i+k+1)+' − '+un(i+1))}${Nn(i+1,k-1)}(t)</p>
-  <p class="eq">= ${fa} × ${f3(l)} + ${fb} × ${f3(r)}</p>
-  <div class="terms"><div><span>Left term (from ${Nn(i,k-1)})</span><b>${f3(A)} × ${f3(l)} = ${f3(A*l)}</b></div><div><span>Right term (from ${Nn(i+1,k-1)})</span><b>${f3(B)} × ${f3(r)} = ${f3(B*r)}</b></div><div class="res"><span>${Nn(i,k)}(t)</span><b>${f3(A*l+B*r)}</b></div></div>
-  <p class="hint">The left factor rises from 0 to 1 across [${un(i)}, ${un(i+k)}]; the right factor falls from 1 to 0 across [${un(i+1)}, ${un(i+k+1)}]. Blending two degree-${k-1} neighbours this way gives a degree-${k} function. A zero-length knot interval makes a 0/0 factor, which is taken as 0.</p>`};
-const exDone=(g,T)=>{const lo=Math.max(0,g.s-g.p),rows=[];let sum=0;for(let i=lo;i<=g.s;i++){sum+=T[g.p][i];rows.push(`<div><span>${Nn(i,g.p)}(t) → weight of P${sb(i)}</span><b>${f3(T[g.p][i])}</b></div>`)}
-  let nr='';if(S.nurbs){let den=0;for(let i=lo;i<=g.s;i++)den+=Wt(i)*T[g.p][i];const rr=[];
-    for(let i=lo;i<=g.s;i++)rr.push(`<div><span>R${sb(i+','+g.p)} = ${wFmt(Wt(i))} × ${f3(T[g.p][i])} ÷ ${f3(den)}</span><b>${f3(den>0?Wt(i)*T[g.p][i]/den:0)}</b></div>`);
-    nr=`<p><b>NURBS step.</b> Multiply each value by its point's weight and divide by the weighted sum, so the rational weights still add up to 1:</p><p class="eq">R${sb('i,p')}(t) = ${fr(`w${sb('i')} N${sb('i,p')}(t)`,`Σ w${sb('j')} N${sb('j,p')}(t)`)}</p><div class="terms">${rr.join('')}<div class="res"><span>Σ w${sb('j')}N${sb('j,p')}(t)</span><b>${f3(den)}</b></div></div>`}
-  return `<p>All non-zero values are computed. The last column holds the ${S.nurbs?'B-spline values':'weights'} of the ${g.s-lo+1} active control points at t = ${fmt(g.t)}:</p><div class="terms">${rows.join('')}<div class="res"><span>Sum</span><b>${f3(sum)}</b></div></div>${nr}<p class="hint">Press <b>Start over</b> to watch the recursion build these values from degree 0, or click any cell to inspect it.</p>`};
-const exZero=(g,i,k)=>`<p>${Nn(i,k)} is non-zero only on its support [${un(i)}, ${un(i+k+1)}) = [${fmt(g.U[i])}, ${fmt(g.U[i+k+1])}).</p><p>t = ${fmt(g.t)} is outside it, so ${Nn(i,k)}(t) = <b>0</b> and the recursion never needs to evaluate it.</p><p class="hint">Click a solid cell, or press Next, to return to the steps.</p>`;
-
-/* ---------- de Boor construction ---------- */
-const deBoor=g=>{const{p,s,U,t}=g,lv=[[]],al={};
-  for(let j=s-p;j<=s;j++){const w=Wt(j),q=S.pts[j];lv[0][j]=[w*q[0],w*q[1],w]}
-  for(let r=1;r<=p;r++){lv[r]=[];for(let j=s-p+r;j<=s;j++){const den=U[j+p-r+1]-U[j],a=den?(t-U[j])/den:0,A=lv[r-1][j-1],B=lv[r-1][j];al[r+','+j]=a;lv[r][j]=[0,1,2].map(c=>(1-a)*A[c]+a*B[c])}}
-  return{lv,al}};
-const prj=h=>[h[0]/h[2],h[1]/h[2]];
-const dSeq=g=>{const q=[];for(let r=1;r<=g.p;r++)for(let j=g.s-g.p+r;j<=g.s;j++)q.push([r,j]);return q};
-const dInfo=g=>{const sq=dSeq(g),L=sq.length,k=S.db==null?L:Math.max(0,Math.min(S.db,L));return{sq,L,k}};
-const xyT=q=>`(${f3(q[0])}, ${f3(1-q[1])})`;
-const dLab=(j,r)=>`d<tspan baseline-shift="sub" font-size="10">${j}</tspan><tspan baseline-shift="super" font-size="10">${r}</tspan>`;
-const dH=(j,r)=>`d${sb(j)}<sup>${r}</sup>`;
-let tw=null,twRaf=0;
-const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const ease=a=>a<.5?2*a*a:1-((-2*a+2)**2)/2;
-const drawD=()=>{const sv=$('db'),W=sv.clientWidth,Hh=sv.clientHeight,X=x=>PD+x*(W-2*PD),Y=y=>PD+y*(Hh-2*PD),P=S.pts;
-  if(!ok()){sv.innerHTML=`<text class="msg" x="${W/2}" y="${Hh/2}">Add at least two control points</text>`;$('dex').innerHTML='';$('dstp').textContent='';return}
-  const g=G(),{lv,al}=deBoor(g),{sq,L,k}=dInfo(g),done=S.db==null,cur=!done&&k>0?sq[k-1]:null,vis=new Set(sq.slice(0,k).map(([r,j])=>r+','+j));
-  let ta=1;if(tw&&cur&&tw.k===k)ta=Math.min(1,(performance.now()-tw.t0)/650);
-  const pos=(r,j)=>{let h=lv[r][j];if(cur&&r===cur[0]&&j===cur[1]&&ta<1){const A=lv[r-1][j-1],B=lv[r-1][j],a=al[r+','+j]*ease(ta);h=[0,1,2].map(c=>(1-a)*A[c]+a*B[c])}const q=prj(h);return[X(q[0]),Y(q[1])]};
-  let h='';
-  for(let j=g.p;j<g.m-g.p;j++){if(!(g.U[j]<g.U[j+1]))continue;let d='';for(let q=0;q<=40;q++){const t=g.U[j]+(g.U[j+1]-g.U[j])*q/40,r=pt(t,j);d+=(q?'L':'M')+X(r[0]).toFixed(1)+' '+Y(r[1]).toFixed(1)}h+=`<path class="faint" d="${d}"/>`}
-  h+=`<polyline class="poly" points="${P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}"/>`;
-  for(let j=g.s-g.p+1;j<=g.s;j++){const a=pos(0,j-1),b=pos(0,j);h+=`<line class="leg" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
-  for(let r=1;r<g.p;r++)for(let j=g.s-g.p+r+1;j<=g.s;j++){if(!vis.has(r+','+j)||!vis.has(r+','+(j-1)))continue;const a=pos(r,j-1),b=pos(r,j);h+=`<line class="leg" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
-  if(cur){const[r,j]=cur,a=pos(r-1,j-1),b=pos(r-1,j);h+=`<line class="cutl" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
-  P.forEach((q,j)=>{const on=j>=g.s-g.p&&j<=g.s;h+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="${PAL[j]}" stroke="var(--bg)" stroke-width="2" opacity="${on?1:.3}"/>`;
-    if(on)h+=`<text class="dl" x="${X(q[0])+10}" y="${Y(q[1])-10}">P${sb2(j)} = ${dLab(j,0)}</text>`});
-  sq.forEach(([r,j],q)=>{if(q>=k)return;const c=pos(r,j),now=q===k-1,fin=r===g.p;
-    h+=fin&&!(now&&ta<1)?`<circle class="ct" cx="${c[0]}" cy="${c[1]}" r="8"/><text class="dl" x="${c[0]+12}" y="${c[1]+18}" style="fill:var(--acc)">C(t) = ${dLab(j,r)}</text>`
-      :`<circle class="${now?'dnow':'dp'}" cx="${c[0]}" cy="${c[1]}" r="${now?7:5}" opacity="${now?1:.55+.45*r/g.p}"/><text class="dl" x="${c[0]+9}" y="${c[1]-9}">${dLab(j,r)}</text>`});
-  sv.innerHTML=h;
-  $('dstp').textContent=done?`All ${L} cuts done`:`Step ${k} of ${L}`;
-  $('dbk').disabled=!done&&k===0;$('dnx').disabled=done;$('dal').disabled=done;
-  $('dex').innerHTML=dExplain(g,lv,al,sq,k,cur)};
-const dExplain=(g,lv,al,sq,k,cur)=>{const U=g.U,t=g.t,p=g.p,s=g.s,nb=S.nurbs?`<p class="hint">NURBS mode: the averaging runs on the weighted points (w·x, w·y, w), and each new point is divided by its own w before it is drawn.</p>`:'';
-  if(k===0)return `<p>t = ${fmt(t)} lies in span [${un(s)}, ${un(s+1)}), so only the ${p+1} points P${sb(s-p)} … P${sb(s)} matter. They are level 0: ${dH('j',0)} = P${sb('j')}.</p><p>Each level cuts every leg of the previous polygon once, so level r has one point fewer. After ${p} level${p>1?'s':''} a single point is left: C(t).</p>${nb}<p class="hint">Press Next to make the first cut.</p>`;
-  if(cur){const[r,j]=cur,a=al[r+','+j],hi=j+p-r+1,A=prj(lv[r-1][j-1]),B=prj(lv[r-1][j]),D=prj(lv[r][j]);
-    return `<p class="eq">${dH(j,r)} = (1 − α) ${dH(j-1,r-1)} + α ${dH(j,r-1)}</p>
-    <p class="eq">α = ${fr('t − '+un(j),un(hi)+' − '+un(j))} = ${fr(`${fmt(t)} − ${fmt(U[j])}`,`${fmt(U[hi])} − ${fmt(U[j])}`)} = ${f3(a)}</p>
-    <div class="terms"><div><span>${dH(j-1,r-1)}</span><b>${xyT(A)}</b></div><div><span>${dH(j,r-1)}</span><b>${xyT(B)}</b></div><div class="res"><span>${dH(j,r)}</span><b>${xyT(D)}</b></div></div>
-    <p class="hint">The new point sits ${(a*100).toFixed(1)}% of the way along the pink leg. ${r===p?`This is the last level, so ${dH(j,r)} is the curve point C(t).`:`Level ${r} needs ${p-r+1} point${p-r+1>1?'s':''} in all.`}</p>${nb}`}
-  const rows=[];for(let r=1;r<=p;r++){const as=[];for(let j=s-p+r;j<=s;j++)as.push(f3(al[r+','+j]));rows.push(`<div><span>Level ${r} α</span><b>${as.join(', ')}</b></div>`)}
-  const C=prj(lv[p][s]),C2=pt(t,s);
-  return `<p>All ${sq.length} cuts are done. The ratios used at each level:</p><div class="terms">${rows.join('')}<div class="res"><span>C(t) by de Boor</span><b>${xyT(C)}</b></div><div><span>C(t) = Σ ${S.nurbs?'R':'N'}${sb('i,p')}(t) P${sb('i')}</span><b>${xyT(C2)}</b></div></div><p class="hint">Both routes give the same point. de Boor's triangle of points has the same shape as the Cox–de Boor triangle of basis values below. Coordinates run 0 to 1 across the canvas, with y measured upward.</p>${nb}`};
-const dGo=v=>{S.db=v;tw=null;drawD()};
-const dAnim=v=>{S.db=v;if(RM.matches||v===0){tw=null;drawD();return}tw={k:v,t0:performance.now()};cancelAnimationFrame(twRaf);
-  const loop=()=>{drawD();if(tw&&performance.now()-tw.t0<650)twRaf=requestAnimationFrame(loop);else{tw=null;drawD()}};loop()};
-
-/* ---------- controls ---------- */
-const drawUI=()=>{const n=S.pts.length-1;
-  document.querySelectorAll('#dg button').forEach(b=>{const p=+b.dataset.p;b.disabled=p>n;b.title=p>n?`Needs at least ${p+1} control points`:'';b.setAttribute('aria-pressed',String(ok()&&p===S.p))});
-  $('kt').value=S.kt;
-  document.querySelectorAll('#np button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===S.pts.length)));
-  const k=S.lvl??S.p;$('lv').innerHTML=ok()?Array.from({length:S.p+1},(_,j)=>`<button data-l="${j}" aria-pressed="${j===k}">${j}</button>`).join(''):'';
-  $('t').value=$('t2').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent=ok()?'t = '+fmt(G().t):'t = –'};
-const w2v=w=>Math.round(Math.log10(w)*100),v2w=v=>+(10**(v/100)).toFixed(3);
-let wKey='';
-const drawWt=()=>{$('nw').setAttribute('aria-pressed',String(S.nurbs));$('wts').hidden=!S.nurbs;if(!S.nurbs)return;
-  const key=S.pts.length+'';
-  if(key!==wKey){wKey=key;$('wsl').innerHTML=S.pts.map((_,i)=>`<div class="ws"><i style="background:${PAL[i]}"></i><label for="w${i}">P${sb(i)}</label><input type="range" id="w${i}" data-i="${i}" min="-100" max="100" step="1" style="accent-color:${PAL[i]}" aria-label="Weight of P${i}"><output id="wo${i}"></output></div>`).join('')||'<p class="hint">No points yet.</p>'}
-  S.pts.forEach((_,i)=>{const e=$('w'+i);if(!e)return;if(document.activeElement!==e)e.value=w2v(S.w[i]);$('wo'+i).textContent=wFmt(S.w[i])})};
-const draw=()=>{fix();drawUI();drawWt();drawC();drawB();drawW();drawD();drawX()};
-
-/* curve interaction */
-let drag=null;
-const local=e=>{const r=$('cv').getBoundingClientRect(),{W,H}=cvMap();return[Math.max(0,Math.min(1,(e.clientX-r.left-PD)/(W-2*PD))),Math.max(0,Math.min(1,(e.clientY-r.top-PD)/(H-2*PD))),e.clientX-r.left,e.clientY-r.top]};
-const hit=(px,py)=>{const{X,Y}=cvMap();for(let i=S.pts.length-1;i>=0;i--){const q=S.pts[i];if(Math.hypot(X(q[0])-px,Y(q[1])-py)<16)return i}return -1};
-$('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[,,px,py]=local(e),i=hit(px,py);
-  if(i>=0){save();drag=i;$('cv').setPointerCapture(e.pointerId)}});
-$('cv').addEventListener('pointermove',e=>{if(drag==null)return;const[x,y]=local(e);S.pts[drag]=[x,y];draw()});
-const end=()=>{drag=null};
-$('cv').addEventListener('pointerup',end);$('cv').addEventListener('pointercancel',end);
-$('cv').addEventListener('pointermove',e=>{if(drag!=null)return;const[,,px,py]=local(e);$('cv').style.cursor=hit(px,py)>=0?'grab':'default'});
-
-/* basis graph interaction: scrub t, drag knots */
-let kd=null,scrub=false;
-const setU=u=>{const g=G();S.f=g.b>g.a?Math.max(0,Math.min(1,(u-g.a)/(g.b-g.a))):0;draw()};
-$('bg').addEventListener('pointerdown',e=>{if(!bgM)return;const r=$('bg').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(y>bgM.B+4){let best=16,gi=null;groups(S.U).forEach(([v,js])=>{const d=Math.abs(bgM.X(v)-x);if(d<best){best=d;gi=[v,js]}});
-    if(gi){save();kd={v:gi[0],js:gi[1],j:null};$('bg').setPointerCapture(e.pointerId)}return}
-  scrub=true;$('bg').setPointerCapture(e.pointerId);setU(bgM.inv(x))});
-$('bg').addEventListener('pointermove',e=>{if(!bgM)return;const x=e.clientX-$('bg').getBoundingClientRect().left;
-  if(scrub){setU(bgM.inv(x));return}
-  if(!kd)return;const U=S.U,m=U.length-1,p=S.p,u=bgM.inv(x);
-  if(kd.j==null){if(Math.abs(u-kd.v)<1e-4)return;const c=u>kd.v?kd.js[kd.js.length-1]:kd.js[0];if(c===0||c===m){return}kd.j=c}
-  const j=kd.j,lo=U[j-1],hi=U[j+1],eps=.012*(U[m]-U[0]);let v=Math.max(lo,Math.min(hi,u));if(v-lo<eps)v=lo;if(hi-v<eps)v=hi;
-  const old=U[j];U[j]=v;if(!(U[p]<U[m-p])){U[j]=old;return}S.kt='custom';draw()});
-const endB=()=>{kd=null;scrub=false};
-$('bg').addEventListener('pointerup',endB);$('bg').addEventListener('pointercancel',endB);
-
-$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save();S.p=S.pd=+b.dataset.p;if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.zc=null;draw()});
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=+b.dataset.l;S.lvl=l===S.p?null:l;draw()});
-$('kt').addEventListener('change',e=>{save();const v=e.target.value;if(v==='custom'){draw();return}S.kt=v;S.U=null;S.step=null;draw()});
-const setN=n=>{save();S.pts=layout(n);S.w=S.pts.map(()=>1);if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.db=null;S.zc=null;draw()};
-$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n)});
-$('rl').addEventListener('click',()=>setN(Math.max(2,S.pts.length)));
-const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));S.zc=null;draw()};
-$('un').addEventListener('click',undo);
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
-$('nw').addEventListener('click',()=>{save();S.nurbs=!S.nurbs;draw()});
-$('wts').addEventListener('pointerdown',e=>{if(e.target.type==='range')save()});
-$('wts').addEventListener('keydown',e=>{if(e.target.type==='range'&&!e.repeat)save()});
-$('wsl').addEventListener('input',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;S.w[i]=v2w(+e.target.value);draw()});
-$('wr').addEventListener('click',()=>{save();S.w=S.pts.map(()=>1);draw()});
-$('wc').addEventListener('click',()=>{save();const{W,H}=cvMap(),ry=.42,rx=ry*(H-2*PD)/(W-2*PD),s=Math.SQRT1_2;
-  S.pts=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1],[1,0]].map(([a,b])=>[.5+a*rx,.5-b*ry]);
-  S.w=S.pts.map((_,i)=>i%2?s:1);S.nurbs=true;S.p=S.pd=2;S.kt='custom';S.U=[0,0,0,.25,.25,.5,.5,.75,.75,1,1,1];S.step=null;S.zc=null;S.lvl=null;draw()});
-let wheelSaved=0;
-$('cv').addEventListener('wheel',e=>{if(!S.nurbs)return;const[,,px,py]=local(e),i=hit(px,py);if(i<0)return;e.preventDefault();
-  if(performance.now()-wheelSaved>800)save();wheelSaved=performance.now();
-  S.w[i]=+Math.max(.1,Math.min(10,S.w[i]*(e.deltaY<0?1.08:1/1.08))).toFixed(3);draw()},{passive:false});
-$('t').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
-$('t2').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
-let dsp=0;
-const dStop=()=>{clearInterval(dsp);dsp=0;$('dps').textContent='Play';$('dps').setAttribute('aria-pressed','false')};
-$('drs').addEventListener('click',()=>{dStop();dGo(0)});
-$('dbk').addEventListener('click',()=>{dStop();if(!ok())return;const{k,L}=dInfo(G());dGo(S.db==null?L:Math.max(0,k-1))});
-$('dnx').addEventListener('click',()=>{dStop();if(!ok()||S.db==null)return;const{k,L}=dInfo(G());if(k<L)dAnim(k+1);else dGo(null)});
-$('dal').addEventListener('click',()=>{dStop();dGo(null)});
-$('dps').addEventListener('click',()=>{if(dsp){dStop();return}if(!ok())return;if(S.db==null)dGo(0);
-  $('dps').textContent='Pause';$('dps').setAttribute('aria-pressed','true');
-  dsp=setInterval(()=>{const{k,L}=dInfo(G());if(S.db==null){dStop();return}if(k<L)dAnim(k+1);else{dGo(null);dStop()}},1300)});
-
-/* t animation */
-let raf=0,prev=0;
-const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.f=(S.f+dt*.1)%1;draw();raf=requestAnimationFrame(tick)};
-$('pt').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;$('pt').textContent='Play';$('pt').setAttribute('aria-pressed','false')}else if(ok()){prev=0;raf=requestAnimationFrame(tick);$('pt').textContent='Pause';$('pt').setAttribute('aria-pressed','true')}});
-
-/* recursion steps */
-let sp=0;
-const stopSteps=()=>{clearInterval(sp);sp=0;$('ps').textContent='Play';$('ps').setAttribute('aria-pressed','false')};
-const go=s=>{S.zc=null;S.step=s;draw()};
-$('rs').addEventListener('click',()=>{stopSteps();go(0)});
-$('bk').addEventListener('click',()=>{stopSteps();if(!ok())return;const{st}=stepInfo(G());go(Math.max(0,st-1))});
-$('nx').addEventListener('click',()=>{stopSteps();if(!ok())return;const{st,L}=stepInfo(G());go(st+1>=L?null:st+1)});
-$('al').addEventListener('click',()=>{stopSteps();go(null)});
-$('ps').addEventListener('click',()=>{if(sp){stopSteps();return}if(!ok())return;let{st,L}=stepInfo(G());if(st>=L)go(0);
-  $('ps').textContent='Pause';$('ps').setAttribute('aria-pressed','true');
-  sp=setInterval(()=>{const{st,L}=stepInfo(G());if(st+1>=L){go(null);stopSteps()}else go(st+1)},1100)});
-$('tri').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;stopSteps();const i=+b.dataset.i,k=+b.dataset.k,{sq}=stepInfo(G()),q=sq.findIndex(([a,c])=>a===i&&c===k);
-  if(q<0){S.zc=[i,k];draw()}else go(q)});
-
-const ro=new ResizeObserver(()=>draw());
-ro.observe($('cv'));ro.observe($('bg'));ro.observe($('db'));
-window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,nurbs:S.nurbs,p:S.p,pd:S.pd,kt:S.kt,U:S.U,f:S.f,step:S.step,db:S.db,lvl:S.lvl}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);draw()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
-</script>
 <!--
   Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
-  It stays OFF until you fill in GOATCOUNTER_CODE below.
-  1. Sign up at https://www.goatcounter.com and pick a code, e.g. "bsplines" for bsplines.goatcounter.com.
-  2. Put that code between the quotes below and upload the page to your own host.
-  It never runs on claude.ai, which blocks outside scripts anyway.
+  It is ON, sending visits to https://splines.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to '' (use the same code on every page).
 -->
 <script>
 {
-const GOATCOUNTER_CODE='';
+const GOATCOUNTER_CODE='splines';
 if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
   const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
   s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
