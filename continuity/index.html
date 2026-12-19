@@ -105,8 +105,8 @@
     <div class="card zb">
       <div class="grp"><span class="lab2">View</span><div class="row"><button id="zz" aria-pressed="true">Zebra</button><button id="zs" aria-pressed="false">Shaded</button><button id="zm" aria-pressed="false">Mirror sphere</button></div></div>
       <div class="grp"><span class="lab2">Show</span><div class="row"><button id="zl" aria-pressed="true">Seam line</button><button id="zr">Reset camera</button></div></div>
-      <div class="ws"><label for="zk">Stripes</label><input id="zk" type="range" min="4" max="40" step="1"><output id="zko"></output></div>
-      <div class="ws"><label for="za">Stripe angle</label><input id="za" type="range" min="0" max="90" step="1"><output id="zao"></output></div>
+      <div class="ws" id="zkw"><label for="zk">Stripes</label><input id="zk" type="range" min="4" max="40" step="1"><output id="zko"></output></div>
+      <div class="ws" id="zaw"><label for="za">Stripe angle</label><input id="za" type="range" min="0" max="90" step="1"><output id="zao"></output></div>
       <div class="ws"><label for="zt">Turn</label><input id="zt" type="range" min="-70" max="70" step="1"><output id="zto"></output></div>
       <div class="ws"><label for="ze">Tilt</label><input id="ze" type="range" min="-60" max="60" step="1"><output id="zeo"></output></div>
       <div class="ws"><label for="zd">Distance</label><input id="zd" type="range" min="0.4" max="3" step="0.05"><output id="zdo"></output></div>
@@ -454,7 +454,7 @@ void main(){vec3 n=normalize(vN);vec3 v=normalize(vP-uE);if(dot(n,v)>0.0)n=-n;ve
   zbuf=gl.createBuffer();gl.enable(gl.DEPTH_TEST)};
 const drawZ=()=>{const sl=[['zk',Z.k,v=>v],['za',Z.ang,v=>v+'°'],['zt',Z.az,v=>v+'°'],['ze',Z.el,v=>v+'°'],['zd',Z.dist,v=>(+v).toFixed(2)]];
   sl.forEach(([id,v,f])=>{if(document.activeElement!==$(id))$(id).value=v;$(id+'o').textContent=f(v)});
-  $('zz').setAttribute('aria-pressed',String(Z.mode===0));$('zs').setAttribute('aria-pressed',String(Z.mode===1));$('zm').setAttribute('aria-pressed',String(Z.mode===2));$('zl').setAttribute('aria-pressed',String(Z.seam));
+  $('zz').setAttribute('aria-pressed',String(Z.mode===0));$('zs').setAttribute('aria-pressed',String(Z.mode===1));$('zm').setAttribute('aria-pressed',String(Z.mode===2));['zkw','zaw'].forEach(id=>$(id).style.display=Z.mode===0?'':'none');$('zl').setAttribute('aria-pressed',String(Z.seam));
   const r=rank(),rows=Z.mode===2?[['G0','the reflection is cut and shifted',1],['G1','the reflection folds: lines kink at the seam',2],['G2','no kink, but the reflection stretches differently on each side',4],['G3','the reflection flows through evenly',5]]:[['G0','stripes break and jump sideways',1],['G1','stripes meet at a sharp corner',2],['G2','no corner; the bend changes across the seam',4],['G3','stripes flow through evenly',5]];
   $('ztab').innerHTML=`<span class="lab2" style="grid-column:1/-1">At the seam, by level${r===0?' (now: no condition, the strips may not even meet)':r===3?' (now C1, which looks like G1)':''}</span>`+rows.map(([k,t,q])=>{const on=r===q||(r===3&&q===2);return`<b class="${on?'on':''}">${k}</b><span class="${on?'on':''}">${t}</span>`}).join('');
   if(!gl)return;const cv=$('zc'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),Hh=Math.round(cv.clientHeight*dpr);
