@@ -99,11 +99,12 @@
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Zebra stripes on the extruded surface</h2><p>Both curves are pushed straight out of the screen to make two strips of surface that meet along a straight seam; the coloured top and bottom edges show which strip is A (blue) and which is B (orange). The camera looks along the normal of curve A at its last control point P<sub>n</sub>, and the surface is a mirror reflecting a striped light panel placed just behind the camera. Designers judge a seam by how the stripes cross it.</p></div></div>
+  <div class="hd2"><div><h2>Zebra stripes on the extruded surface</h2><p>Both curves are pushed straight out of the screen to make two strips of surface that meet along a straight seam; the coloured top and bottom edges show which strip is A (blue) and which is B (orange). The camera looks along the normal of curve A at its last control point P<sub>n</sub>, and the surface is a mirror reflecting a striped light panel placed just behind the camera. Designers judge a seam by how the stripes cross it; the thin cyan line marks where the seam is. <b>Mirror sphere</b> swaps the panel for a painted ball behind and to one side of the camera, so you can see how poor continuity distorts an everyday reflection.</p></div></div>
   <div class="cx">
     <div><canvas id="zc" aria-label="Zebra stripe reflections on the surface extruded from both curves"></canvas><p class="hint" id="zmsg" hidden>This browser cannot draw WebGL, so the zebra view is not available here.</p><p class="hint">Drag the points in the curve view above: the stripes update as you go. Drag in this view to turn and tilt the camera.</p></div>
     <div class="card zb">
-      <div class="grp"><span class="lab2">View</span><div class="row"><button id="zz" aria-pressed="true">Zebra</button><button id="zs" aria-pressed="false">Shaded</button><button id="zf" aria-pressed="false">Flip side</button><button id="zr">Reset camera</button></div></div>
+      <div class="grp"><span class="lab2">View</span><div class="row"><button id="zz" aria-pressed="true">Zebra</button><button id="zs" aria-pressed="false">Shaded</button><button id="zm" aria-pressed="false">Mirror sphere</button></div></div>
+      <div class="grp"><span class="lab2">Show</span><div class="row"><button id="zl" aria-pressed="true">Seam line</button><button id="zr">Reset camera</button></div></div>
       <div class="ws"><label for="zk">Stripes</label><input id="zk" type="range" min="4" max="40" step="1"><output id="zko"></output></div>
       <div class="ws"><label for="za">Stripe angle</label><input id="za" type="range" min="0" max="90" step="1"><output id="zao"></output></div>
       <div class="ws"><label for="zt">Turn</label><input id="zt" type="range" min="-70" max="70" step="1"><output id="zto"></output></div>
@@ -399,7 +400,7 @@ const drawUI=()=>{document.querySelectorAll('#lv button').forEach(b=>b.setAttrib
    in-plane normal of the curve. The reflected view ray r is followed to a striped light panel through the camera,
    facing the surface; the stripe value is f = k (H · axis) / 2 at the hit point H, where axis lies in the panel at the
    stripe angle from the extrusion direction. Rays that miss the panel are drawn grey. */
-const ZH=.6,ZD={mode:0,k:12,ang:35,az:0,el:12,dist:1.3,flip:false};
+const ZH=.6,ZD={mode:0,k:12,ang:35,az:0,el:12,dist:1.3,seam:true};
 const Z={...ZD};let gl=null,zprog=null,zbuf=null,zL={},zU={},zDer=false,zCam=null;
 const v3={s:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],d:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},m:(a,k)=>a.map(v=>v*k),a:(...t)=>t.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0])};
 const persp=(f,a,n,fa)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]};
@@ -408,12 +409,13 @@ const mul4=(a,b)=>{const o=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;f
 // Position and unit normal of a curve point in the 3D frame.
 const p3=(g,z)=>[g.r[0],-g.r[1],z];
 const n3=g=>{const t=v3.n([g.d1[0],-g.d1[1],0]);return[-t[1],t[0],0]};
-// Camera on the normal of curve A at P_n, on the outside of the bend unless flipped.
-const zCamera=()=>{const jA=SM.jA,J=p3(jA,0),nA=n3(jA),tA=[nA[1],-nA[0],0],side=v3.m(nA,(jA.k>=0?1:-1)*(Z.flip?-1:1)),
+// Camera on the normal of curve A at P_n, on the outside of the bend. The mirror sphere sits behind it and to one side.
+const zCamera=()=>{const jA=SM.jA,J=p3(jA,0),nA=n3(jA),tA=[nA[1],-nA[0],0],side=v3.m(nA,jA.k>=0?1:-1),
   az=Z.az*Math.PI/180,el=Z.el*Math.PI/180,dir=v3.a(v3.m(v3.a(v3.m(side,Math.cos(az)),v3.m(tA,Math.sin(az))),Math.cos(el)),[0,0,Math.sin(el)]),
   eye=v3.a(J,v3.m(dir,Z.dist)),pn=v3.n(v3.s(eye,J)),zp=v3.n(v3.s([0,0,1],v3.m(pn,pn[2]))),xp=v3.x(zp,pn),
   an=Z.ang*Math.PI/180,axis=v3.a(v3.m(zp,Math.cos(an)),v3.m(xp,Math.sin(an)));
-  return{J,eye,axis,pn}};
+  rd=[pn[0],pn[1],-pn[2]],sc=v3.a(J,v3.m(rd,1.6*Z.dist),v3.m(xp,.25*Z.dist)),sr=.6*Z.dist;
+  return{J,eye,axis,pn,xp,zp,sc,sr}};
 // The stripe value f at a surface point, the same formula as the shader (used to test the seam).
 const zebraF=(g,z,cam=zCamera())=>{let n=n3(g);const v=v3.n(v3.s(p3(g,z),cam.eye));if(v3.d(n,v)>0)n=v3.m(n,-1);const r=v3.s(v,v3.m(n,2*v3.d(v,n))),P=p3(g,z),den=v3.d(r,cam.pn);if(den<=1e-6)return NaN;
   const H=v3.a(P,v3.m(r,v3.d(v3.s(cam.eye,P),cam.pn)/den));return Z.k*.5*v3.d(v3.s(H,cam.eye),cam.axis)};
@@ -422,22 +424,32 @@ const zInit=()=>{const cv=$('zc');try{gl=cv.getContext('webgl',{antialias:true})
   const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
   const vs='attribute vec3 aP;attribute vec3 aN;attribute float aS;uniform mat4 uM;varying vec3 vP;varying vec3 vN;varying float vS;void main(){vP=aP;vN=aN;vS=aS;gl_Position=uM*vec4(aP,1.0);}';
   const fs=(zDer?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;varying vec3 vP;varying vec3 vN;varying float vS;
-uniform vec3 uE;uniform vec3 uA;uniform vec3 uPn;uniform float uK;uniform float uMode;uniform float uH;
+uniform vec3 uE;uniform vec3 uA;uniform vec3 uPn;uniform vec3 uXp;uniform vec3 uC;uniform float uR;uniform vec2 uJ;uniform float uSeam;uniform float uK;uniform float uMode;uniform float uH;
+const float PI=3.14159265;
+vec3 ball(vec3 o,vec3 r){vec3 oc=o-uC;float b=dot(r,oc);float c=dot(oc,oc)-uR*uR;float h=b*b-c;
+ if(h>0.0){float t=-b-sqrt(h);if(t>0.0){vec3 m=normalize(oc+r*t);float lat=asin(clamp(m.z,-1.0,1.0));float lon=atan(dot(m,uXp),dot(m,uPn));
+  float seg=floor((lon+PI)/(2.0*PI)*8.0);float k=mod(seg,4.0);vec3 c4=k<0.5?vec3(0.86,0.16,0.18):k<1.5?vec3(0.98,0.97,0.94):k<2.5?vec3(0.18,0.38,0.86):vec3(0.98,0.80,0.15);
+  float gl=abs(fract(lat/(PI/8.0)+0.5)-0.5);float gn=abs(fract((lon+PI)/(2.0*PI)*8.0+0.5)-0.5);float line=1.0-smoothstep(0.03,0.06,min(gl,gn*cos(lat)));
+  vec3 L=normalize(uPn+vec3(0.0,0.0,0.8));return mix(c4,vec3(0.07),line)*(0.45+0.55*max(dot(m,L),0.0));}}
+ if(r.z>0.0)return mix(vec3(0.80,0.88,0.97),vec3(0.36,0.55,0.86),pow(r.z,0.6));
+ return mix(vec3(0.34,0.30,0.27),vec3(0.16,0.14,0.13),pow(-r.z,0.6));}
 void main(){vec3 n=normalize(vN);vec3 v=normalize(vP-uE);if(dot(n,v)>0.0)n=-n;vec3 r=reflect(v,n);
  vec3 base=vS<0.5?vec3(0.23,0.43,0.91):vec3(0.94,0.54,0.14);vec3 col;
  if(abs(vP.z)>uH*0.95){col=base;}
+ else if(uMode>1.5){col=ball(vP,r);}
  else if(uMode<0.5&&dot(r,uPn)<=0.000001){col=vec3(0.42);}
  else if(uMode<0.5){vec3 H=vP+r*(dot(uE-vP,uPn)/dot(r,uPn));float f=uK*0.5*dot(H-uE,uA);float q=abs(fract(f)-0.5)-0.25;`+(zDer?'float w=fwidth(f);float s=mix(smoothstep(-w,w,q),0.5,smoothstep(0.2,0.45,w));':'float s=step(0.0,q);')+`col=vec3(mix(0.05,0.97,s));}
  else{vec3 L=normalize(vec3(0.3,0.6,0.75));col=base*(0.22+0.7*max(dot(n,L),0.0))+vec3(0.85)*pow(max(dot(r,L),0.0),48.0);}
+ if(uSeam>0.5){float d=length(vP.xy-uJ);`+(zDer?'float sw=fwidth(d);float a=1.0-smoothstep(0.9*sw,2.0*sw,d);':'float a=d<0.003?1.0:0.0;')+`col=mix(col,vec3(0.45,0.95,1.0),0.9*a);}
  gl_FragColor=vec4(col,1.0);}`;
   try{zprog=gl.createProgram();gl.attachShader(zprog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(zprog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(zprog);
     if(!gl.getProgramParameter(zprog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(zprog))}catch(e){console.warn(e);gl=null;$('zmsg').hidden=false;return}
-  ['aP','aN','aS'].forEach(a=>zL[a]=gl.getAttribLocation(zprog,a));['uM','uE','uA','uPn','uK','uMode','uH'].forEach(u=>zU[u]=gl.getUniformLocation(zprog,u));
+  ['aP','aN','aS'].forEach(a=>zL[a]=gl.getAttribLocation(zprog,a));['uM','uE','uA','uPn','uXp','uC','uR','uJ','uSeam','uK','uMode','uH'].forEach(u=>zU[u]=gl.getUniformLocation(zprog,u));
   zbuf=gl.createBuffer();gl.enable(gl.DEPTH_TEST)};
 const drawZ=()=>{const sl=[['zk',Z.k,v=>v],['za',Z.ang,v=>v+'°'],['zt',Z.az,v=>v+'°'],['ze',Z.el,v=>v+'°'],['zd',Z.dist,v=>(+v).toFixed(2)]];
   sl.forEach(([id,v,f])=>{if(document.activeElement!==$(id))$(id).value=v;$(id+'o').textContent=f(v)});
-  $('zz').setAttribute('aria-pressed',String(Z.mode===0));$('zs').setAttribute('aria-pressed',String(Z.mode===1));$('zf').setAttribute('aria-pressed',String(Z.flip));
-  const r=rank(),rows=[['G0','stripes break and jump sideways',1],['G1','stripes meet at a sharp corner',2],['G2','no corner; the bend changes across the seam',4],['G3','stripes flow through evenly',5]];
+  $('zz').setAttribute('aria-pressed',String(Z.mode===0));$('zs').setAttribute('aria-pressed',String(Z.mode===1));$('zm').setAttribute('aria-pressed',String(Z.mode===2));$('zl').setAttribute('aria-pressed',String(Z.seam));
+  const r=rank(),rows=Z.mode===2?[['G0','the reflection is cut and shifted',1],['G1','the reflection folds: lines kink at the seam',2],['G2','no kink, but the reflection stretches differently on each side',4],['G3','the reflection flows through evenly',5]]:[['G0','stripes break and jump sideways',1],['G1','stripes meet at a sharp corner',2],['G2','no corner; the bend changes across the seam',4],['G3','stripes flow through evenly',5]];
   $('ztab').innerHTML=`<span class="lab2" style="grid-column:1/-1">At the seam, by level${r===0?' (now: no condition, the strips may not even meet)':r===3?' (now C1, which looks like G1)':''}</span>`+rows.map(([k,t,q])=>{const on=r===q||(r===3&&q===2);return`<b class="${on?'on':''}">${k}</b><span class="${on?'on':''}">${t}</span>`}).join('');
   if(!gl)return;const cv=$('zc'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),Hh=Math.round(cv.clientHeight*dpr);
   if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh}
@@ -447,13 +459,13 @@ const drawZ=()=>{const sl=[['zk',Z.k,v=>v],['za',Z.ang,v=>v+'°'],['zt',Z.az,v=>
   const F=28;gl.vertexAttribPointer(zL.aP,3,gl.FLOAT,false,F,0);gl.vertexAttribPointer(zL.aN,3,gl.FLOAT,false,F,12);gl.vertexAttribPointer(zL.aS,1,gl.FLOAT,false,F,24);
   ['aP','aN','aS'].forEach(a=>gl.enableVertexAttribArray(zL[a]));
   const cam=zCamera();zCam=cam;gl.uniformMatrix4fv(zU.uM,false,new Float32Array(mul4(persp(50*Math.PI/180,W/Hh,.01,30),look(cam.eye,cam.J,[0,0,1]))));
-  gl.uniform3fv(zU.uE,cam.eye);gl.uniform3fv(zU.uA,cam.axis);gl.uniform3fv(zU.uPn,cam.pn);gl.uniform1f(zU.uK,Z.k);gl.uniform1f(zU.uMode,Z.mode);gl.uniform1f(zU.uH,ZH);
+  gl.uniform3fv(zU.uE,cam.eye);gl.uniform3fv(zU.uA,cam.axis);gl.uniform3fv(zU.uPn,cam.pn);gl.uniform3fv(zU.uXp,cam.xp);gl.uniform3fv(zU.uC,cam.sc);gl.uniform1f(zU.uR,cam.sr);gl.uniform2f(zU.uJ,cam.J[0],cam.J[1]);gl.uniform1f(zU.uSeam,Z.seam?1:0);gl.uniform1f(zU.uK,Z.k);gl.uniform1f(zU.uMode,Z.mode);gl.uniform1f(zU.uH,ZH);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,cnt[0]);gl.drawArrays(gl.TRIANGLE_STRIP,cnt[0],cnt[1])};
 const draw=()=>{apply();sample();drawUI();drawC();drawSide();drawG('kg','k','κ');drawG('dg','dk','dκ/ds');drawE();drawZ()};
 zInit();
 [['zk','k'],['za','ang'],['zt','az'],['ze','el'],['zd','dist']].forEach(([id,k])=>$(id).addEventListener('input',e=>{Z[k]=+e.target.value;drawZ()}));
 $('zz').addEventListener('click',()=>{Z.mode=0;drawZ()});$('zs').addEventListener('click',()=>{Z.mode=1;drawZ()});
-$('zf').addEventListener('click',()=>{Z.flip=!Z.flip;drawZ()});$('zr').addEventListener('click',()=>{Object.assign(Z,{az:ZD.az,el:ZD.el,dist:ZD.dist,flip:false});drawZ()});
+$('zm').addEventListener('click',()=>{Z.mode=2;drawZ()});$('zl').addEventListener('click',()=>{Z.seam=!Z.seam;drawZ()});$('zr').addEventListener('click',()=>{Object.assign(Z,{az:ZD.az,el:ZD.el,dist:ZD.dist});drawZ()});
 {let zd=null;$('zc').addEventListener('pointerdown',e=>{zd=[e.clientX,e.clientY,Z.az,Z.el];$('zc').setPointerCapture(e.pointerId)});
  $('zc').addEventListener('pointermove',e=>{if(!zd)return;Z.az=clamp(Math.round(zd[2]-(e.clientX-zd[0])*.3),-70,70);Z.el=clamp(Math.round(zd[3]+(e.clientY-zd[1])*.3),-60,60);drawZ()});
  const up=()=>zd=null;$('zc').addEventListener('pointerup',up);$('zc').addEventListener('pointercancel',up)}
