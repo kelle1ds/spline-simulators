@@ -66,8 +66,8 @@
   <p>Two Bézier curves meet at a joint: curve A (blue, points P<sub>i</sub>) ends where curve B (orange, points Q<sub>i</sub>) begins. Choose how smooth the joint must be, then drag the points. The simulator moves the points next to the joint so the condition always holds, and the curvature comb and graphs show what each level of smoothness really means.</p>
   <div class="bar">
     <div class="grp"><span class="lab">Continuity at the joint</span><div class="row" id="lv"><button data-v="none">None</button><button data-v="G0">G0</button><button data-v="G1">G1</button><button data-v="C1">C1</button><button data-v="G2">G2</button><button data-v="G3">G3</button></div></div>
-    <div class="grp"><span class="lab">Degree of A</span><div class="row" id="da"><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button></div></div>
-    <div class="grp"><span class="lab">Degree of B</span><div class="row" id="dbb"><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button></div></div>
+    <div class="grp"><span class="lab">Degree of A</span><div class="row" id="da"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button></div></div>
+    <div class="grp"><span class="lab">Degree of B</span><div class="row" id="dbb"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button></div></div>
     <div class="grp"><span class="lab">Show</span><div class="row"><button id="cm" aria-pressed="true">Curvature comb</button><button id="oc" aria-pressed="true">Osculating circle</button><button id="pd" aria-pressed="false">Parameter dots</button></div></div>
     <div class="grp"><span class="lab">Edit</span><div class="row"><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
   </div>
@@ -194,7 +194,12 @@ const CA='#3a6ee8',CB='#f08a24',OK='#13a89e';
 const WX=1.6,WY=1;
 const RANK={none:0,G0:1,G1:2,C1:3,G2:4,G3:5};
 const A0=[[.08,.78],[.2,.18],[.48,.26],[.8,.42]],B0=[[.8,.42],[1.02,.55],[1.28,.86],[1.52,.3]];
+const A2=[[.08,.5],[.3,.25],[.8,.42]],B2=[[.8,.42],[1.05,.5],[1.52,.3]];
 const lift=(P,d)=>{let Q=P.map(q=>q.slice());while(Q.length-1<d)Q=elevate(Q);return Q};
+// Default layout of a given degree: the quadratic has its own shape, higher degrees are the cubic raised.
+const base=(key,d)=>d===2?(key==='A'?A2:B2).map(q=>q.slice()):lift(key==='A'?A0:B0,d);
+// G3 needs Q3, so curve B must have degree 3 or more.
+const g3ok=()=>S.Q.length-1>=3;
 const S={A:lift(A0,3),Q:lift(B0,3),lv:'G1',b:[1,0,0],u:.8,comb:true,osc:true,dots:false};
 const H=[];
 const save=()=>{H.push(JSON.stringify({A:S.A,Q:S.Q,lv:S.lv,b:S.b}));if(H.length>80)H.shift()};
@@ -209,9 +214,9 @@ const BR=[[.2,3],[-3,3],[-6,6]];
 /* ---------- derivatives at the joint ---------- */
 // A at t = 1 and B at t = 0, from the last / first control points.
 const endA=()=>{const P=S.A,n=P.length-1,p=i=>P[n-i],k2=n*(n-1),k3=k2*(n-2);
-  return{n,d1:lin([n,p(0)],[-n,p(1)]),d2:lin([k2,p(0)],[-2*k2,p(1)],[k2,p(2)]),d3:lin([k3,p(0)],[-3*k3,p(1)],[3*k3,p(2)],[-k3,p(3)])}};
+  return{n,d1:lin([n,p(0)],[-n,p(1)]),d2:lin([k2,p(0)],[-2*k2,p(1)],[k2,p(2)]),d3:n<3?[0,0]:lin([k3,p(0)],[-3*k3,p(1)],[3*k3,p(2)],[-k3,p(3)])}};
 const startB=Q=>{const m=Q.length-1,k2=m*(m-1),k3=k2*(m-2);
-  return{m,d1:lin([m,Q[1]],[-m,Q[0]]),d2:lin([k2,Q[2]],[-2*k2,Q[1]],[k2,Q[0]]),d3:lin([k3,Q[3]],[-3*k3,Q[2]],[3*k3,Q[1]],[-k3,Q[0]])}};
+  return{m,d1:lin([m,Q[1]],[-m,Q[0]]),d2:lin([k2,Q[2]],[-2*k2,Q[1]],[k2,Q[0]]),d3:m<3?[0,0]:lin([k3,Q[3]],[-3*k3,Q[2]],[3*k3,Q[1]],[-k3,Q[0]])}};
 
 /* Beta-constraints:  B'(0) = b1 A'(1),  B''(0) = b1² A''(1) + b2 A'(1),
    B'''(0) = b1³ A'''(1) + 3 b1 b2 A''(1) + b3 A'(1).  C1 is G1 with b1 = 1. */
@@ -244,7 +249,7 @@ const role=i=>{const r=rank();if(i===0)return r>=1?'joint':'free';if(i===1)retur
 
 /* ---------- curve geometry ---------- */
 const hodo=P=>{const n=P.length-1;return P.slice(1).map((q,i)=>mul(sub(q,P[i]),n))};
-const evaluator=P=>{const D1=hodo(P),D2=hodo(D1),D3=hodo(D2);return t=>[bezierPoint(P,t),bezierPoint(D1,t),bezierPoint(D2,t),bezierPoint(D3,t)]};
+const evaluator=P=>{const D1=hodo(P),D2=hodo(D1),D3=D2.length>1?hodo(D2):[[0,0]];return t=>[bezierPoint(P,t),bezierPoint(D1,t),bezierPoint(D2,t),bezierPoint(D3,t)]};
 // Curvature k and dk/ds in world coordinates (y down). Shown to students with the sign flipped (y up).
 const geo=([r,d1,d2,d3])=>{const sp=len(d1),N=crs(d1,d2),D=sp**3;if(D<1e-12)return{r,d1,sp,k:0,dk:0};
   const k=N/D,dk=(crs(d1,d3)*D-N*3*sp*dot(d1,d2))/(D*D)/sp;return{r,d1,sp,k,dk}};
@@ -330,7 +335,7 @@ const sToU=s=>{const p=SM.pts;let best=0,bd=1e9;p.forEach((q,i)=>{const d=Math.a
 /* ---------- equations ---------- */
 const xyT=q=>`(${f3(q[0])}, ${f3(1-q[1])})`,vT=q=>`(${f3(q[0])}, ${f3(-q[1])})`;
 const drawE=()=>{const r=rank(),A=S.A,Q=S.Q,n=A.length-1,m=Q.length-1,E=endA(),[b1,b2,b3]=S.b,P=i=>`P${sb(i)}`,Qn=i=>`Q${sb(i)}`,nm=k=>k===0?'n':`n−${k}`;
-  const blk=(on,title,why,body)=>`<div class="${on?'':'off'}"><h3>${title}<span>${on?why:'not required at this level'}</span></h3>${body}</div>`;
+  const blk=(on,title,why,body)=>`<div class="${on?'':'off'}"><h3>${title}<span>${on?why:why===''?'not available: B is quadratic':'not required at this level'}</span></h3>${body}</div>`;
   const B2=lin([b1*b1,E.d2],[b2,E.d1]),B3=lin([b1**3,E.d3],[3*b1*b2,E.d2],[b3,E.d1]);
   $('eqs').innerHTML=[
    blk(r>=1,'G0: share the point','fixes Q₀',`<p class="eq">${Qn(0)} = ${P('n')}</p><div class="terms"><div class="res"><span>${Qn(0)}</span><b>${xyT(Q[0])}</b></div></div>`),
@@ -340,9 +345,10 @@ const drawE=()=>{const r=rank(),A=S.A,Q=S.Q,n=A.length-1,m=Q.length-1,E=endA(),[
    blk(r>=4,'G2: same curvature','Q₂ slides parallel to the tangent',
      `<p class="eq">B″(0) = β${sb(1)}² A″(1) + β${sb(2)} A′(1), &nbsp; A″(1) = ${n*(n-1)} (${P('n')} − 2${P(nm(1))} + ${P(nm(2))})</p><p class="eq">${Qn(2)} = 2${Qn(1)} − ${Qn(0)} + B″(0) / ${m*(m-1)}</p>
      <div class="terms"><div><span>A″(1)</span><b>${vT(E.d2)}</b></div><div><span>β${sb(2)}</span><b>${fx(b2,3)}</b></div><div><span>B″(0)</span><b>${vT(B2)}</b></div><div class="res"><span>${Qn(2)}</span><b>${xyT(Q[2])}</b></div></div>`),
-   blk(r>=5,'G3: same rate of change of curvature','Q₃ slides parallel to the tangent',
-     `<p class="eq">B‴(0) = β${sb(1)}³ A‴(1) + 3β${sb(1)}β${sb(2)} A″(1) + β${sb(3)} A′(1)</p><p class="eq">A‴(1) = ${n*(n-1)*(n-2)} (${P('n')} − 3${P(nm(1))} + 3${P(nm(2))} − ${P(nm(3))})</p><p class="eq">${Qn(3)} = 3${Qn(2)} − 3${Qn(1)} + ${Qn(0)} + B‴(0) / ${m*(m-1)*(m-2)}</p>
+   g3ok()?blk(r>=5,'G3: same rate of change of curvature','Q₃ slides parallel to the tangent',
+     `<p class="eq">B‴(0) = β${sb(1)}³ A‴(1) + 3β${sb(1)}β${sb(2)} A″(1) + β${sb(3)} A′(1)</p><p class="eq">${n<3?'A‴(1) = 0, because curve A is quadratic':`A‴(1) = ${n*(n-1)*(n-2)} (${P('n')} − 3${P(nm(1))} + 3${P(nm(2))} − ${P(nm(3))})`}</p><p class="eq">${Qn(3)} = 3${Qn(2)} − 3${Qn(1)} + ${Qn(0)} + B‴(0) / ${m*(m-1)*(m-2)}</p>
      <div class="terms"><div><span>A‴(1)</span><b>${vT(E.d3)}</b></div><div><span>β${sb(3)}</span><b>${fx(b3,3)}</b></div><div><span>B‴(0)</span><b>${vT(B3)}</b></div><div class="res"><span>${Qn(3)}</span><b>${xyT(Q[3])}</b></div></div>`)
+     :blk(false,'G3: same rate of change of curvature','','<p>G3 needs a point Q<sub>3</sub>, so curve B must have degree 3 or more. Raise the degree of B to use it.</p>')
   ].join('')};
 
 /* ---------- controls ---------- */
@@ -353,10 +359,11 @@ const HINT={none:'No condition: the two curves are independent. Drag Q₀ away f
   G2:'G2 also fixes the curvature. Q₂ may only slide parallel to the tangent (its dotted track), which is β₂.',
   G3:'G3 also fixes the rate of change of curvature. Q₃ may only slide along its dotted track, which is β₃.'};
 const drawUI=()=>{document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.lv)));
+  const g3=document.querySelector('#lv [data-v=G3]');g3.disabled=!g3ok();g3.title=g3ok()?'':'G3 needs curve B of degree 3 or more';
   document.querySelectorAll('#da button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===S.A.length-1)));
   document.querySelectorAll('#dbb button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.d===S.Q.length-1)));
   $('cm').setAttribute('aria-pressed',String(S.comb));$('oc').setAttribute('aria-pressed',String(S.osc));$('pd').setAttribute('aria-pressed',String(S.dots));
-  const m=S.Q.length-1;let h=HINT[S.lv];if(S.lv==='G3'&&m===3)h+=' Curve B is cubic, so all four of its points are set by the joint: raise B to degree 4 or 5 to free its far end.';
+  const m=S.Q.length-1;let h=HINT[S.lv];if(m===2)h+=' G3 is dimmed because curve B is quadratic: it has no point Q₃ to set the rate of change of curvature.';if(m===2&&S.A.length===3&&S.lv==='G2'&&Math.abs(S.b[1])<1e-9)h+=' With β₂ = 0, curve B is exactly the continuation of A\'s parabola, so the checklist shows G3 anyway. Move β₂ to break it.';if(S.lv==='G3'&&m===3)h+=' Curve B is cubic, so all four of its points are set by the joint: raise B to degree 4 or 5 to free its far end.';
   $('lvh').innerHTML=h;$('u').value=Math.round(S.u*1000);$('uo').textContent=(S.u<=1?'A, t = '+S.u.toFixed(2):'B, t = '+(S.u-1).toFixed(2))};
 const draw=()=>{apply();sample();drawUI();drawC();drawSide();drawG('kg','k','κ');drawG('dg','dk','dκ/ds');drawE()};
 
@@ -375,11 +382,12 @@ const end=()=>{drag=null};$('cv').addEventListener('pointerup',end);$('cv').addE
   $(id).addEventListener('pointermove',e=>{if(on)set(e)});$(id).addEventListener('pointerup',()=>on=false);$(id).addEventListener('pointercancel',()=>on=false)});
 
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save();apply();const from=rank();S.lv=b.dataset.v;fit(from);draw()});
-const setDeg=(key,base,d)=>{if(d===S[key].length-1)return;save();apply();let P=S[key];const up=d>P.length-1;if(d>P.length-1)P=lift(P,d);else if(d<P.length-1)P=lift(base,d);S[key]=P;if(up)fitAll();else fit(0);draw()};
-$('da').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDeg('A',A0,+b.dataset.d)});
-$('dbb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDeg('Q',B0,+b.dataset.d)});
+const setDeg=(key,d)=>{if(d===S[key].length-1)return;save();apply();let P=S[key];const up=d>P.length-1;P=up?lift(P,d):base(key==='Q'?'B':'A',d);S[key]=P;
+  if(key==='Q'&&d<3&&S.lv==='G3'){S.lv='G2';fit(4)}else if(up)fitAll();else fit(0);draw()};
+$('da').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDeg('A',+b.dataset.d)});
+$('dbb').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setDeg('Q',+b.dataset.d)});
 $('cm').addEventListener('click',()=>{S.comb=!S.comb;draw()});$('oc').addEventListener('click',()=>{S.osc=!S.osc;draw()});$('pd').addEventListener('click',()=>{S.dots=!S.dots;draw()});
-$('rl').addEventListener('click',()=>{save();S.A=lift(A0,S.A.length-1);S.Q=lift(B0,S.Q.length-1);fit(0);draw()});
+$('rl').addEventListener('click',()=>{save();S.A=base('A',S.A.length-1);S.Q=base('B',S.Q.length-1);fit(0);draw()});
 $('bs').addEventListener('input',e=>{const i=+e.target.id.slice(1);if(isNaN(i))return;S.b[i]=+e.target.value;draw()});
 $('bs').addEventListener('pointerdown',()=>save());
 const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));draw()};
@@ -394,7 +402,7 @@ const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('kg'));
 window.SimContinuity={S,checks,draw,apply,fit,slide,role,sample};
 window.claude?.hot?.snapshot?.(()=>({A:S.A,Q:S.Q,lv:S.lv,b:S.b,u:S.u,comb:S.comb,osc:S.osc,dots:S.dots}));
-const ok=d=>d&&Array.isArray(d.A)&&Array.isArray(d.Q)&&d.A.length>=4&&d.A.length<=6&&d.Q.length>=4&&d.Q.length<=6&&d.lv in RANK;
+const ok=d=>d&&Array.isArray(d.A)&&Array.isArray(d.Q)&&d.A.length>=3&&d.A.length<=6&&d.Q.length>=3&&d.Q.length<=6&&d.lv in RANK&&!(d.lv==='G3'&&d.Q.length<4);
 const start=d=>{if(ok(d))Object.assign(S,d);else fit(0);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
