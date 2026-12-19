@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kelle1ds.github.io/spline-simulators/sitemap.xml
+Sitemap: https://spline-simulator.com/sitemap.xml

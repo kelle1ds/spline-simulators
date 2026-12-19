@@ -10,7 +10,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 
 Each simulator ends with classroom exercises (answers hidden until opened) and an APA reference list.
 
-Live site: https://kelle1ds.github.io/spline-simulators/
+Live site: https://spline-simulator.com/ (also served, as a backup copy, at https://kelle1ds.github.io/spline-simulators/)
 
 ## Files
 
@@ -41,7 +41,7 @@ Every page is plain HTML, CSS and JavaScript: no server, build step or installat
 
 Author: David Kelley, School of Engineering and Technology, Central Michigan University (credit line and author tag on every page, and `LICENSE.md`).
 
-The page addresses already use the GitHub account `kelle1ds` and the repository name `spline-simulators`. If you choose a different repository name, replace `spline-simulators` in the `<head>` of each `index.html`.
+The page addresses in the `<head>` of each `index.html` (canonical link and social-preview tags), `sitemap.xml` and `robots.txt` use the domain `https://spline-simulator.com/`. If the domain changes, replace it in those files.
 
 ## Publish on GitHub Pages (free, no software needed)
 
@@ -55,7 +55,7 @@ The page addresses already use the GitHub account `kelle1ds` and the repository 
 5. After a minute or two, the site is live at
    `https://kelle1ds.github.io/spline-simulators/`
 
-To update a page later, open its folder on the repository page, click **Add file → Upload files**, and upload the changed file. GitHub Pages republishes within a few minutes.
+To update a page later, open its folder on the repository page, click **Add file → Upload files**, and upload the changed file. GitHub Pages republishes within a few minutes, and Hostinger picks up the change from GitHub for spline-simulator.com.
 
 When you change `assets/style.css` or `assets/spline-core.js`, raise the `?v=2` after their names in every `index.html` (to `?v=3` and so on). That makes browsers fetch the new copy instead of using an old one they saved.
 
