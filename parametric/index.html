@@ -57,7 +57,7 @@
 </div></nav>
 <header class="band"><div class="in">
   <h1>Parametric curve simulator</h1>
-  <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. A surface such as the torus needs two parameters, u and v, and is drawn here as a wireframe of curves. A torus knot is a single curve wound round that torus.</p>
+  <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. The torus is drawn as a single wire: a helix that follows the path of a circle, winding round the surface of a torus. A torus knot is another single curve wound round a torus.</p>
   <div class="bar">
     <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="helix">Helix</button><button data-s="taper">Tapered helix</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
     <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div></div>
@@ -97,7 +97,7 @@
   <div class="use">
     <div><h3>Bézier curves are parametric too</h3><p>A Bézier curve's x(t) and y(t) are polynomials in t, and the control points set their coefficients. Instead of typing numbers into an equation, you drag points. The <a href="../bezier/">Bézier simulator</a> shows those polynomial equations for the curve you draw.</p></div>
     <div><h3>Circles need weights</h3><p>No polynomial x(t), y(t) can trace a circle exactly. A ratio of polynomials can: x = r(1 − s²)/(1 + s²), y = 2rs/(1 + s²) is the same circle as r cos(360 × t), r sin(360 × t). That ratio is what the weights of a <a href="../nurbs/">NURBS</a> curve provide, which is why CAD systems store circles as NURBS.</p></div>
-    <div><h3>Surfaces have two parameters</h3><p>The torus is a surface S(u, v). Holding one parameter fixed gives a curve on it, called an isoparametric curve, or isoparm in CAD. The wireframe is a set of isoparms, exactly like the lines drawn on the <a href="../surfaces/">Bézier and B-spline surfaces</a>.</p></div>
+    <div><h3>Surfaces have two parameters</h3><p>The torus surface is S(u, v) = ((R + r cos(360 × v)) cos(360 × u), (R + r cos(360 × v)) sin(360 × u), r sin(360 × v)). The coil on this page is the curve on it with u = t and v = N × t. Holding u or v fixed instead gives an isoparametric curve, or isoparm in CAD, like the lines drawn on the <a href="../surfaces/">Bézier and B-spline surfaces</a>.</p></div>
   </div>
 </div></section>
 
@@ -146,10 +146,10 @@
       <details><summary>Answer</summary><p>The distance from the origin is ρ(t) = R + A sin(n × 360 × t), which runs from R − A = 2.1 to R + A = 2.9. At t = 1 the angle n × 360 × t is n whole turns, so with a whole number of waves n, ρ(1) = ρ(0) and the curve is back where it started.</p></details>
     </article>
     <article>
-      <h3>Isoparms on a torus</h3>
-      <p><b>Set up:</b> Torus, R = 2, r = 0.75. Move u, then v.</p>
-      <p><b>Ask:</b> Which curve does the point follow when only u changes, and which when only v changes? Then raise r above R. What happens?</p>
-      <details><summary>Answer</summary><p>With v fixed, the point runs round the purple circle about the z-axis, of radius R + r cos(360 × v): 2.75 on the outside (v = 0) and 1.25 on the inside (v = 0.5). With u fixed, it runs round the orange circle of radius r about the tube. When r = R the hole closes; when r &gt; R, R + r cos(360 × v) becomes negative near v = 0.5 and the surface passes through itself.</p></details>
+      <h3>A helix bent into a ring</h3>
+      <p><b>Set up:</b> Torus, 16 coils, R = 2, r = 0.6. Play it from the Top view, then the Front view. Then open Torus knot with p = 1, q = 16 and the same radii.</p>
+      <p><b>Ask:</b> How close to the z-axis does the wire come, and how far from it does it go? How many times does it go up and down? Why does it join up at t = 1? How does it compare with the torus knot?</p>
+      <details><summary>Answer</summary><p>The distance from the z-axis is ρ(t) = R + r cos(16 × 360 × t), which swings between R − r = 1.4 and R + r = 2.6, while z = r sin(16 × 360 × t) goes up and down 16 times between ±0.6. At t = 1 both angles, 360° and 16 × 360°, are whole turns, so the wire is back where it started. The torus knot with p = 1, q = 16 has exactly the same equations: going round the axis only once means the coil is not knotted.</p></details>
     </article>
     <article>
       <h3>A trefoil knot</h3>
@@ -170,7 +170,7 @@
   <div><h3>One parameter, one point</h3><p>A curve needs one parameter t; a surface needs two, u and v. Each coordinate is its own function of the parameters.</p></div>
   <div><h3>Many parametrizations</h3><p>Replacing t with 2t traces the same circle twice as fast. The shape is the same; the speed and the spacing of the points change.</p></div>
   <div><h3>The tangent vector</h3><p>Differentiating each coordinate gives C′(t). Its direction is the direction of travel and its length is the speed.</p></div>
-  <div><h3>Wireframes are isoparms</h3><p>Fixing u or v on a surface gives a curve on it. CAD systems draw surfaces as a grid of these isoparametric curves.</p></div>
+  <div><h3>Curves on surfaces</h3><p>Tying u and v on a surface to one parameter t gives a curve on it, like the torus coil and the torus knots. Fixing u or v instead gives the isoparametric curves that CAD systems draw as a surface's wireframe.</p></div>
 </div>
 <div class="in refs" id="references">
   <h2>References</h2>
@@ -279,18 +279,17 @@ knot:{name:'Torus knot',view:'iso',ang:true,onTorus:true,
       :(q.p===1||q.q===1)?`With ${q.p===1?'p':'q'} = 1 the curve can be untangled into a plain circle without cutting it: it is not knotted (the unknot).`
       :`(${q.p}, ${q.q}) torus knot${names[q.p+','+q.q]?', '+names[q.p+','+q.q]:''}. It cannot be untangled without cutting it; drawn flat, it needs at least min(p(q − 1), q(p − 1)) = ${min(q.p*(q.q-1),q.q*(q.p-1))} crossings.`;
     return `<p>${kind}</p><p>It lies on the torus: (√(x² + y²) − R)² + z² = ${f3((sqrt(C[0]**2+C[1]**2)-q.R)**2+C[2]**2)}, and r² = ${f3(q.r**2)}.</p><p>Length measured along the curve: ${f3(L.len)}. The speed runs from ${f3(L.smin)} to ${f3(L.smax)}.</p>`}},
-torus:{name:'Torus',view:'iso',ang:true,surf:true,
-  prm:[['R','Major radius R',.5,3,.1,2],['r','Minor radius r',.2,2,.05,.75],['nu','u lines',4,72,1,48],['nv','v lines',3,36,1,18]],
+torus:{name:'Torus',view:'iso',ang:true,onTorus:true,
+  prm:[['N','Coils N',3,48,1,16],['R','Ring radius R',1,3,.1,2],['r','Coil radius r',.2,1.5,.05,.6]],
   T:()=>1,
-  S:(u,v,q)=>{const w=q.R+q.r*cos(TAU*v);return[w*cos(TAU*u),w*sin(TAU*u),q.r*sin(TAU*v)]},
-  Su:(u,v,q)=>{const w=q.R+q.r*cos(TAU*v);return[-TAU*w*sin(TAU*u),TAU*w*cos(TAU*u),0]},
-  Sv:(u,v,q)=>[-TAU*q.r*sin(TAU*v)*cos(TAU*u),-TAU*q.r*sin(TAU*v)*sin(TAU*u),TAU*q.r*cos(TAU*v)],
-  gen:['x(u, v) = (R + r cos(360 × v)) cos(360 × u)','y(u, v) = (R + r cos(360 × v)) sin(360 × u)','z(u, v) = r sin(360 × v)'],dom:'0 ≤ u ≤ 1, &ensp;0 ≤ v ≤ 1',
-  dgen:'S<sub>u</sub> = 2π (−(R + r cos(360 × v)) sin(360 × u), &ensp;(R + r cos(360 × v)) cos(360 × u), &ensp;0)<br>S<sub>v</sub> = 2π r (−sin(360 × v) cos(360 × u), &ensp;−sin(360 × v) sin(360 × u), &ensp;cos(360 × v))',imp:'(√(x² + y²) − R)² + z² = r²',
-  about:'u goes once round the z-axis and v goes once round the tube, each as it runs from 0 to 1. R is the distance from the axis to the middle of the tube; r is the tube\'s radius. The wireframe style follows Thormählen (n.d.).',
-  num:q=>[`x(u, v) = (${nm(q.R)} + ${nm(q.r)} cos(360 × v)) cos(360 × u)`,`y(u, v) = (${nm(q.R)} + ${nm(q.r)} cos(360 × v)) sin(360 × u)`,`z(u, v) = ${nm(q.r)} sin(360 × v)`],
-  ev:(u,q,C,v)=>{const U=dg(360*u),V=dg(360*v),w=q.R+q.r*cos(TAU*v);return[`360 × u = ${U}, &ensp;360 × v = ${V}`,`R + r cos(360 × v) = ${nm(q.R)} + ${nm(q.r)} cos ${V} = ${n3(w)}`,`x = ${n3(w)} cos ${U} = ${n3(C[0])}`,`y = ${n3(w)} sin ${U} = ${n3(C[1])}`,`z = ${nm(q.r)} sin ${V} = ${n3(C[2])}`]},
-  fact:(u,q,C,L,v)=>`<p>Implicit form: (√(x² + y²) − R)² + z² = r². Here it gives ${f3((sqrt(C[0]**2+C[1]**2)-q.R)**2+C[2]**2)}, and r² = ${f3(q.r**2)}.</p><p>The purple isoparm (v fixed) is a circle of radius R + r cos(360 × v) = ${f3(q.R+q.r*cos(TAU*v))} round the z-axis; the orange one (u fixed) is a circle of radius r = ${nm(q.r)} round the tube.</p><p>Area 4π²Rr = ${f3(4*PI*PI*q.R*q.r)}; volume 2π²Rr² = ${f3(2*PI*PI*q.R*q.r*q.r)}.${q.r>q.R?' Because r &gt; R, the surface passes through itself near the axis.':q.r===q.R?' With r = R the hole has closed.':''}</p>`}
+  P:(t,q)=>{const a=TAU*t,b=TAU*q.N*t,w=q.R+q.r*cos(b);return[w*cos(a),w*sin(a),q.r*sin(b)]},
+  D:(t,q)=>{const a=TAU*t,b=TAU*q.N*t,w=q.R+q.r*cos(b);return[TAU*(-w*sin(a)-q.N*q.r*sin(b)*cos(a)),TAU*(w*cos(a)-q.N*q.r*sin(b)*sin(a)),TAU*q.N*q.r*cos(b)]},
+  gen:['ρ(t) = R + r cos(N × 360 × t)','x(t) = ρ(t) cos(360 × t)','y(t) = ρ(t) sin(360 × t)','z(t) = r sin(N × 360 × t)'],dom:'0 ≤ t ≤ 1, &ensp;one revolution round the ring, N coils',
+  dgen:'C′(t) = 2π (−ρ sin(360 × t) − N r sin(N × 360 × t) cos(360 × t), &ensp;ρ cos(360 × t) − N r sin(N × 360 × t) sin(360 × t), &ensp;N r cos(N × 360 × t))',imp:'(√(x² + y²) − R)² + z² = r² &ensp;(the torus the wire lies on)',
+  about:'A helix bent round a circle, like a coil spring joined into a ring. The circle of radius R in the xy-plane is the path; as t runs from 0 to 1 the point goes once round it while winding N times round it at distance r. The wire lies on the torus (√(x² + y²) − R)² + z² = r², drawn faintly. The torus equation follows Thormählen (n.d.).',
+  num:q=>[`ρ(t) = ${nm(q.R)} + ${nm(q.r)} cos(${rev(q.N)})`,'x(t) = ρ(t) cos(360 × t)','y(t) = ρ(t) sin(360 × t)',`z(t) = ${nm(q.r)} sin(${rev(q.N)})`],
+  ev:(t,q,C)=>{const T=n3(t),w=q.R+q.r*cos(TAU*q.N*t),a=dg(360*t),b=dg(360*q.N*t);return[`ρ(${T}) = ${nm(q.R)} + ${nm(q.r)} cos(${rev(q.N,T)}) = ${nm(q.R)} + ${nm(q.r)} cos ${b} = ${n3(w)}`,`x(${T}) = ${n3(w)} cos(360 × ${T}) = ${n3(w)} cos ${a} = ${n3(C[0])}`,`y(${T}) = ${n3(w)} sin(360 × ${T}) = ${n3(w)} sin ${a} = ${n3(C[1])}`,`z(${T}) = ${nm(q.r)} sin(${rev(q.N,T)}) = ${nm(q.r)} sin ${b} = ${n3(C[2])}`]},
+  fact:(t,q,C,L)=>`<p>It lies on the torus: (√(x² + y²) − R)² + z² = ${f3((sqrt(C[0]**2+C[1]**2)-q.R)**2+C[2]**2)}, and r² = ${f3(q.r**2)}.</p><p>The distance from the z-axis swings between R − r = ${f3(q.R-q.r)} and R + r = ${f3(q.R+q.r)}, and z between ±${nm(q.r)}, ${nm(q.N)} times each.</p><p>Length measured along the wire: ${f3(L.len)}. A straight helix with the same ${nm(q.N)} coils, radius r and total height 2πR would be ${f3(sqrt((TAU*q.R)**2+(TAU*q.r*q.N)**2))}.</p><p>It is also the (1, ${nm(q.N)}) torus knot: it goes round the axis once, so it is not knotted.</p>`}
 };
 const VIEWS={iso:{yaw:-.6,pitch:.45},top:{yaw:0,pitch:PI/2},front:{yaw:0,pitch:0},side:{yaw:-PI/2,pitch:0}};
 const defs=()=>{const o={};for(const k in SH){o[k]={};SH[k].prm.forEach(([key,,,, ,v])=>o[k][key]=v)}return o};
@@ -308,7 +307,7 @@ const niceExt=e=>{const s=[1,1.5,2,2.5,3,4,5,6,8,10,12,15,20];return s.find(v=>v
 const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
   const T=sh.T(q),t=S.f*T,v=S.fv,surf=!!sh.surf;
   // sample the shape for its extent, length and speed range
-  const M=surf?0:900,cs=[];let len=0,smin=1e9,smax=0;
+  const M=surf?0:sh.onTorus?2400:900,cs=[];let len=0,smin=1e9,smax=0;
   if(surf){for(let i=0;i<=24;i++)for(let j=0;j<=24;j++)cs.push(sh.S(i/24,j/24,q))}
   else{let prevS=null;for(let i=0;i<=M;i++){const tt=T*i/M;cs.push(sh.P(tt,q));const d=sh.D(tt,q),sp=Math.hypot(...d);smin=min(smin,sp);smax=max(smax,sp);if(prevS!=null)len+=(prevS+sp)/2*T/M;prevS=sp}}
   const lo=[0,1,2].map(k=>min(...cs.map(p=>p[k]))),hi=[0,1,2].map(k=>max(...cs.map(p=>p[k])));
