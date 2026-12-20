@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parametric curve simulator</title>
-<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a helix, a tapered (conical) helix and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
-<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, helix, tapered helix and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
+<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a helix, a tapered (conical) helix, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, helix, tapered helix, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/parametric/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Parametric curve simulator">
-<meta property="og:description" content="Circles, ellipses, sine waves, helices and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
+<meta property="og:description" content="Circles, ellipses, sine waves, helices, torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/parametric/">
 <meta property="og:image" content="https://spline-simulator.com/parametric/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="A helix and a torus wireframe drawn from their parametric equations">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Parametric curve simulator">
-<meta name="twitter:description" content="Circles, ellipses, sine waves, helices and a torus wireframe, with live parametric equations.">
+<meta name="twitter:description" content="Circles, ellipses, sine waves, helices, torus knots and a torus wireframe, with live parametric equations.">
 <meta name="twitter:image" content="https://spline-simulator.com/parametric/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +35,7 @@
 .c3{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .wf{fill:none;stroke:var(--ink);stroke-width:.9;opacity:.45;stroke-linejoin:round}
 
+.wk{fill:none;stroke:var(--mute);stroke-width:.7;opacity:.3}
 .iso{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
 .tk{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
@@ -56,9 +57,9 @@
 </div></nav>
 <header class="band"><div class="in">
   <h1>Parametric curve simulator</h1>
-  <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. A surface such as the torus needs two parameters, u and v, and is drawn here as a wireframe of curves.</p>
+  <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. A surface such as the torus needs two parameters, u and v, and is drawn here as a wireframe of curves. A torus knot is a single curve wound round that torus.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="helix">Helix</button><button data-s="taper">Tapered helix</button><button data-s="torus">Torus</button></div></div>
+    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="helix">Helix</button><button data-s="taper">Tapered helix</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
     <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div></div>
     <div class="grp"><span class="lab">Show</span><div class="row"><button id="tk" aria-pressed="true">Equal steps in t</button><button id="tg" aria-pressed="true">Tangent vector</button></div></div>
   </div>
@@ -151,6 +152,12 @@
       <details><summary>Answer</summary><p>With v fixed, the point runs round the purple circle about the z-axis, of radius R + r cos v: 2.75 on the outside (v = 0) and 1.25 on the inside (v = π). With u fixed, it runs round the orange circle of radius r about the tube. When r = R the hole closes; when r &gt; R, R + r cos v becomes negative near v = π and the surface passes through itself.</p></details>
     </article>
     <article>
+      <h3>A trefoil knot</h3>
+      <p><b>Set up:</b> Torus knot, p = 2, q = 3, R = 2, r = 0.8. Play it from the Top view, then the 3D view. Then try p = 2, q = 4.</p>
+      <p><b>Ask:</b> How many times does the point go round the z-axis, and how many times round the tube? Check that C(t) lies on the torus. What changes with q = 4?</p>
+      <details><summary>Answer</summary><p>It goes round the z-axis p = 2 times and round the tube q = 3 times, because u = 2t and v = 3t each run through whole turns as t goes from 0 to 2π. Putting x, y and z into (√(x² + y²) − R)² + z² always gives r² = 0.64, so the curve lies on the torus. This is the trefoil, the simplest true knot, with 3 crossings. With q = 4, p and q share the factor 2: the curve closes after t = π and goes over the same (1, 2) loop twice, which is not knotted.</p></details>
+    </article>
+    <article>
       <h3>Why splines need weights</h3>
       <p><b>Set up:</b> Circle. Then open the Bézier simulator.</p>
       <p><b>Ask:</b> A Bézier curve's x(t) and y(t) are polynomials. Could any Bézier curve trace this circle exactly?</p>
@@ -173,6 +180,7 @@
     <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann.</li>
     <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
     <li>Stewart, J. (2015). <i>Calculus: Early transcendentals</i> (8th ed.). Cengage Learning.</li>
+    <li>Thormählen, T. (n.d.). <i>3D.Compute.Generate.Torus and 3D.Compute.Generate.TorusKnot</i> [Documentation page]. GSN Composer. Retrieved December 20, 2026, from <a href="https://www.gsn-lib.org/docs/nodes/MeshTorusNode.php">https://www.gsn-lib.org/docs/nodes/MeshTorusNode.php</a></li>
   </ul>
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
   <p class="cr ai" style="margin-top:.4em;border:0;padding-top:0">The code and text for this site were generated by Claude, an AI model made by Anthropic, under David Kelley's direction.</p>
@@ -252,6 +260,21 @@ taper:{name:'Tapered helix',view:'iso',ang:true,
   num:q=>{const k=(q.r1-q.r0)/(TAU*q.N);return[`ρ(t) = ${nm(q.r0)}${sgn(k,' t')}`,'x(t) = ρ(t) cos t','y(t) = ρ(t) sin t',`z(t) = ${f3(q.h/TAU)} t`]},
   ev:(t,q,C)=>{const k=(q.r1-q.r0)/(TAU*q.N),r=q.r0+k*t,T=n3(t);return[`ρ(${T}) = ${nm(q.r0)}${sgn(k,' · '+T)} = ${n3(r)}`,`x(${T}) = ${n3(r)} cos ${T} = ${n3(C[0])}`,`y(${T}) = ${n3(r)} sin ${T} = ${n3(C[1])}`,`z(${T}) = ${f3(q.h/TAU)} · ${T} = ${n3(C[2])}`]},
   fact:(t,q,C,L)=>`<p>ρ and z both change linearly with t, so the radius changes linearly with height: the curve lies on a ${abs(q.r1-q.r0)<1e-9?'cylinder (equal radii make an ordinary helix)':'cone'}.</p><p>Radius now: ρ = ${f3(sqrt(C[0]**2+C[1]**2))}; height z = ${f3(C[2])}.</p><p>Length measured along the curve: ${f3(L.len)}.</p>`},
+knot:{name:'Torus knot',view:'iso',ang:true,onTorus:true,
+  prm:[['p','Turns round the axis p',1,7,1,2],['q','Turns round the tube q',1,11,1,3],['R','Torus radius R',1,3,.1,2],['r','Tube radius r',.2,1.5,.05,.8]],
+  T:()=>TAU,
+  P:(t,q)=>{const w=q.R+q.r*cos(q.q*t);return[w*cos(q.p*t),w*sin(q.p*t),q.r*sin(q.q*t)]},
+  D:(t,q)=>{const a=q.p*t,b=q.q*t,w=q.R+q.r*cos(b);return[-q.p*w*sin(a)-q.q*q.r*sin(b)*cos(a),q.p*w*cos(a)-q.q*q.r*sin(b)*sin(a),q.q*q.r*cos(b)]},
+  gen:['ρ(t) = R + r cos(q t)','x(t) = ρ(t) cos(p t)','y(t) = ρ(t) sin(p t)','z(t) = r sin(q t)'],dom:'0 ≤ t ≤ 2π, &ensp;p and q whole numbers',
+  dgen:'C′(t) = p S<sub>u</sub>(p t, q t) + q S<sub>v</sub>(p t, q t)<br>= (−p ρ sin(p t) − q r sin(q t) cos(p t), &ensp;p ρ cos(p t) − q r sin(q t) sin(p t), &ensp;q r cos(q t))',imp:'(√(x² + y²) − R)² + z² = r² &ensp;(the torus it lies on)',
+  about:'The torus S(u, v) with u = p t and v = q t: one curve that winds p times round the z-axis and q times round the tube. The faint wireframe is the torus it lies on. Parameterisation after Thormählen (n.d.).',
+  num:q=>[`ρ(t) = ${nm(q.R)} + ${nm(q.r)} cos(${nm(q.q)} t)`,`x(t) = ρ(t) cos(${nm(q.p)} t)`,`y(t) = ρ(t) sin(${nm(q.p)} t)`,`z(t) = ${nm(q.r)} sin(${nm(q.q)} t)`],
+  ev:(t,q,C)=>{const T=n3(t),w=q.R+q.r*cos(q.q*t);return[`ρ(${T}) = ${nm(q.R)} + ${nm(q.r)} cos(${nm(q.q)} · ${T}) = ${n3(w)}`,`x(${T}) = ${n3(w)} cos(${nm(q.p)} · ${T}) = ${n3(C[0])}`,`y(${T}) = ${n3(w)} sin(${nm(q.p)} · ${T}) = ${n3(C[1])}`,`z(${T}) = ${nm(q.r)} sin(${nm(q.q)} · ${T}) = ${n3(C[2])}`]},
+  fact:(t,q,C,L)=>{const gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(q.p,q.q),names={'2,3':'the trefoil knot','3,2':'the trefoil knot','2,5':'the cinquefoil knot','5,2':'the cinquefoil knot'};
+    const kind=g>1?`p and q share the factor ${g}, so the curve closes up after t = 2π/${g} and is then traced ${g} times: it is the (${q.p/g}, ${q.q/g}) curve gone over again. Pick p and q with no common factor to get a single knot.`
+      :(q.p===1||q.q===1)?`With ${q.p===1?'p':'q'} = 1 the curve can be untangled into a plain circle without cutting it: it is not knotted (the unknot).`
+      :`(${q.p}, ${q.q}) torus knot${names[q.p+','+q.q]?', '+names[q.p+','+q.q]:''}. It cannot be untangled without cutting it; drawn flat, it needs at least min(p(q − 1), q(p − 1)) = ${min(q.p*(q.q-1),q.q*(q.p-1))} crossings.`;
+    return `<p>${kind}</p><p>It lies on the torus: (√(x² + y²) − R)² + z² = ${f3((sqrt(C[0]**2+C[1]**2)-q.R)**2+C[2]**2)}, and r² = ${f3(q.r**2)}.</p><p>Length measured along the curve: ${f3(L.len)}. The speed runs from ${f3(L.smin)} to ${f3(L.smax)}.</p>`}},
 torus:{name:'Torus',view:'iso',ang:true,surf:true,
   prm:[['R','Major radius R',.5,3,.1,2],['r','Minor radius r',.2,2,.05,.75],['nu','u lines',4,72,1,48],['nv','v lines',3,36,1,18]],
   T:()=>TAU,
@@ -260,7 +283,7 @@ torus:{name:'Torus',view:'iso',ang:true,surf:true,
   Sv:(u,v,q)=>[-q.r*sin(v)*cos(u),-q.r*sin(v)*sin(u),q.r*cos(v)],
   gen:['x(u, v) = (R + r cos v) cos u','y(u, v) = (R + r cos v) sin u','z(u, v) = r sin v'],dom:'0 ≤ u ≤ 2π, &ensp;0 ≤ v ≤ 2π',
   dgen:'S<sub>u</sub> = (−(R + r cos v) sin u, (R + r cos v) cos u, 0)<br>S<sub>v</sub> = (−r sin v cos u, −r sin v sin u, r cos v)',imp:'(√(x² + y²) − R)² + z² = r²',
-  about:'u goes round the z-axis and v goes round the tube. R is the distance from the axis to the middle of the tube; r is the tube\'s radius.',
+  about:'u goes round the z-axis and v goes round the tube. R is the distance from the axis to the middle of the tube; r is the tube\'s radius. The wireframe style follows Thormählen (n.d.).',
   num:q=>[`x(u, v) = (${nm(q.R)} + ${nm(q.r)} cos v) cos u`,`y(u, v) = (${nm(q.R)} + ${nm(q.r)} cos v) sin u`,`z(u, v) = ${nm(q.r)} sin v`],
   ev:(u,q,C,v)=>{const U=n3(u),V=n3(v),w=q.R+q.r*cos(v);return[`R + r cos v = ${nm(q.R)} + ${nm(q.r)} cos ${V} = ${n3(w)}`,`x = ${n3(w)} cos ${U} = ${n3(C[0])}`,`y = ${n3(w)} sin ${U} = ${n3(C[1])}`,`z = ${nm(q.r)} sin ${V} = ${n3(C[2])}`]},
   fact:(u,q,C,L,v)=>`<p>Implicit form: (√(x² + y²) − R)² + z² = r². Here it gives ${f3((sqrt(C[0]**2+C[1]**2)-q.R)**2+C[2]**2)}, and r² = ${f3(q.r**2)}.</p><p>The purple isoparm (v fixed) is a circle of radius R + r cos v = ${f3(q.R+q.r*cos(v))} round the z-axis; the orange one (u fixed) is a circle of radius r = ${nm(q.r)} round the tube.</p><p>Area 4π²Rr = ${f3(4*PI*PI*q.R*q.r)}; volume 2π²Rr² = ${f3(2*PI*PI*q.R*q.r*q.r)}.${q.r>q.R?' Because r &gt; R, the surface passes through itself near the axis.':q.r===q.R?' With r = R the hole has closed.':''}</p>`}
@@ -316,6 +339,9 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
     C=sh.S(t,v,q);
     if(S.tg){const k=.3*ext/(q.R+q.r);arrow(C,sh.Su(t,v,q),k,'v','S'+sb('u'));arrow(C,sh.Sv(t,v,q),k,'u','S'+sb('v'))}
   }else{
+    // a torus knot: the torus it lies on, as a faint see-through wireframe
+    if(sh.onTorus){const T3=(u,w)=>{const a=q.R+q.r*cos(w);return[a*cos(u),a*sin(u),q.r*sin(w)]},pl=(f,N)=>{let d='';for(let i=0;i<=N;i++)d+=(i?'L':'M')+P2(f(i/N*TAU));return d};let wd='';
+      for(let i=0;i<36;i++){const u=i/36*TAU;wd+=pl(w=>T3(u,w),32)}for(let j=0;j<12;j++){const w=j/12*TAU;wd+=pl(u=>T3(u,w),96)}h+=`<path class="wk" d="${wd}"/>`}
     // the curve, faded with depth so the front reads in front
     const sc=cs.map(X),dz=sc.map(p=>p[2]),d0=min(...dz),d1=max(...dz),flat=d1-d0<.05*ext;
     for(let i=0;i<M;i+=6){const j=min(M,i+6),o=flat?1:.3+.7*((dz[i]+dz[j])/2-d0)/(d1-d0);
