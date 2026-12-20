@@ -8,7 +8,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 | B-splines | `bspline/` | Knot vectors, basis functions, Cox–de Boor recursion, de Boor algorithm, knot insertion, degree elevation, local control, NURBS weights |
 | NURBS | `nurbs/` | Weights, rational basis functions, homogeneous coordinates in 3D, conic sections, exact circles, rational de Boor algorithm, knot insertion |
 | Curve continuity | `continuity/` | Two Bézier curves joined with G0, G1, C1, G2 or G3 continuity (beta-constraints), curvature combs, curvature and dκ/ds graphs, osculating circle, zebra stripes |
-| Surfaces | `surfaces/` | Bicubic Bézier patches and a cubic B-spline surface in 3D (WebGL), tensor-product construction, G0/G1/C1/G2 seams, zebra stripes, mean and Gaussian curvature maps, cross-section curvature graph |
+| Surfaces | `surfaces/` | Bézier patches and B-spline surfaces of degree 2, 3 or 4 in 3D (WebGL), tensor-product construction, G0/G1/C1/G2/G3 seams, zebra stripes, mean and Gaussian curvature maps, cross-section curvature graph |
 
 Each simulator ends with classroom exercises (answers hidden until opened) and an APA reference list.
 
