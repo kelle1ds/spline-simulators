@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surface alignment simulator: aligning multi-span B-spline surfaces with G0 to G3</title>
+<meta name="claude:search" content="An interactive 3D simulator of surface alignment, as done in surface modeling packages: a new multi-span B-spline surface is aligned to an existing one with G0, G1, G2 or G3 continuity. Shows that only the rows of control points next to the seam move, how the width of the first span sets how far the change reaches, what happens when the spans along the seam do not line up (add spans to the new surface for an exact match, or accept a best fit), and checks the seam against position, tangent, curvature and curvature-rate tolerances with zebra stripes and curvature maps. Includes classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive surface alignment simulator: align a new multi-span surface to an existing one with G0 to G3, see which rows of control points move, add spans when the spans don't line up, and check the seam against tolerances with zebra stripes and curvature maps.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/alignment/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Surface alignment simulator: aligning multi-span surfaces with G0 to G3">
+<meta property="og:description" content="Align a new multi-span surface to an existing one, see which rows of control points move, add spans when they don't line up, and check the seam against tolerances. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/alignment/">
+<meta property="og:image" content="https://spline-simulator.com/alignment/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two multi-span surfaces aligned along a seam, with zebra stripes and span lines">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Surface alignment simulator">
+<meta name="twitter:description" content="Align multi-span surfaces with G0 to G3, add spans, and check the seam against tolerances.">
+<meta name="twitter:image" content="https://spline-simulator.com/alignment/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+<style>
+#sc{width:100%;height:clamp(320px,min(62vh,80vw + 120px),620px);display:block;background:#0b1f4b;border-radius:14px;touch-action:none;user-select:none}
+#kg{width:100%;height:240px;display:block;touch-action:none;user-select:none}
+.cb{fill:none;stroke-width:2.5;stroke-linecap:round}
+.sd{display:grid;gap:12px}
+.sd .lab2{font-size:14px;color:var(--mute)}
+.sd .ws{grid-template-columns:96px minmax(0,1fr) 50px}
+.sd .ws.off{opacity:.35}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.cbar{height:12px;border-radius:6px;background:linear-gradient(90deg,#2f5fd0,#fff,#d8463b);margin:2px 0 0}
+.cbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.tt{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 18px;gap:6px 8px;align-items:center;font-size:14px}
+.tt b{font:700 15px "Red Hat Display",system-ui,sans-serif}
+.tt output{font:500 14px "Red Hat Mono",monospace;text-align:right}
+.tt input{width:68px;font:500 13px "Red Hat Mono",monospace;padding:2px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:inherit}
+.tt .ok{color:#13a89e;font-style:normal;font-weight:700}.tt .no{color:#d8463b;font-style:normal;font-weight:700}
+.tt .dim{opacity:.4}
+.sbr{display:grid;grid-template-columns:18px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.sbt{position:relative;height:14px;border:1.5px solid var(--line);border-radius:4px}
+.sbt i{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:currentColor}
+.sbt i.m{background:#d8463b;width:3px}
+.sbr b{text-align:right}
+.lvx{display:grid;gap:12px}
+.lvx>div{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--bg)}
+.lvx h3{margin:0 0 6px}
+.lvx .eq{font-size:16px;line-height:2;white-space:normal}
+.side .terms{margin:4px 0 6px}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline simulators</a>
+  <div class="lk"><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/" aria-current="page">Alignment</a></div>
+</div></nav>
+<header class="band"><div class="in">
+  <h1>Surface alignment</h1>
+  <p>In surface modeling packages, a model is built from separate surfaces with several spans each, and a new surface is aligned to an existing one along a shared edge with G0, G1, G2 or G3. Here the existing surface A (blue) stays fixed, and aligning moves the rows of control points of the new surface B (orange) next to the seam. Change the spans and degrees, and see what happens when the spans along the seam don't line up. This page builds on the <a href="../surfaces/">surface simulator</a>.</p>
+  <div class="bar">
+    <div class="grp"><span class="lab">A: degree</span><div class="row" id="da"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button></div></div>
+    <div class="grp"><span class="lab">A: spans along the seam</span><div class="row" id="sa"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
+    <div class="grp"><span class="lab">B: degree</span><div class="row" id="db"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button></div></div>
+    <div class="grp"><span class="lab">B: spans along the seam</span><div class="row" id="sb"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
+    <div class="grp"><span class="lab">B: spans across</span><div class="row" id="ub"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
+    <div class="grp"><span class="lab">Align B to A</span><div class="row" id="lv"><button data-v="none">None</button><button data-v="G0">G0</button><button data-v="G1">G1</button><button data-v="G2">G2</button><button data-v="G3">G3</button></div></div>
+    <div class="grp"><span class="lab">When the spans don't line up</span><div class="row" id="am"><button data-v="approx">Best fit</button><button data-v="exact">Add spans to B</button></div></div>
+    <div class="grp"><span class="lab">Show</span><div class="row"><button id="sn" aria-pressed="true">Control points</button><button id="si" aria-pressed="true">Span lines</button><button id="ss" aria-pressed="true">Seam line</button></div></div>
+    <div class="grp"><span class="lab">Dragging a point moves it</span><div class="row" id="mv"><button data-v="z">Up and down</button><button data-v="xy">Sideways</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <canvas id="sc" aria-label="The existing surface A and the new surface B in 3D with their control points"></canvas>
+    <p class="hint" id="smsg" hidden>This browser cannot draw WebGL, so the 3D view is not available here.</p>
+    <div class="key" id="key"><span><i style="background:#3a6ee8"></i>Existing surface A</span><span><i style="background:#f08a24"></i>New surface B, free point</span><span><i style="background:#9ea6bd"></i>Moved by the alignment</span><span><i style="background:#73f2ff;border-radius:2px"></i>Seam</span></div>
+    <p class="hint" id="lvh"></p>
+  </div>
+  <div class="side sd">
+    <div class="grp"><span class="lab2">View</span><div class="row" id="vw"><button data-v="0">Zebra</button><button data-v="1">Shaded</button><button data-v="2">Curvature</button></div></div>
+    <div class="ws" id="wk"><label for="zk">Stripes</label><input id="zk" type="range" min="10" max="80" step="2"><output id="zko"></output></div>
+    <div class="ws" id="wa"><label for="za">Stripe angle</label><input id="za" type="range" min="0" max="180" step="1"><output id="zao"></output></div>
+    <div class="grp" id="wc"><div class="row" id="ckind"><button data-v="H">Mean</button><button data-v="K">Gaussian</button></div>
+      <div class="ws" style="margin-top:6px"><label for="cs">Colour scale</label><input id="cs" type="range" min="0" max="100" step="1"><output id="cso"></output></div>
+      <div class="cbar"></div><div class="cbl"><span id="cbn"></span><span>0</span><span id="cbp"></span></div></div>
+    <div class="ws"><label for="cd">Distance</label><input id="cd" type="range" min="1.6" max="7" step="0.05"><output id="cdo"></output></div>
+    <div class="row"><button id="cr">Reset camera</button></div>
+    <hr style="margin:6px 0">
+    <h3 style="margin:0">Spans along the seam</h3>
+    <div id="spb"></div>
+    <p class="hint" id="spt" style="margin:0"></p>
+    <hr style="margin:6px 0">
+    <h3 style="margin:0">Seam against tolerances</h3>
+    <div class="tt" id="tt">
+      <b>G0</b><span>Gap</span><output id="v0"></output><label>≤ <input id="t0" type="number" step="any" min="0" aria-label="Gap tolerance"></label><i id="m0"></i>
+      <b>G1</b><span>Normal angle (°)</span><output id="v1"></output><label>≤ <input id="t1" type="number" step="any" min="0" aria-label="Normal angle tolerance in degrees"></label><i id="m1"></i>
+      <b>G2</b><span>Curvature difference (%)</span><output id="v2"></output><label>≤ <input id="t2" type="number" step="any" min="0" aria-label="Curvature difference tolerance in percent"></label><i id="m2"></i>
+      <b>G3</b><span>Curvature rate jump (%)</span><output id="v3"></output><label>≤ <input id="t3" type="number" step="any" min="0" aria-label="Curvature rate jump tolerance in percent"></label><i id="m3"></i>
+    </div>
+    <p class="hint" id="ex" style="margin:0"></p>
+    <div id="bsw"><hr style="margin:6px 0 12px"><h3>Shape values</h3>
+      <p class="hint" style="margin:0 0 8px">β<sub>1</sub> sets how fast B leaves the seam compared with A; β<sub>2</sub> and β<sub>3</sub> move B's third and fourth rows without breaking G2 or G3.</p>
+      <div class="ws" id="wb1"><label for="b1">β<sub>1</sub></label><input id="b1" type="range" min="0.3" max="3" step="0.05"><output id="b1o"></output></div>
+      <div class="ws" id="wb2"><label for="b2">β<sub>2</sub></label><input id="b2" type="range" min="-4" max="4" step="0.1"><output id="b2o"></output></div>
+      <div class="ws" id="wb3"><label for="b3">β<sub>3</sub></label><input id="b3" type="range" min="-8" max="8" step="0.2"><output id="b3o"></output></div></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Curvature across the seam</h2><p>A cross-section runs across both surfaces at height v (press Show cross-section to see it as a pink line in the 3D view). The graph shows the curvature along it, κ<sub>n</sub> in the direction across the seam, against arc length. The dashed line is the seam and the dotted lines are B's span lines across. Compare G1, G2 and G3, and compare an exact match with a best fit.</p></div>
+    <div class="row"><button id="sec" aria-pressed="false">Show cross-section</button></div></div>
+  <div class="ws" style="grid-template-columns:120px minmax(0,1fr) 54px;max-width:620px;margin-bottom:8px"><label for="sv">Section at v</label><input id="sv" type="range" min="0" max="1" step="0.01"><output id="svo"></output></div>
+  <svg id="kg" aria-label="Graph of surface curvature along a cross-section of both surfaces"></svg>
+</div></section>
+
+<section class="band alt"><div class="in cx">
+  <div>
+    <h2>Only the rows next to the seam move</h2>
+    <p>Call the lines of B's control points that run parallel to the seam its <b>rows</b>: R<sub>0</sub> on the seam, R<sub>1</sub> next to it, and so on. Each row is itself a curve along the seam. Because the surfaces are clamped at their edges, the edge of B is set by R<sub>0</sub> alone, the first derivative across the seam by R<sub>0</sub> and R<sub>1</sub>, the second by R<sub>0</sub> to R<sub>2</sub>, and the third by R<sub>0</sub> to R<sub>3</sub>. So aligning with G<i>k</i> moves exactly k + 1 rows, and every other row stays where you put it.</p>
+    <p>For a surface of degree p whose spans across the seam have widths h<sub>1</sub>, h<sub>2</sub>, … (in parameter units), the derivatives at the edge are</p>
+    <p class="eq">B<sub>u</sub> = p (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub><br>B<sub>uu</sub> = p(p − 1) / h<sub>1</sub> · [ (R<sub>2</sub> − R<sub>1</sub>) / (h<sub>1</sub> + h<sub>2</sub>) − (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> ]</p>
+    <p>Alignment sets these equal to A's derivatives at its edge, with the shape values β: G0 needs R<sub>0</sub> on A's edge, G1 needs B<sub>u</sub> = β<sub>1</sub>A<sub>u</sub>, G2 adds B<sub>uu</sub> = β<sub>1</sub><sup>2</sup>A<sub>uu</sub> + β<sub>2</sub>A<sub>u</sub>, and G3 adds B<sub>uuu</sub> = β<sub>1</sub><sup>3</sup>A<sub>uuu</sub> + 3β<sub>1</sub>β<sub>2</sub>A<sub>uu</sub> + β<sub>3</sub>A<sub>u</sub>. Solving them one after another gives R<sub>1</sub>, R<sub>2</sub> and R<sub>3</sub>. The span widths are in the formulas, so a narrow first span keeps the moved rows close to the seam, and a wide one pushes them out.</p>
+    <p>A moved row only changes the spans its control points reach: in a degree p surface the first row reaches one span, the second two, and so on, up to p + 1. With several spans across, the rest of B is untouched, and the free rows can still be dragged without breaking the alignment: that is why surfaces with more spans are easier to align and still shape.</p>
+  </div>
+  <div>
+    <h2>When the spans don't line up</h2>
+    <p>The rules above work row by row along the seam, so they can only be met exactly if B's rows can reproduce A's edge and derivatives as curves along the seam. That is true when both surfaces have the same degree and every span line of A along the seam is also a span line of B. Then the alignment is exact, to rounding error.</p>
+    <p>When the span lines don't line up there are two choices, the same two a modeling package offers:</p>
+    <div class="lvx">
+      <div><h3>Add spans to B</h3><p style="margin:0">Split B's spans at A's span lines. Adding spans never changes B's shape, it only adds rows of control points along the seam, and then the match is exact. The cost is a heavier surface with uneven spans, and the extra span lines carry on across all of B.</p></div>
+      <div><h3>Best fit</h3><p style="margin:0">Keep B's own spans and fit its rows as closely as they can get to A's edge and derivatives (least squares). The match is then only within a tolerance, and the panel shows whether the gap, normal angle, curvature and curvature rate meet the values you set. More spans on B give a closer fit.</p></div>
+    </div>
+    <p>If the degrees differ, adding spans is not enough: a lower-degree B cannot follow a higher-degree edge exactly at all, and a higher-degree B would need repeated span lines to match. This simulator then uses the best fit.</p>
+    <p class="hint">For readers of the <a href="../bspline/">B-spline</a> page: a span line is a knot, and adding a span is knot insertion.</p>
+  </div>
+</div></section>
+
+<section class="band" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Each exercise says how to set the simulator up; answers are hidden until a student opens them. Start each one with Reset layout. The defaults are degree 3 for both surfaces, A with 2 spans along the seam, and B with 3 spans along and 2 across.</p></div></div>
+  <div class="use">
+    <div><h3>Lecture demo</h3><p>Step the alignment from G0 to G3 and count the grey rows. Then set B to 3 spans along the seam and switch between Best fit and Add spans to B while watching the tolerance panel.</p></div>
+    <div><h3>Lab</h3><p>Pairs work through the exercises below, writing a prediction before they touch the simulator and explaining any mismatch.</p></div>
+    <div><h3>Bridge to practice</h3><p>Ask students to plan the spans of a new surface before building it, so that it can be aligned exactly without adding spans afterwards.</p></div>
+  </div>
+  <div class="ex">
+    <article>
+      <h3>How many rows move?</h3>
+      <p><b>Set up:</b> B: spans along the seam 2, spans across 3. Step the alignment from None to G3.</p>
+      <p><b>Ask:</b> How many rows of B turn grey at each level? Which rows can you still drag at G3?</p>
+      <details><summary>Answer</summary><p>One row at G0, two at G1, three at G2 and four at G3. The k-th derivative across a clamped edge depends only on the first k + 1 rows, so those are the only rows the alignment has to move. B has 6 rows across here (degree 3 plus 3 spans), so at G3 the last two rows are still free.</p></details>
+    </article>
+    <article>
+      <h3>Where does the change stop?</h3>
+      <p><b>Set up:</b> Span lines on. Set B's spans across to 4 and step the alignment from G1 to G3, watching which spans of B change shape. Then at G2 drag a point in B's fourth row (the first free one) up and down. Finally set B's spans across to 1.</p>
+      <p><b>Ask:</b> Which spans of B does each level change? Does dragging the fourth row at G2 break the alignment? What is left to shape at 1 span across?</p>
+      <details><summary>Answer</summary><p>At degree 3 with 4 equal spans, a row of control points reaches one more span than the row before it: the first row reaches one span, the second two, the third three and the fourth all four. So G1 changes the first two spans, G2 the first three, and only G3 reaches the far span. Dragging the fourth row at G2 reshapes B all the way to the seam, yet the alignment still holds, because that row has no effect on the edge or on the first two derivatives across it. With 1 span across, B is a single Bézier patch with 4 rows, so G2 moves three of them and only the far row is free, just as on the Surfaces page.</p></details>
+    </article>
+    <article>
+      <h3>Spans that line up</h3>
+      <p><b>Set up:</b> Best fit, G2. Set B's spans along the seam to 2, then 4, then 3, and read the tolerance panel and the span bars each time.</p>
+      <p><b>Ask:</b> Which settings give an exact match even though Best fit is chosen? Why?</p>
+      <details><summary>Answer</summary><p>2 and 4 spans are exact: A's only span line along the seam is in the middle, and B has a span line there too, so B's rows can reproduce A's edge and derivatives exactly and the best fit finds that exact answer. With 3 spans, B's span lines are at a third and two thirds, A's middle span line has no partner (shown in red), and the fit leaves small errors.</p></details>
+    </article>
+    <article>
+      <h3>Adding spans</h3>
+      <p><b>Set up:</b> B with 3 spans along the seam, G2. Switch from Best fit to Add spans to B.</p>
+      <p><b>Ask:</b> How many spans along the seam does B have now, and where are they? What happens to the tolerance panel? What did the exact match cost?</p>
+      <details><summary>Answer</summary><p>B now has 4 spans along the seam, with span lines at a third, a half and two thirds, so its spans are uneven. The panel shows zero error at every level up to the one chosen. The cost is an extra row of control points along the seam and an extra span line that runs across the whole of B, even far from the seam where it isn't needed. Planning B with 2 or 4 spans from the start would have avoided it.</p></details>
+    </article>
+    <article>
+      <h3>Tightening the tolerances</h3>
+      <p><b>Set up:</b> Best fit, G2, B with 3 spans along the seam. Set the curvature tolerance to 0.1 %. Then try B with 1 span along the seam.</p>
+      <p><b>Ask:</b> Which measures fail? How do the errors change with B's span count? What else could you change to pass?</p>
+      <details><summary>Answer</summary><p>The curvature difference is the first to fail, because curvature depends on second derivatives, which a fit matches least well; the gap and normal angle are smaller. With 1 span B fits much worse than with 3. To pass, give B more spans along the seam, or spans that line up with A's (2 or 4 here), or add spans for an exact match. Loosening the tolerance is the last resort.</p></details>
+    </article>
+    <article>
+      <h3>Different degrees</h3>
+      <p><b>Set up:</b> A degree 3, B degree 2, G2. Look at the alignment choices and the tolerance panel. Then set B's degree to 4.</p>
+      <p><b>Ask:</b> Why is Add spans to B not available? Is the degree 4 B exact?</p>
+      <details><summary>Answer</summary><p>Adding spans splits B's spans but never raises its degree, and a degree 2 surface cannot follow a degree 3 edge exactly, so only a best fit is possible. G3 is not available either: a degree 2 surface has no third derivative to match. A degree 4 B can follow a degree 3 edge, but only with span lines repeated twice along the seam (raising the degree of A's edge repeats its span lines), so the simulator uses the best fit, and the errors become small but not zero.</p></details>
+    </article>
+    <article>
+      <h3>Span width and the moved rows</h3>
+      <p><b>Set up:</b> B with 2 spans along the seam, G1, control points on. Change B's spans across from 1 to 4, then move β<sub>1</sub>.</p>
+      <p><b>Ask:</b> How far is B's second row from the seam in each case? Why?</p>
+      <details><summary>Answer</summary><p>From B<sub>u</sub> = p (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> = β<sub>1</sub>A<sub>u</sub>, the second row sits at R<sub>1</sub> = R<sub>0</sub> + β<sub>1</sub>h<sub>1</sub>A<sub>u</sub> / p. More spans across make the first span width h<sub>1</sub> smaller, so R<sub>1</sub> moves closer to the seam; a larger β<sub>1</sub> pushes it out. The surface leaves the seam at the same angle in every case: only its parametric speed changes.</p></details>
+    </article>
+    <article>
+      <h3>Checking the seam by eye</h3>
+      <p><b>Set up:</b> Add spans to B. Zebra, then Curvature. Step through G1, G2 and G3.</p>
+      <p><b>Ask:</b> What do the stripes and the curvature contours do at the cyan seam at each level?</p>
+      <details><summary>Answer</summary><p>At G1 the stripes meet but turn a corner, and the curvature colour jumps. At G2 the stripes flow across and the colours match, but the contour lines usually kink. At G3 the contours cross without a kink too. The tolerance panel says the same in numbers; designers use both, because the eye picks up a corner in a reflection long before it is large in numbers.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>Rows move, the rest stays</h3><p>Aligning with G<i>k</i> moves the k + 1 rows of control points next to the seam and nothing else.</p></div>
+  <div><h3>Spans across</h3><p>The first span's width sets how far into the new surface the moved rows reach.</p></div>
+  <div><h3>Spans along</h3><p>When the span lines along the seam line up and the degrees match, the alignment can be exact.</p></div>
+  <div><h3>Add spans or fit</h3><p>Otherwise add spans to the new surface for an exact match, or accept a best fit within tolerance.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The methods in this simulator are described in the following sources.</p>
+  <ul id="rlist">
+    <li>Boehm, W. (1980). Inserting new knots into B-spline curves. <i>Computer-Aided Design, 12</i>(4), 199–201. <a href="https://doi.org/10.1016/0010-4485(80)90154-2">https://doi.org/10.1016/0010-4485(80)90154-2</a></li>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann.</li>
+    <li>Hoschek, J., &amp; Lasser, D. (1993). <i>Fundamentals of computer aided geometric design</i>. A K Peters.</li>
+    <li>Klass, R. (1980). Correction of local surface irregularities using reflection lines. <i>Computer-Aided Design, 12</i>(2), 73–77. <a href="https://doi.org/10.1016/0010-4485(80)90447-9">https://doi.org/10.1016/0010-4485(80)90447-9</a></li>
+    <li>Peters, J. (2002). Geometric continuity. In G. Farin, J. Hoschek, &amp; M.-S. Kim (Eds.), <i>Handbook of computer aided geometric design</i> (pp. 193–227). Elsevier.</li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+  <p class="cr ai" style="margin-top:.4em;border:0;padding-top:0">The code and text for this site were generated by Claude, an AI model made by Anthropic, under David Kelley's direction.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=2"></script>
+<script>
+{
+const{grabRadius}=SplineCore;
+const $=id=>document.getElementById(id);
+const LV={none:-1,G0:0,G1:1,G2:2,G3:3};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---------- 3D vectors and matrices ---------- */
+const v3={s:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],d:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},m:(a,k)=>a.map(v=>v*k),a:(...t)=>t.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0]),l:a=>Math.hypot(...a)};
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const persp=(f,a,n,fa)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]};
+const look=(e,c,u)=>{const z=v3.n(v3.s(e,c)),x=v3.n(v3.x(u,z)),y=v3.x(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-v3.d(x,e),-v3.d(y,e),-v3.d(z,e),1]};
+const mul4=(a,b)=>{const o=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
+
+/* ---------- B-spline surfaces ----------
+   A surface is {p, U, V, P}: degree p in both directions, clamped knot vectors U (across the seam, u) and V (along it, v),
+   and control points P[i][j] = [x, y, z], i across (rows of B are i = 0, 1, ...), j along. z is up. */
+const zf=(x,y)=>.26*Math.sin(2.1*x+.5)*Math.cos(1.7*y-.4)+.12*Math.cos(3*y)-.05*x;
+const clampK=(p,s)=>[...Array(p).fill(0),...Array.from({length:s+1},(_,i)=>i/s),...Array(p).fill(1)];
+const grev=(U,p,i)=>{let s=0;for(let k=1;k<=p;k++)s+=U[i+k];return s/p};
+const mkSurf=(p,su,sv,x0,bump)=>{const U=clampK(p,su),V=clampK(p,sv),nu=p+su,nv=p+sv;
+  const P=Array.from({length:nu},(_,i)=>Array.from({length:nv},(_,j)=>{const x=x0+grev(U,p,i),y=grev(V,p,j);return[+x.toFixed(4),+y.toFixed(4),+zf(x,y).toFixed(4)]}));
+  if(bump){const i=Math.max(1,nu-2);for(let j=1;j<nv-1;j++)P[i][j][2]=+(P[i][j][2]+.1).toFixed(4)}
+  return{p,U,V,P}};
+const inner=V=>V.filter(t=>t>1e-9&&t<1-1e-9);
+const breaks=V=>[0,...[...new Set(inner(V).map(t=>+t.toFixed(9)))],1];
+const mult=(V,t)=>V.filter(x=>Math.abs(x-t)<1e-9).length;
+const span=(U,p,n,t)=>{if(t>=U[n+1])return n;if(t<=U[p])return p;let lo=p,hi=n+1,m=(lo+hi)>>1;while(t<U[m]||t>=U[m+1]){if(t<U[m])hi=m;else lo=m;m=(lo+hi)>>1}return m};
+// Basis functions and their derivatives (Piegl & Tiller, algorithm A2.3).
+const dbas=(i,t,p,U,nd)=>{const ndu=Array.from({length:p+1},()=>Array(p+1).fill(0)),left=[],right=[];ndu[0][0]=1;
+  for(let j=1;j<=p;j++){left[j]=t-U[i+1-j];right[j]=U[i+j]-t;let saved=0;for(let r=0;r<j;r++){ndu[j][r]=right[r+1]+left[j-r];const tmp=ndu[r][j-1]/ndu[j][r];ndu[r][j]=saved+right[r+1]*tmp;saved=left[j-r]*tmp}ndu[j][j]=saved}
+  const ders=Array.from({length:nd+1},()=>Array(p+1).fill(0));for(let j=0;j<=p;j++)ders[0][j]=ndu[j][p];
+  for(let r=0;r<=p;r++){let s1=0,s2=1;const a=[Array(p+1).fill(0),Array(p+1).fill(0)];a[0][0]=1;
+    for(let k=1;k<=nd;k++){let d=0;const rk=r-k,pk=p-k;if(pk<0){ders[k][r]=0;continue}
+      if(r>=k){a[s2][0]=a[s1][0]/ndu[pk+1][rk];d=a[s2][0]*ndu[rk][pk]}
+      const j1=rk>=-1?1:-rk,j2=r-1<=pk?k-1:p-r;for(let j=j1;j<=j2;j++){a[s2][j]=(a[s1][j]-a[s1][j-1])/ndu[pk+1][rk+j];d+=a[s2][j]*ndu[rk+j][pk]}
+      if(r<=pk){a[s2][k]=-a[s1][k-1]/ndu[pk+1][r];d+=a[s2][k]*ndu[r][pk]}ders[k][r]=d;const tt=s1;s1=s2;s2=tt}}
+  let f=p;for(let k=1;k<=nd;k++){for(let j=0;j<=p;j++)ders[k][j]*=f;f*=p-k}return ders};
+const DER=[[0,0],[1,0],[0,1],[2,0],[1,1],[0,2]];
+// Point, derivatives, unit normal, mean (H) and Gaussian (K) curvature, normal curvature across the seam (ku).
+const evS=(Sf,u,v)=>{const{p,U,V,P}=Sf,nu=P.length-1,nv=P[0].length-1,iu=span(U,p,nu,u),iv=span(V,p,nv,v),Du=dbas(iu,u,p,U,2),Dv=dbas(iv,v,p,V,2),o=DER.map(()=>[0,0,0]);
+  for(let a=0;a<=p;a++)for(let b=0;b<=p;b++){const q=P[iu-p+a][iv-p+b];DER.forEach(([x,y],k)=>{const w=Du[x][a]*Dv[y][b];o[k][0]+=w*q[0];o[k][1]+=w*q[1];o[k][2]+=w*q[2]})}
+  const[r,su,sv,suu,suv,svv]=o,n=v3.n(v3.x(su,sv)),E=v3.d(su,su),F=v3.d(su,sv),G=v3.d(sv,sv),L=v3.d(suu,n),M=v3.d(suv,n),N=v3.d(svv,n),W=E*G-F*F||1e-12;
+  return{r,su,sv,n,K:(L*N-M*M)/W,H:(E*N-2*F*M+G*L)/(2*W),ku:L/(E||1e-12)}};
+const bvals=(U,p,n,t)=>{const i=span(U,p,n,t),d=dbas(i,t,p,U,0)[0],o=new Array(n+1).fill(0);for(let b=0;b<=p;b++)o[i-p+b]=d[b];return o};
+// Knot insertion (Boehm) into one row of control points.
+const insert=(P,U,p,t)=>{let k=-1;for(let i=0;i<U.length-1;i++)if(U[i]<=t&&t<U[i+1])k=i;const Q=[];
+  for(let i=0;i<=P.length;i++){if(i<=k-p)Q.push(P[i].slice());else if(i>k)Q.push(P[i-1].slice());else Q.push(lerp(P[i-1],P[i],(t-U[i])/(U[i+p]-U[i])))}
+  return[Q,U.slice(0,k+1).concat([t],U.slice(k+1))]};
+// Add a span to a surface along the seam: split at v = t. The shape does not change.
+const insertV=(Sf,t)=>{let V2=null;Sf.P=Sf.P.map(col=>{const[Q,W]=insert(col,Sf.V,Sf.p,t);V2=W;return Q});Sf.V=V2};
+// Derivatives across a clamped start edge, orders 0..K, from one row of control points across it.
+const startD=(P,U,p,K)=>{let Q=P.map(x=>x.slice());const out=[Q[0].slice()];
+  for(let k=1;k<=K;k++){const c=p-k+1;if(c<=0||Q.length<2){out.push([0,0,0]);Q=[[0,0,0],[0,0,0]];continue}
+    const R=[];for(let i=0;i<Q.length-1;i++){const d=U[i+p+1]-U[i+k];R.push(d>1e-14?v3.m(v3.s(Q[i+1],Q[i]),c/d):[0,0,0])}Q=R;out.push(Q[0].slice())}return out};
+const endD=(P,U,p,K)=>startD(P.slice().reverse(),U.map(t=>1-t).reverse(),p,K).map((d,k)=>k%2?v3.m(d,-1):d);
+// Small dense solve with partial pivoting; rhs is a list of 3-vectors.
+const solve=(N,rhs)=>{const n=N.length,A=N.map((r,i)=>[...r,...rhs[i]]);
+  for(let c=0;c<n;c++){let piv=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[piv][c]))piv=r;[A[c],A[piv]]=[A[piv],A[c]];const d=A[c][c]||1e-300;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/d;if(f)for(let k=c;k<n+3;k++)A[r][k]-=f*A[c][k]}}
+  return A.map((r,i)=>[r[n]/r[i],r[n+1]/r[i],r[n+2]/r[i]])};
+
+/* ---------- state ---------- */
+const CAM={az:-75,el:38,dist:2.6};
+const S={pA:3,aV:2,pB:3,bV:3,bU:2,A:null,B:null,lv:'G2',am:'approx',b:[1,0,0],view:0,k:40,ang:30,ck:'H',cs:55,net:true,spn:true,seam:true,move:'z',sec:false,sv:.5,tol:[.001,.1,1,5],cam:{...CAM}};
+const mkA=()=>mkSurf(S.pA,2,S.aV,0,false),mkB=()=>mkSurf(S.pB,S.bU,S.bV,1,true);
+S.A=mkA();S.B=mkB();
+const H=[];
+const save=()=>{H.push(JSON.stringify({pA:S.pA,aV:S.aV,pB:S.pB,bV:S.bV,bU:S.bU,A:S.A,B:S.B,lv:S.lv,am:S.am,b:S.b}));if(H.length>80)H.shift()};
+const K=()=>LV[S.lv];
+const exactOK=()=>S.pA===S.pB;
+const g3ok=()=>S.pB>=3;
+
+/* ---------- alignment ----------
+   Targets across the seam, with A at u = 1 and B at u = 0:  B' = b1 A',  B'' = b1² A'' + b2 A',  B''' = b1³ A''' + 3 b1 b2 A'' + b3 A'.
+   1. A's derivatives across its edge are curves along the seam; their control points come row by row from A's net.
+   2. Each target curve is fitted to B's spans along the seam by least squares (exact when B's spans contain A's).
+   3. Row by row along the seam, B's first K+1 rows are solved from the fitted derivatives at its clamped edge. */
+const apply=()=>{const k=K();if(k<0)return;const A=S.A,B=S.B;
+  // Add spans: split B at each of A's span lines it lacks, using A's exact knot values (never rounded ones).
+  if(S.am==='exact'&&exactOK())inner(A.V).filter((t,i,a)=>a.findIndex(x=>Math.abs(x-t)<1e-9)===i).forEach(t=>{for(let n=mult(A.V,t)-mult(B.V,t);n>0;n--)insertV(B,t)});
+  const[b1,b2,b3]=S.b,nvA=A.P[0].length,nvB=B.P[0].length;
+  const chain=a=>{const o=[a[0]];if(k>=1)o.push(v3.m(a[1],b1));if(k>=2)o.push(v3.a(v3.m(a[2],b1*b1),v3.m(a[1],b2)));if(k>=3)o.push(v3.a(v3.m(a[3],b1*b1*b1),v3.m(a[2],3*b1*b2),v3.m(a[1],b3)));return o};
+  const tD=[];for(let j=0;j<nvA;j++)tD.push(chain(endD(A.P.map(c=>c[j]),A.U,A.p,k)));
+  const M=Math.max(80,10*(nvA+nvB)),GA=[],GB=[];for(let s=0;s<M;s++){const v=s/(M-1);GA.push(bvals(A.V,A.p,nvA-1,v));GB.push(bvals(B.V,B.p,nvB-1,v))}
+  const N=Array.from({length:nvB},()=>Array(nvB).fill(0));GB.forEach(r=>{for(let a=0;a<nvB;a++)if(r[a])for(let c=0;c<nvB;c++)N[a][c]+=r[a]*r[c]});
+  const C=[];for(let d=0;d<=k;d++){const rhs=Array.from({length:nvB},()=>[0,0,0]);
+    GB.forEach((r,s)=>{const y=[0,0,0];GA[s].forEach((w,j)=>{if(w){const t=tD[j][d];y[0]+=w*t[0];y[1]+=w*t[1];y[2]+=w*t[2]}});for(let a=0;a<nvB;a++)if(r[a]){rhs[a][0]+=r[a]*y[0];rhs[a][1]+=r[a]*y[1];rhs[a][2]+=r[a]*y[2]}});
+    C.push(solve(N,rhs))}
+  const U=B.U,p=B.p;for(let j=0;j<nvB;j++){const Q=[];for(let d=0;d<=k;d++)Q[d]=[C[d][j]];
+    for(let i=1;i<=k;i++)for(let d=k-i;d>=0;d--)Q[d][i]=v3.a(Q[d][i-1],v3.m(Q[d+1][i-1],(U[i+p]-U[i+d])/(p-d)));
+    for(let i=0;i<=k;i++)B.P[i][j]=Q[0][i]}};
+const fixedB=i=>i<=K();
+
+/* ---------- checks along the seam ---------- */
+const checks=()=>{const A=S.A,B=S.B,h=1e-4;let gap=0,ang=0,dH=0,dK=0,sc=.05,dHs=0,dKs=0,rs=.05,rat=0,n=0;
+  for(let q=0;q<=60;q++){const v=q/60,a=evS(A,1,v),b=evS(B,0,v),la=v3.l(a.su)||1e-12,lb=v3.l(b.su)||1e-12;
+    gap=Math.max(gap,v3.l(v3.s(a.r,b.r)));ang=Math.max(ang,Math.acos(clamp(v3.d(a.n,b.n),-1,1))*180/Math.PI);
+    dH=Math.max(dH,Math.abs(a.H-b.H));dK=Math.max(dK,Math.abs(a.K-b.K));sc=Math.max(sc,Math.abs(a.H),Math.sqrt(Math.abs(a.K)));
+    const a1=evS(A,1-h,v),a2=evS(A,1-2*h,v),b1=evS(B,h,v),b2=evS(B,2*h,v);
+    const ra=f=>(3*a[f]-4*a1[f]+a2[f])/(2*h*la),rb=f=>(-3*b[f]+4*b1[f]-b2[f])/(2*h*lb);
+    dHs=Math.max(dHs,Math.abs(ra('H')-rb('H')));dKs=Math.max(dKs,Math.abs(ra('K')-rb('K')));rs=Math.max(rs,Math.abs(ra('H')),Math.sqrt(Math.abs(ra('K'))));
+    rat+=lb/la;n++}
+  const cur=Math.max(dH/sc,dK/(sc*sc))*100,rate=Math.max(dHs/rs,dKs/(rs*rs))*100;
+  return{gap,ang,cur,rate,ratio:rat/n,ex:[gap<1e-7,ang<1e-4,cur<1e-4,rate<.05]}};
+
+/* ---------- WebGL ---------- */
+let gl=null,sp=null,lp=null,vbo=null,ibo=null,lbo=null,der=false,MV=null,camB=null;const sL={},sU={},lL={},lU={};
+const RES=48;
+const glInit=()=>{const cv=$('sc');try{gl=cv.getContext('webgl',{antialias:true})}catch(e){gl=null}if(!gl){$('smsg').hidden=false;return}
+  der=!!gl.getExtension('OES_standard_derivatives');
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
+  // Surface: zebra stripes from long lights, shading, or a curvature colour map; span lines, seam and section drawn on top.
+  const svs='attribute vec3 aP;attribute vec3 aN;attribute float aC;attribute vec2 aXV;attribute vec2 aSp;attribute float aI;uniform mat4 uM;varying vec3 vP;varying vec3 vN;varying float vC;varying vec2 vXV;varying vec2 vSp;varying float vI;void main(){vP=aP;vN=aN;vC=aC;vXV=aXV;vSp=aSp;vI=aI;gl_Position=uM*vec4(aP,1.0);}';
+  const W=e=>der?'fwidth('+e+')':'0.004';
+  const sfs=(der?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;varying vec3 vP;varying vec3 vN;varying float vC;varying vec2 vXV;varying vec2 vSp;varying float vI;
+uniform vec3 uE;uniform vec3 uH;uniform float uK;uniform float uMode;uniform float uCs;uniform float uSpn;uniform float uSeam;uniform float uSec;uniform float uSv;uniform vec3 uC0;uniform vec3 uC1;
+const float PI=3.14159265;
+float ln(float d,float w){return 1.0-smoothstep(0.5*w,1.5*w,abs(d));}
+void main(){float wx=${W('vXV.x')},wv=${W('vXV.y')},wa=${W('vSp.x')},wb=${W('vSp.y')},gg=vC*uCs*4.0,wg=${der?'fwidth(gg)':'0.0'};vec3 n=normalize(vN);vec3 v=normalize(vP-uE);if(dot(n,v)>0.0)n=-n;vec3 r=reflect(v,n);vec3 col;
+ vec3 L=normalize(vec3(-0.35,-0.5,0.8));float lam=max(dot(n,L),0.0);
+ vec3 base=vI<0.5?uC0:uC1;
+ if(uMode<0.5){float th=atan(dot(r,uH),r.z);float f=uK*th/(2.0*PI);float q=abs(fract(f)-0.5)-0.25;`+(der?'float w=fwidth(f);float s=mix(smoothstep(-w,w,q),0.5,smoothstep(0.2,0.45,w));':'float s=step(0.0,q);')+`col=vec3(mix(0.06,0.97,s));}
+ else if(uMode<1.5){col=base*(0.25+0.68*lam)+vec3(0.8)*pow(max(dot(r,L),0.0),40.0);}
+ else{float c=clamp(vC*uCs,-1.0,1.0);col=c<0.0?mix(vec3(1.0),vec3(0.18,0.37,0.82),-c):mix(vec3(1.0),vec3(0.85,0.27,0.23),c);
+  float cl=abs(vC*uCs)<1.0&&wg>0.0?ln(fract(gg+0.5)-0.5,wg):0.0;col=mix(col,vec3(0.1),0.55*cl)*(0.78+0.22*lam);}
+ if(uSpn>0.5){float a=max(ln(fract(vSp.x+0.5)-0.5,1.4*wa),ln(fract(vSp.y+0.5)-0.5,1.4*wb));col=mix(col,uMode<0.5?vec3(0.95,0.55,0.2):vec3(0.1,0.13,0.25),0.6*a);}
+ if(uSeam>0.5){float a=ln(vXV.x-1.0,2.6*wx);col=mix(col,vec3(0.45,0.95,1.0),0.9*a);}
+ if(uSec>0.5){float a=ln(vXV.y-uSv,1.6*wv);col=mix(col,vec3(1.0,0.2,0.55),0.85*a);}
+ gl_FragColor=vec4(col,1.0);}`;
+  const lvs='attribute vec3 aP;attribute vec3 aC;uniform mat4 uM;uniform float uPs;varying vec3 vC;void main(){vC=aC;gl_Position=uM*vec4(aP,1.0);gl_PointSize=uPs;}';
+  const lfs='precision mediump float;varying vec3 vC;uniform float uPt;void main(){if(uPt>0.5){vec2 d=gl_PointCoord-0.5;float r=length(d);if(r>0.5)discard;gl_FragColor=vec4(r>0.33?vec3(1.0):vC,1.0);}else gl_FragColor=vec4(vC,1.0);}';
+  try{sp=prog(svs,sfs);lp=prog(lvs,lfs)}catch(e){console.warn(e);gl=null;$('smsg').hidden=false;return}
+  ['aP','aN','aC','aXV','aSp','aI'].forEach(a=>sL[a]=gl.getAttribLocation(sp,a));['uM','uE','uH','uK','uMode','uCs','uSpn','uSeam','uSec','uSv','uC0','uC1'].forEach(u=>sU[u]=gl.getUniformLocation(sp,u));
+  ['aP','aC'].forEach(a=>lL[a]=gl.getAttribLocation(lp,a));['uM','uPs','uPt'].forEach(u=>lU[u]=gl.getUniformLocation(lp,u));
+  vbo=gl.createBuffer();ibo=gl.createBuffer();lbo=gl.createBuffer();
+  const idx=[];for(let s=0;s<2;s++)for(let a=0;a<RES;a++)for(let b=0;b<RES;b++){const p=s*(RES+1)*(RES+1)+a*(RES+1)+b;idx.push(p,p+RES+1,p+1,p+1,p+RES+1,p+RES+2)}
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW)};
+
+const camera=()=>{const c=S.cam,cv=$('sc'),asp=(cv.clientWidth||1)/(cv.clientHeight||1),az=c.az*Math.PI/180,el=c.el*Math.PI/180,T=[1,.5,0],eye=v3.a(T,v3.m([Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)],c.dist*Math.max(1,1.15/asp))),
+  f=v3.n(v3.s(T,eye)),rt=v3.n(v3.x(f,[0,0,1])),up=v3.x(rt,f);return{T,eye,f,rt,up}};
+const FOV=45*Math.PI/180;
+const project=(p,W,Hh)=>{const M=MV;if(!M)return[-1e9,-1e9,1];const x=M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12],y=M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13],w=M[3]*p[0]+M[7]*p[1]+M[11]*p[2]+M[15];
+  return[(x/w*.5+.5)*W,(1-(y/w*.5+.5))*Hh,w]};
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
+const COL={A:hx('#3a6ee8'),B:hx('#f08a24'),fix:[.62,.65,.74],drag:hx('#ff4a8b')};
+const ctrl=()=>[...S.A.P.flatMap((c,i)=>c.map((p,j)=>({s:'A',i,j,p}))),...S.B.P.flatMap((c,i)=>c.map((p,j)=>({s:'B',i,j,p,fx:fixedB(i)})))];
+// Span coordinate: span index plus the fraction through that span, so span lines fall on whole numbers.
+const spc=(V,t)=>{const br=breaks(V);for(let k=0;k<br.length-1;k++)if(t<=br[k+1]+1e-12)return k+(t-br[k])/(br[k+1]-br[k]);return br.length-1};
+let drag=null;
+const draw3=()=>{if(!gl)return;const cv=$('sc'),dpr=Math.min(2,devicePixelRatio||1),cw=cv.clientWidth,ch=cv.clientHeight,Wd=Math.round(cw*dpr),Hh=Math.round(ch*dpr);
+  if(cv.width!==Wd||cv.height!==Hh){cv.width=Wd;cv.height=Hh}
+  const data=[];[S.A,S.B].forEach((Q,s)=>{for(let a=0;a<=RES;a++){const u=a/RES,su=spc(Q.U,u);for(let b=0;b<=RES;b++){const v=b/RES,g=evS(Q,u,v);data.push(...g.r,...g.n,S.ck==='H'?g.H:g.K,s+u,v,su,spc(Q.V,v),s)}}});
+  gl.viewport(0,0,Wd,Hh);gl.clearColor(.043,.122,.294,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const c=camera();camB=c;MV=mul4(persp(FOV,Wd/Hh,.05,40),look(c.eye,c.T,[0,0,1]));
+  gl.enable(gl.DEPTH_TEST);gl.useProgram(sp);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+  const F=48;[['aP',3,0],['aN',3,12],['aC',1,24],['aXV',2,28],['aSp',2,36],['aI',1,44]].forEach(([a,k,o])=>{if(sL[a]<0)return;gl.vertexAttribPointer(sL[a],k,gl.FLOAT,false,F,o);gl.enableVertexAttribArray(sL[a])});
+  const an=S.ang*Math.PI/180;
+  gl.uniformMatrix4fv(sU.uM,false,new Float32Array(MV));gl.uniform3fv(sU.uE,c.eye);gl.uniform3fv(sU.uH,[-Math.sin(an),Math.cos(an),0]);gl.uniform1f(sU.uK,S.k);gl.uniform1f(sU.uMode,S.view);
+  gl.uniform1f(sU.uCs,cscale());gl.uniform1f(sU.uSpn,S.spn?1:0);gl.uniform1f(sU.uSeam,S.seam?1:0);gl.uniform1f(sU.uSec,S.sec?1:0);gl.uniform1f(sU.uSv,S.sv);
+  gl.uniform3fv(sU.uC0,[.30,.50,.93]);gl.uniform3fv(sU.uC1,[.95,.58,.20]);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElements(gl.TRIANGLES,2*RES*RES*6,gl.UNSIGNED_SHORT,0);gl.disable(gl.POLYGON_OFFSET_FILL);
+  Object.values(sL).forEach(a=>a>=0&&gl.disableVertexAttribArray(a));
+  // Overlays: control nets and control points, drawn on top of the surfaces.
+  const L=[],Pt=[],seg=(a,b,col)=>L.push(...a,...col,...b,...col);
+  if(S.net){[['A',S.A.P],['B',S.B.P]].forEach(([key,G])=>{const cl=COL[key].map(x=>x*.85+.15),m=G[0].length;
+      for(let i=0;i<G.length;i++)for(let j=0;j<m;j++){if(i+1<G.length)seg(G[i][j],G[i+1][j],cl);if(j<m-1)seg(G[i][j],G[i][j+1],cl)}});
+    ctrl().forEach(q=>{const on=drag&&drag.q&&drag.q.s===q.s&&drag.q.i===q.i&&drag.q.j===q.j;Pt.push([q.p,on?COL.drag:q.fx?COL.fix:COL[q.s],q.fx?9:12])})}
+  gl.useProgram(lp);gl.disable(gl.DEPTH_TEST);gl.uniformMatrix4fv(lU.uM,false,new Float32Array(MV));gl.bindBuffer(gl.ARRAY_BUFFER,lbo);
+  const lay=()=>{gl.vertexAttribPointer(lL.aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(lL.aC,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(lL.aP);gl.enableVertexAttribArray(lL.aC)};
+  if(L.length){gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.DYNAMIC_DRAW);lay();gl.uniform1f(lU.uPt,0);gl.uniform1f(lU.uPs,1);gl.drawArrays(gl.LINES,0,L.length/6)}
+  [9,12].forEach(sz=>{const pts=Pt.filter(p=>p[2]===sz);if(!pts.length)return;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts.flatMap(p=>[...p[0],...p[1]])),gl.DYNAMIC_DRAW);lay();
+    gl.uniform1f(lU.uPt,1);gl.uniform1f(lU.uPs,sz*dpr);gl.drawArrays(gl.POINTS,0,pts.length)});
+  Object.values(lL).forEach(a=>a>=0&&gl.disableVertexAttribArray(a))};
+const cscale=()=>.05*Math.pow(400,S.cs/100);
+
+/* ---------- cross-section curvature graph ---------- */
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const drawG=()=>{const svg=$('kg'),W=svg.clientWidth||600,Hh=svg.clientHeight||240;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML='';
+  const pieces=[],spanX=[];let s=0,seam=0;
+  [S.A,S.B].forEach((Q,k)=>{const pts=[],br=k?breaks(Q.U).slice(1,-1):[];let pr=null,bi=0;for(let a=0;a<=120;a++){const u=a/120,g=evS(Q,u,S.sv);if(pr)s+=v3.l(v3.s(g.r,pr));pr=g.r;pts.push([s,g.ku]);while(bi<br.length&&u>=br[bi]-1e-9){spanX.push(s);bi++}}pieces.push(pts);if(!k)seam=s});
+  const all=pieces.flat();let lo=Math.min(0,...all.map(p=>p[1])),hi=Math.max(0,...all.map(p=>p[1]));if(hi-lo<1e-6){hi+=1;lo-=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const L=48,R=W-12,T=12,B=Hh-28,X=x=>L+(R-L)*x/(s||1),Y=y=>B-(B-T)*(y-lo)/(hi-lo);
+  el('line',{x1:L,x2:R,y1:Y(0),y2:Y(0),class:'gl'},svg);el('line',{x1:L,x2:L,y1:T,y2:B,class:'gl'},svg);
+  [lo+pad,0,hi-pad].forEach(v=>{const t=el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',class:'ax'},svg);t.textContent=(+v.toFixed(2)).toString()});
+  el('text',{x:R,y:Hh-8,'text-anchor':'end',class:'ax'},svg).textContent='arc length along the section →';
+  el('text',{x:L+4,y:T+10,class:'ax'},svg).textContent='κₙ';
+  spanX.forEach(x=>el('line',{x1:X(x),x2:X(x),y1:T,y2:B,stroke:'var(--mute)','stroke-dasharray':'2 4','stroke-width':1},svg));
+  el('line',{x1:X(seam),x2:X(seam),y1:T,y2:B,stroke:'var(--mute)','stroke-dasharray':'5 5','stroke-width':1.5},svg);
+  ['#3a6ee8','#f08a24'].forEach((c,k)=>el('path',{d:'M'+pieces[k].map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L'),class:'cb',stroke:c},svg))};
+
+/* ---------- panel ---------- */
+const HINT={none:'No alignment: B is a separate surface. Drag its first row away from A to see the gap.',G0:'G0 moves B\'s first row onto A\'s edge, so the edges touch.',
+  G1:'G1 also moves B\'s second row, so the tangent planes match along the seam.',G2:'G2 also moves B\'s third row, so the curvature matches along the seam.',G3:'G3 also moves B\'s fourth row, so the rate of change of curvature matches too.'};
+const fmtE=v=>v<5e-10?'0':v<1e-3?v.toExponential(1):v.toFixed(v<1?4:2);
+const drawUI=()=>{const c=checks(),k=K(),A=S.A,B=S.B;
+  const press=(id,key,val)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]==String(val))));
+  press('da','d',S.pA);press('sa','s',S.aV);press('db','d',S.pB);press('sb','s',S.bV);press('ub','s',S.bU);press('mv','v',S.move);press('vw','v',S.view);press('ckind','v',S.ck);press('am','v',S.am);
+  document.querySelectorAll('#lv button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===S.lv));const off=b.dataset.v==='G3'&&!g3ok();b.disabled=off;b.title=off?'G3 needs B to have degree 3 or more':''});
+  const ex=q=>q.dataset.v==='exact';document.querySelectorAll('#am button').forEach(b=>{const off=ex(b)&&!exactOK();b.disabled=off;b.title=off?'Adding spans gives an exact match only when A and B have the same degree':''});
+  [['sn','net'],['si','spn'],['ss','seam'],['sec','sec']].forEach(([id,key])=>$(id).setAttribute('aria-pressed',String(S[key])));
+  $('wk').style.display=$('wa').style.display=S.view===0?'':'none';$('wc').style.display=S.view===2?'':'none';
+  const sl=[['zk',S.k,v=>v],['za',S.ang,v=>v+'°'],['cs',S.cs,()=>'×'+cscale().toFixed(2)],['cd',S.cam.dist,v=>(+v).toFixed(2)],['b1',S.b[0],v=>(+v).toFixed(2)],['b2',S.b[1],v=>(+v).toFixed(1)],['b3',S.b[2],v=>(+v).toFixed(1)],['sv',S.sv,v=>(+v).toFixed(2)]];
+  sl.forEach(([id,v,f])=>{if(document.activeElement!==$(id))$(id).value=v;$(id+'o').textContent=f(v)});
+  const lim=1/cscale();$('cbn').textContent='−'+(+lim.toPrecision(2));$('cbp').textContent='+'+(+lim.toPrecision(2));
+  [[1,'b1'],[2,'b2'],[3,'b3']].forEach(([n,id])=>{$('w'+id).classList.toggle('off',k<n);$(id).disabled=k<n});$('wb3').style.display=g3ok()?'':'none';
+  // span bars
+  const ba=breaks(A.V),bb=breaks(B.V),miss=ba.slice(1,-1).filter(t=>!bb.some(x=>Math.abs(x-t)<1e-9));
+  const row=(lab,br,col,bad)=>`<div class="sbr"><b style="text-align:left;color:${col}">${lab}</b><div class="sbt">${br.slice(1,-1).map(t=>`<i style="left:${(t*100).toFixed(2)}%" class="${bad(t)?'m':''}"></i>`).join('')}</div><b>${br.length-1}</b></div>`;
+  $('spb').innerHTML=row('A',ba,'#3a6ee8',t=>miss.includes(t))+row('B',bb,'#f08a24',()=>false);
+  const same=S.pA===S.pB;
+  $('spt').textContent=(miss.length?`${miss.length===1?'One of A\'s span lines':miss.length+' of A\'s span lines'} along the seam ${miss.length===1?'has':'have'} no match in B (red).`:'Every span line of A along the seam is also a span line of B: the spans line up.')+(same?'':' The degrees differ ('+S.pA+' and '+S.pB+'), so the match can only be a best fit.');
+  // tolerance table
+  const val=[c.gap,c.ang,c.cur,c.rate];
+  for(let i=0;i<4;i++){const ok=val[i]<=S.tol[i]+1e-15,on=i<=k&&!(i===3&&!g3ok());$('v'+i).textContent=fmtE(val[i]);if(document.activeElement!==$('t'+i))$('t'+i).value=S.tol[i];
+    $('m'+i).textContent=ok?'✓':'✗';$('m'+i).className=ok?'ok':'no';['v','t','m'].forEach(p=>($(p+i).closest('label')||$(p+i)).classList.toggle('dim',!on));
+    $('tt').children[i*5].classList.toggle('dim',!on);$('tt').children[i*5+1].classList.toggle('dim',!on)}
+  const exL=['G0','G1','G2','G3'].filter((_,i)=>c.ex[i]&&(i<3||g3ok()));
+  $('ex').textContent=k<0?'No alignment is asked for.':(exL.length?'Exact to rounding error: '+exL.join(', ')+'.':'Not exact at any level.')+(k>=0&&!c.ex.slice(0,k+1).every(x=>x)?' The levels asked for are met only as closely as the tolerances show.':'');
+  // hint
+  const nu=B.P.length,free=nu-(k+1);
+  let h=HINT[S.lv];if(k>=0){h+=` B has ${nu} rows across the seam; ${free>0?(free===1?'only the last one stays free.':'the last '+free+' stay free.'):'all of them are moved, so none stay free.'}`;
+    h+=miss.length||!same?' The spans don\'t line up, so this is a best fit: check the tolerances.':(S.am==='exact'&&B.V.length!==clampK(S.pB,S.bV).length?' Spans were added to B, so the match is exact.':' The spans line up, so the match is exact.')}
+  $('lvh').textContent=h+' Drag empty space to turn the view; scroll or use Distance to zoom.'};
+const draw=()=>{apply();drawUI();draw3();drawG()};
+
+/* ---------- interaction ---------- */
+const local=e=>{const r=$('sc').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pick=(px,py,rad)=>{if(!S.net)return null;const cv=$('sc');let best=null,bd=rad;ctrl().forEach(q=>{if(q.fx)return;const[x,y,w]=project(q.p,cv.clientWidth,cv.clientHeight);if(w<=0)return;const d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=q}});return best};
+const netOf=s=>s==='A'?S.A.P:S.B.P;
+$('sc').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=local(e),q=pick(px,py,grabRadius(e));$('sc').setPointerCapture(e.pointerId);
+  if(q){save();const cv=$('sc'),[,,w]=project(q.p,cv.clientWidth,cv.clientHeight);drag={q,px,py,p0:q.p.slice(),w}}else drag={orbit:true,px,py,az:S.cam.az,el:S.cam.el};draw3()});
+$('sc').addEventListener('pointermove',e=>{const[px,py]=local(e),cv=$('sc');if(!drag){cv.style.cursor=pick(px,py,16)?'grab':'default';return}
+  if(drag.orbit){S.cam.az=drag.az-(px-drag.px)*.4;S.cam.el=clamp(drag.el+(py-drag.py)*.4,-85,85);draw3();return}
+  const q=drag.q,G=netOf(q.s),p0=drag.p0;let p;
+  if(S.move==='z'){const k=2*drag.w*Math.tan(FOV/2)/cv.clientHeight;p=[p0[0],p0[1],clamp(p0[2]-(py-drag.py)*k,-1.2,1.2)]}
+  else{const c=camB,a=cv.clientWidth/cv.clientHeight,t=Math.tan(FOV/2),nx=px/cv.clientWidth*2-1,ny=1-py/cv.clientHeight*2,d=v3.a(c.f,v3.m(c.rt,nx*t*a),v3.m(c.up,ny*t));
+    if(Math.abs(d[2])<1e-4)return;const s=(p0[2]-c.eye[2])/d[2];if(s<=0)return;const h=v3.a(c.eye,v3.m(d,s));p=[clamp(h[0],-.6,2.6),clamp(h[1],-.6,1.6),p0[2]]}
+  G[q.i][q.j]=p.map(v=>+v.toFixed(4));q.p=G[q.i][q.j];draw()});
+const end=()=>{if(drag){drag=null;draw3()}};$('sc').addEventListener('pointerup',end);$('sc').addEventListener('pointercancel',end);
+$('sc').addEventListener('wheel',e=>{e.preventDefault();S.cam.dist=clamp(S.cam.dist*Math.exp(e.deltaY*.001),1.6,7);drawUI();draw3()},{passive:false});
+const fixMode=()=>{if(S.lv==='G3'&&!g3ok())S.lv='G2';if(!exactOK())S.am='approx'};
+const btn=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;f(b)});
+btn('da',b=>{if(+b.dataset.d===S.pA)return;save();S.pA=+b.dataset.d;S.A=mkA();fixMode();draw()});
+btn('sa',b=>{if(+b.dataset.s===S.aV)return;save();S.aV=+b.dataset.s;S.A=mkA();draw()});
+btn('db',b=>{if(+b.dataset.d===S.pB)return;save();S.pB=+b.dataset.d;S.B=mkB();fixMode();draw()});
+btn('sb',b=>{if(+b.dataset.s===S.bV&&S.B.V.length===clampK(S.pB,S.bV).length)return;save();S.bV=+b.dataset.s;S.B=mkB();draw()});
+btn('ub',b=>{if(+b.dataset.s===S.bU)return;save();S.bU=+b.dataset.s;S.B=mkB();draw()});
+btn('lv',b=>{save();S.lv=b.dataset.v;draw()});
+btn('am',b=>{if(b.dataset.v===S.am)return;save();S.am=b.dataset.v;draw()});
+btn('mv',b=>{S.move=b.dataset.v;drawUI()});
+btn('vw',b=>{S.view=+b.dataset.v;draw()});
+btn('ckind',b=>{S.ck=b.dataset.v;draw()});
+[['sn','net'],['si','spn'],['ss','seam'],['sec','sec']].forEach(([id,k])=>$(id).addEventListener('click',()=>{S[k]=!S[k];draw()}));
+[['zk',v=>S.k=v],['za',v=>S.ang=v],['cs',v=>S.cs=v],['cd',v=>S.cam.dist=v],['b1',v=>S.b[0]=v],['b2',v=>S.b[1]=v],['b3',v=>S.b[2]=v],['sv',v=>S.sv=v]].forEach(([id,f])=>$(id).addEventListener('input',e=>{f(+e.target.value);draw()}));
+['b1','b2','b3'].forEach(id=>$(id).addEventListener('pointerdown',()=>save()));
+[0,1,2,3].forEach(i=>$('t'+i).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v)&&v>=0){S.tol[i]=v;drawUI()}}));
+$('cr').addEventListener('click',()=>{S.cam={...CAM};draw()});
+$('rl').addEventListener('click',()=>{save();S.A=mkA();S.B=mkB();S.b=[1,0,0];draw()});
+const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));draw()};
+$('un').addEventListener('click',undo);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
+
+// ?og: the 3D view alone, filling the window (used to make the 1200 × 630 preview picture).
+if(new URLSearchParams(location.search).has('og')){Object.assign($('sc').style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',borderRadius:'0',zIndex:'9'});S.net=false;S.cam={az:-72,el:42,dist:2.25}}
+glInit();
+const ro=new ResizeObserver(()=>{draw3();drawG()});ro.observe($('sc'));ro.observe($('kg'));
+window.SimAlign={S,checks,evS,apply,draw,breaks,insertV,endD,startD,mkSurf,project:p=>{const cv=$('sc');return project(p,cv.clientWidth,cv.clientHeight)},ctrl,gl:()=>gl};
+draw();
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to '' (use the same code on every page).
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
