@@ -95,27 +95,6 @@
   <svg id="bg" aria-label="Graph of the rational basis functions"></svg>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>A NURBS curve is defined explicitly: every point is a weighted sum of the control points, with the rational basis functions R<sub>i,p</sub> from the graph above as the weights. On every knot span each R<sub>i,p</sub> is one polynomial of degree p divided by another, so the curve's parametric equations x(t) and y(t) are a chain of rational pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points or weights.</p></div></div>
-  <div class="peq">
-    <div class="card">
-      <h3>Explicit definition</h3>
-      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> R<sub>i,p</sub>(t) P<sub>i</sub></span> = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t)</span></span>, <span class="tm">u<sub>p</sub> ≤ t ≤ u<sub>m − p</sub></span></p>
-      <p class="eq">R<sub>i,p</sub>(t) = <span class="fr"><span>w<sub>i</sub> N<sub>i,p</sub>(t)</span><span><span class="sg"><small>n</small><b>Σ</b><small>j = 0</small></span> w<sub>j</sub> N<sub>j,p</sub>(t)</span></span></p>
-      <p>The N<sub>i,p</sub> are the ordinary B-spline basis functions, from the Cox–de Boor recursion:</p>
-      <p class="eq">N<sub>i,0</sub>(t) = <span class="tm">1 if u<sub>i</sub> ≤ t &lt; u<sub>i+1</sub>,</span> <span class="tm">0 otherwise</span></p>
-      <p class="eq">N<sub>i,p</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+p</sub> − u<sub>i</sub></span></span> N<sub>i,p−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+p+1</sub> − t</span><span>u<sub>i+p+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,p−1</sub>(t)</span></p>
-      <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate, sharing one denominator:</p>
-      <p class="eq"><span class="tm">x(t) = <span class="fr"><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t) x<sub>i</sub></span><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></span>&ensp; <span class="tm">y(t) = <span class="fr"><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t) y<sub>i</sub></span><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></span></p>
-      <p class="hint" id="pq0"></p>
-    </div>
-    <div class="card">
-      <h3 id="pqh">This curve</h3>
-      <div id="pq"></div>
-    </div>
-  </div>
-</div></section>
-
 <section class="band alt"><div class="in">
   <div class="hd2"><div><h2>Homogeneous coordinates: a NURBS is a shadow</h2><p>Lift every control point to the height of its weight, P<sub>i</sub><sup>w</sup> = (w<sub>i</sub>x<sub>i</sub>, w<sub>i</sub>y<sub>i</sub>, w<sub>i</sub>). Build an ordinary B-spline through the lifted points. Then shine a light from the origin O onto the plane w = 1: the shadow of that 3D curve is the NURBS curve. Drag the picture to turn it.</p></div></div>
   <div class="cx">
@@ -149,6 +128,27 @@
     <div class="card">
       <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
       <div id="dex"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>de Boor's algorithm finds one point at a time; the explicit definition gives the whole curve at once. Every point is a weighted sum of the control points, with the rational basis functions R<sub>i,p</sub> from the graph near the top of the page as the weights. On every knot span each R<sub>i,p</sub> is one polynomial of degree p divided by another, so the curve's parametric equations x(t) and y(t) are a chain of rational pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points or weights.</p></div></div>
+  <div class="peq">
+    <div class="card">
+      <h3>Explicit definition</h3>
+      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> R<sub>i,p</sub>(t) P<sub>i</sub></span> = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t)</span></span>, <span class="tm">u<sub>p</sub> ≤ t ≤ u<sub>m − p</sub></span></p>
+      <p class="eq">R<sub>i,p</sub>(t) = <span class="fr"><span>w<sub>i</sub> N<sub>i,p</sub>(t)</span><span><span class="sg"><small>n</small><b>Σ</b><small>j = 0</small></span> w<sub>j</sub> N<sub>j,p</sub>(t)</span></span></p>
+      <p>The N<sub>i,p</sub> are the ordinary B-spline basis functions, from the Cox–de Boor recursion:</p>
+      <p class="eq">N<sub>i,0</sub>(t) = <span class="tm">1 if u<sub>i</sub> ≤ t &lt; u<sub>i+1</sub>,</span> <span class="tm">0 otherwise</span></p>
+      <p class="eq">N<sub>i,p</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+p</sub> − u<sub>i</sub></span></span> N<sub>i,p−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+p+1</sub> − t</span><span>u<sub>i+p+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,p−1</sub>(t)</span></p>
+      <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate, sharing one denominator:</p>
+      <p class="eq"><span class="tm">x(t) = <span class="fr"><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t) x<sub>i</sub></span><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></span>&ensp; <span class="tm">y(t) = <span class="fr"><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t) y<sub>i</sub></span><span>Σ w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></span></p>
+      <p class="hint" id="pq0"></p>
+    </div>
+    <div class="card">
+      <h3 id="pqh">This curve</h3>
+      <div id="pq"></div>
     </div>
   </div>
 </div></section>
@@ -395,7 +395,7 @@ const drawP=()=>{const g=G(),P=S.pts,cs=[P.map(q=>wd(q)[0]),P.map(q=>wd(q)[1])],
     h+='</div>'});
   const C=pt(g.t,g.s);
   h+=`<div class="terms"><div class="res"><span>At t = ${fmt(g.t)}: C(t) = (x(t), y(t))</span><b>${xyT(C)}</b></div></div>
-  <p class="hint" style="margin:0">The highlighted piece holds t. Coordinates are measured from the centre of the canvas, with y upward, and are rounded to three decimals; power terms that round to zero are left out. The numerators and denominator are the three coordinates of the lifted B-spline in the next section, (w·x, w·y, w).</p>`;
+  <p class="hint" style="margin:0">The highlighted piece holds t. Coordinates are measured from the centre of the canvas, with y upward, and are rounded to three decimals; power terms that round to zero are left out. The numerators and denominator are the three coordinates of the lifted B-spline from the homogeneous-coordinates section, (w·x, w·y, w), which is also what the rational de Boor algorithm cuts.</p>`;
   $('pq').innerHTML=h};
 const lift=(q,w)=>{const r=wd(q);return[w*r[0],w*r[1],w]};
 const hInfo=()=>S.hs==null?3:S.hs;
