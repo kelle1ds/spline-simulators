@@ -132,8 +132,19 @@
   </div>
 </div></section>
 
-<section class="band alt" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>de Boor's algorithm finds one point at a time; the explicit definition gives the whole curve at once. Every point is a weighted sum of the control points, with the rational basis functions R<sub>i,p</sub> from the graph near the top of the page as the weights. On every knot span each R<sub>i,p</sub> is one polynomial of degree p divided by another, so the curve's parametric equations x(t) and y(t) are a chain of rational pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points or weights.</p></div></div>
+<section class="band"><div class="in">
+  <div class="hd2"><div><h2>Cox–de Boor recursion, step by step</h2><p>The rational basis functions start life as ordinary B-spline basis functions. Degree 0 functions switch on one knot span each, and every higher column blends two neighbours from the column to its left. Only the triangle that grows out of the span holding t is ever non-zero; dashed cells are zero because t is outside their support. The last column is the one step a NURBS adds: multiply each N<sub>i,p</sub> by its point's weight and divide by the weighted sum to get R<sub>i,p</sub>.</p></div></div>
+  <div class="cx">
+    <div class="tw"><div id="tri"></div></div>
+    <div class="card">
+      <div class="steps"><button id="rs">Start over</button><button id="bk">Back</button><button id="nx">Next</button><button id="ps" aria-pressed="false">Play</button><button id="al">Show all</button><span id="stp"></span></div>
+      <div id="ex"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>de Boor's algorithm finds one point at a time; the explicit definition gives the whole curve at once. Every point is a weighted sum of the control points, with the rational basis functions R<sub>i,p</sub> just built by the recursion above as the weights. On every knot span each R<sub>i,p</sub> is one polynomial of degree p divided by another, so the curve's parametric equations x(t) and y(t) are a chain of rational pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points or weights.</p></div></div>
   <div class="peq">
     <div class="card">
       <h3>Explicit definition</h3>
@@ -153,7 +164,7 @@
   </div>
 </div></section>
 
-<section class="band"><div class="in">
+<section class="band alt"><div class="in">
   <div class="hd2"><div><h2>Knot insertion (Boehm's algorithm)</h2><p>Adding a knot ū adds one control point without changing the curve at all. Only the p points next to ū are replaced, each by a blend of two old neighbours. For a NURBS the blend is made on the lifted points (w·x, w·y, w), so the new weights are blends of the old weights too. Insert knots to get finer control where you need it, or insert the same knot until it has multiplicity p to split the curve there.</p></div></div>
   <div class="cx">
     <div>
@@ -168,7 +179,7 @@
   </div>
 </div></section>
 
-<section class="band alt" id="instructors"><div class="in">
+<section class="band" id="instructors"><div class="in">
   <div class="hd2"><div><h2>For instructors</h2><p>Use this after the B-spline simulator: everything a B-spline does still holds, and the weights add one new idea at a time. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
   <div class="use">
     <div><h3>Lecture demo</h3><p>Start in the 3D view with every weight 1, lift one point, and let students predict which way the shadow moves before you step to the projection.</p></div>
@@ -276,7 +287,7 @@ const{knots,spanD,coxDeBoor:table,fmt,f3,layout}=SplineCore;
 const PAL=SplineCore.PALETTE.slice(0,10);
 const $=id=>document.getElementById(id);
 const CN0=()=>({P:[[.25,.42],[.5,.17],[.75,.42]],w:.6});
-const S={pts:layout(6),w:[1,1,2.5,1,1,1],p:3,pd:3,kt:'clamped',U:null,f:0,db:null,hs:null,cam:{yaw:-.55,pitch:.5},cn:CN0()};
+const S={pts:layout(6),w:[1,1,2.5,1,1,1],p:3,pd:3,kt:'clamped',U:null,f:0,db:null,step:null,zc:null,hs:null,cam:{yaw:-.55,pitch:.5},cn:CN0()};
 const H=[];
 const save=()=>{H.push(JSON.stringify({pts:S.pts,w:S.w,p:S.p,pd:S.pd,kt:S.kt,U:S.U,cn:S.cn}));if(H.length>80)H.shift()};
 const Wt=i=>S.w[i]??1;
@@ -362,6 +373,59 @@ const drawB=()=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight,g=G(),U=g.
   sv.innerHTML=h};
 
 /* ---------- homogeneous 3D view ---------- */
+/* ---------- Cox–de Boor triangle, then the rational step ---------- */
+// Steps: every non-zero N(i,k) cell column by column, then one final step that turns the last column into R(i,p).
+const seqOf=g=>{const r=[];for(let k=0;k<=g.p;k++)for(let i=g.s-k;i<=g.s;i++)if(i>=0&&i<g.m-k)r.push([i,k]);r.push([-1,'R']);return r};
+const stepInfo=g=>{const sq=seqOf(g),L=sq.length,st=S.step==null?L:Math.max(0,Math.min(S.step,L));return{sq,L,st}};
+const actOf=g=>{const a=[];for(let i=Math.max(0,g.s-g.p);i<=Math.min(g.s,g.n);i++)a.push(i);return a};
+const drawX=()=>{const box=$('tri'),g=G(),T=table(g.t,g.U,g.p,g.s),{sq,L,st}=stepInfo(g),idx={};sq.forEach(([i,k],q)=>idx[i+','+k]=q);
+  const cur=st<L?sq[st]:null,act=actOf(g),Rv=rat(T[g.p]),rq=L-1;let h='';
+  for(let k=0;k<=g.p;k++)h+=`<div class="hd" style="grid-column:${k+1}">Degree ${k}</div>`;
+  h+=`<div class="hd" style="grid-column:${g.p+2}">Rational</div>`;
+  for(let k=0;k<=g.p;k++)for(let i=0;i<g.m-k;i++){const q=idx[i+','+k];
+    let c=q==null?'z':q<st?'c':q===st?'c now':'pend';
+    if(cur&&cur[1]!=='R'&&cur[1]>0&&k===cur[1]-1&&(i===cur[0]||i===cur[0]+1))c+=i===cur[0]?' pl':' pr';
+    if(cur&&cur[1]==='R'&&k===g.p&&act.includes(i))c+=' pl';
+    if(S.zc&&S.zc[0]===i&&S.zc[1]===k)c+=' pl';
+    const v=q==null?'0':q>st?'?':f3(T[k][i]);
+    h+=`<button class="cell ${c}" id="c${i}_${k}" data-i="${i}" data-k="${k}" style="grid-column:${k+1};grid-row:${2*i+k+2}/span 2"><span>${Nn(i,k)}</span><b>${v}</b></button>`}
+  for(let i=0;i<=g.n;i++){const on=act.includes(i);let c=!on?'z':rq<st?'c':rq===st?'c now':'pend';
+    if(S.zc&&S.zc[1]==='R'&&S.zc[0]===i)c+=' pl';
+    const v=!on?'0':rq>st?'?':f3(Rv[i]);
+    h+=`<button class="cell ${c}" id="r${i}" data-i="${i}" data-k="R" style="grid-column:${g.p+2};grid-row:${2*i+g.p+2}/span 2"><span>${Rn(i,g.p)}</span><b>${v}</b></button>`}
+  box.style.gridTemplateColumns=`repeat(${g.p+2},104px)`;
+  box.innerHTML=h+'<svg id="ar"></svg>';
+  arrows(g,sq,st);
+  $('stp').textContent=st<L?`Step ${st+1} of ${L}`:`All ${L} steps done`;
+  $('bk').disabled=st===0;$('nx').disabled=st>=L;$('al').disabled=st>=L;
+  $('ex').innerHTML=S.zc?(S.zc[1]==='R'?exZeroR(g,S.zc[0]):exZero(g,...S.zc)):cur?(cur[1]==='R'?exRat(g,T,false):exCell(g,T,cur[0],cur[1])):exRat(g,T,true)};
+const arrows=(g,sq,st)=>{const box=$('tri'),sv=$('ar');sv.setAttribute('width',box.scrollWidth);sv.setAttribute('height',box.scrollHeight);
+  const R=e=>e&&{l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth,y:e.offsetTop+e.offsetHeight/2},C=(i,k)=>R($(`c${i}_${k}`));
+  const tri=new Set(sq.map(([i,k])=>i+','+k));let h='',top='';
+  sq.forEach(([i,k],q)=>{if(q>st)return;
+    if(k==='R'){actOf(g).forEach(j=>{const a=C(j,g.p),b=R($('r'+j));if(a&&b)(q===st?top+=`<line x1="${a.r}" y1="${a.y}" x2="${b.l-2}" y2="${b.y}" class="now"/>`:h+=`<line x1="${a.r}" y1="${a.y}" x2="${b.l-2}" y2="${b.y}"/>`)});return}
+    if(!k)return;const b=C(i,k);
+    [[i,k-1],[i+1,k-1]].forEach(([pi,pk])=>{const a=C(pi,pk);if(!a||!b)return;
+      const ln=`<line x1="${a.r}" y1="${a.y}" x2="${b.l-2}" y2="${b.y}" class="${q===st?'now':tri.has(pi+','+pk)?'':'zr'}"/>`;if(q===st)top+=ln;else h+=ln})});
+  sv.innerHTML=h+top};
+const exCell=(g,T,i,k)=>{const U=g.U,t=g.t;
+  if(k===0){const on=i===g.s;return `<p class="eq">${Nn(i,0)}(t) = 1 if ${un(i)} ≤ t &lt; ${un(i+1)}, else 0</p><p>Here ${un(i)} = ${fmt(U[i])}, ${un(i+1)} = ${fmt(U[i+1])} and t = ${fmt(t)}, so t ${on?'is':'is not'} in this span and ${Nn(i,0)}(t) = <b>${on?1:0}</b>.</p><p class="hint">Degree-0 functions are on/off switches, one per knot span. Only the span holding t switches on, and everything above grows from it. The weights play no part yet.</p>`}
+  const d1=U[i+k]-U[i],d2=U[i+k+1]-U[i+1],A=d1?(t-U[i])/d1:0,B=d2?(U[i+k+1]-t)/d2:0,l=T[k-1][i],r=T[k-1][i+1];
+  const fa=d1?fr(`${fmt(t)} − ${fmt(U[i])}`,`${fmt(U[i+k])} − ${fmt(U[i])}`):'<span class="z0">(0/0 → 0)</span>';
+  const fb=d2?fr(`${fmt(U[i+k+1])} − ${fmt(t)}`,`${fmt(U[i+k+1])} − ${fmt(U[i+1])}`):'<span class="z0">(0/0 → 0)</span>';
+  return `<p class="eq">${Nn(i,k)}(t) = ${fr('t − '+un(i),un(i+k)+' − '+un(i))}${Nn(i,k-1)}(t) + ${fr(un(i+k+1)+' − t',un(i+k+1)+' − '+un(i+1))}${Nn(i+1,k-1)}(t)</p>
+  <p class="eq">= ${fa} × ${f3(l)} + ${fb} × ${f3(r)}</p>
+  <div class="terms"><div><span>Left term (from ${Nn(i,k-1)})</span><b>${f3(A)} × ${f3(l)} = ${f3(A*l)}</b></div><div><span>Right term (from ${Nn(i+1,k-1)})</span><b>${f3(B)} × ${f3(r)} = ${f3(B*r)}</b></div><div class="res"><span>${Nn(i,k)}(t)</span><b>${f3(A*l+B*r)}</b></div></div>
+  <p class="hint">The left factor rises from 0 to 1 across [${un(i)}, ${un(i+k)}]; the right factor falls from 1 to 0 across [${un(i+1)}, ${un(i+k+1)}]. Blending two degree-${k-1} neighbours this way gives a degree-${k} function. A zero-length knot interval makes a 0/0 factor, which is taken as 0.</p>`};
+const exRat=(g,T,done)=>{const act=actOf(g);let den=0;act.forEach(i=>den+=Wt(i)*T[g.p][i]);
+  const nr=act.map(i=>`<div><span>${Nn(i,g.p)}(t) = ${f3(T[g.p][i])}, w${sb(i)} = ${wFmt(Wt(i))}</span><b>${f3(Wt(i)*T[g.p][i])}</b></div>`).join('');
+  const rr=act.map(i=>`<div><span>${Rn(i,g.p)}(t) = ${f3(Wt(i)*T[g.p][i])} ÷ ${f3(den)} → weight of P${sb(i)}</span><b>${f3(den>0?Wt(i)*T[g.p][i]/den:0)}</b></div>`).join('');
+  return `<p>${done?'All steps are done.':'<b>The NURBS step.</b>'} The degree-${g.p} column holds the ordinary B-spline values. Multiply each by its point's weight:</p><div class="terms">${nr}<div class="res"><span>Σ w${sb('j')}N${sb('j,'+g.p)}(t)</span><b>${f3(den)}</b></div></div>
+  <p>Then divide by that weighted sum, so the rational weights still add up to 1:</p><p class="eq">${Rn('i',g.p)}(t) = ${fr(`w${sb('i')} ${Nn('i',g.p)}(t)`,`Σ w${sb('j')} ${Nn('j',g.p)}(t)`)}</p><div class="terms">${rr}<div class="res"><span>Sum</span><b>1.000</b></div></div>
+  <p class="hint">${weighted()?'Heavier points get a bigger share than their N value alone would give them.':'All weights are equal here, so each R equals its N: the NURBS is an ordinary B-spline.'} ${done?'Press <b>Start over</b> to watch the recursion build these values from degree 0, or click any cell to inspect it.':''}</p>`};
+const exZero=(g,i,k)=>`<p>${Nn(i,k)} is non-zero only on its support [${un(i)}, ${un(i+k+1)}) = [${fmt(g.U[i])}, ${fmt(g.U[i+k+1])}).</p><p>t = ${fmt(g.t)} is outside it, so ${Nn(i,k)}(t) = <b>0</b> and the recursion never needs to evaluate it.</p><p class="hint">Click a solid cell, or press Next, to return to the steps.</p>`;
+const exZeroR=(g,i)=>`<p>${Nn(i,g.p)}(t) = 0 at t = ${fmt(g.t)}, so ${Rn(i,g.p)}(t) = w${sb(i)} × 0 ÷ Σ = <b>0</b>, whatever the weight w${sb(i)} = ${wFmt(Wt(i))}.</p><p class="hint">A weight changes the curve only where its point's basis function is non-zero. Click a solid cell, or press Next, to return to the steps.</p>`;
+
 /* ---------- parametric equations ---------- */
 // Basis functions on knot span j as power-series coefficients in t (index = power), by Cox–de Boor on polynomials.
 const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i===j?1:0]);
@@ -552,7 +616,7 @@ const iExplain=(g,b)=>{const kv=U=>'[ '+U.map((u,j)=>j===b.k+1?`<span class="hi"
   <p class="hint">New knot vector: U = ${kv(b.U2)}${b.mult?` (ū already appeared ${b.mult} time${b.mult>1?'s':''}; afterwards ${b.mult+1}${b.mult+1===b.p?` = p, so the curve will be split here`:''})`:''}.</p>
   <div class="terms"><div class="res"><span>Largest change in the curve</span><b>${f3(b.dev)}</b></div></div>`};
 const insertKnot=()=>{const g=G(),b=boehm(g);if(b.why)return;save();
-  S.pts=b.Q.map(prj);S.w=b.Q.map(h=>+h[2].toFixed(6));S.U=b.U2;S.kt='custom';S.db=null;draw()};
+  S.pts=b.Q.map(prj);S.w=b.Q.map(h=>+h[2].toFixed(6));S.U=b.U2;S.kt='custom';S.db=null;S.step=null;S.zc=null;draw()};
 
 /* ---------- controls ---------- */
 const drawUI=()=>{const n=S.pts.length-1;
@@ -560,7 +624,7 @@ const drawUI=()=>{const n=S.pts.length-1;
   $('kt').value=S.kt;
   document.querySelectorAll('#np button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===S.pts.length)));
   $('t').value=$('t2').value=$('t3').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent='t = '+fmt(G().t);$('to3').textContent='ū = '+fmt(G().t)};
-const draw=()=>{fix();drawUI();drawWt();drawC();drawB();drawW();drawP();drawH();drawD();drawI();drawK()};
+const draw=()=>{fix();drawUI();drawWt();drawC();drawB();drawW();drawX();drawP();drawH();drawD();drawI();drawK()};
 
 let drag=null;
 const local=e=>{const r=$('cv').getBoundingClientRect(),{W,H}=cvMap();return[Math.max(0,Math.min(1,(e.clientX-r.left-PD)/(W-2*PD))),Math.max(0,Math.min(1,(e.clientY-r.top-PD)/(H-2*PD))),e.clientX-r.left,e.clientY-r.top]};
@@ -603,17 +667,17 @@ $('ccr').addEventListener('click',()=>{save();const P=S.cn.P,M=[(P[0][0]+P[2][0]
   const n=[-c[1]/L,c[0]/L];let hgt=(P[1][0]-M[0])*n[0]+(P[1][1]-M[1])*n[1];if(Math.abs(hgt)<.02*L)hgt=L/2;
   P[1]=[M[0]+hgt*n[0],M[1]+hgt*n[1]];S.cn.w=+Math.cos(Math.atan2(Math.abs(hgt),L/2)).toFixed(6);drawK()});
 
-$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save();S.p=S.pd=+b.dataset.p;if(S.kt==='circle'||S.kt==='custom')S.kt='clamped';S.U=null;S.db=null;draw()});
+$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save();S.p=S.pd=+b.dataset.p;if(S.kt==='circle'||S.kt==='custom')S.kt='clamped';S.U=null;S.db=null;S.step=null;S.zc=null;draw()});
 const circle=()=>{save();const{W,H}=cvMap(),ry=.42,rx=ry*(H-2*PD)/(W-2*PD),s=Math.SQRT1_2;
   S.pts=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1],[1,0]].map(([a,b])=>[.5+a*rx,.5-b*ry]);
-  S.w=S.pts.map((_,i)=>i%2?s:1);S.p=S.pd=2;S.kt='circle';S.U=null;S.db=null;draw()};
-$('kt').addEventListener('change',e=>{const v=e.target.value;if(v==='circle'){circle();return}save();S.kt=v;S.U=null;S.db=null;draw()});
-const setN=n=>{save();S.pts=layout(n);S.w=S.pts.map(()=>1);if(S.kt==='circle'||S.kt==='custom')S.kt='clamped';S.U=null;S.db=null;draw()};
+  S.w=S.pts.map((_,i)=>i%2?s:1);S.p=S.pd=2;S.kt='circle';S.U=null;S.db=null;S.step=null;S.zc=null;draw()};
+$('kt').addEventListener('change',e=>{const v=e.target.value;if(v==='circle'){circle();return}save();S.kt=v;S.U=null;S.db=null;S.step=null;S.zc=null;draw()});
+const setN=n=>{save();S.pts=layout(n);S.w=S.pts.map(()=>1);if(S.kt==='circle'||S.kt==='custom')S.kt='clamped';S.U=null;S.db=null;S.step=null;S.zc=null;draw()};
 $('np').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n)});
 $('rl').addEventListener('click',()=>setN(S.pts.length));
 $('wc').addEventListener('click',circle);
 $('wr').addEventListener('click',()=>{save();S.w=S.pts.map(()=>1);draw()});
-const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));draw()};
+const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));S.zc=null;draw()};
 $('un').addEventListener('click',undo);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
 $('wsl').addEventListener('pointerdown',e=>{if(e.target.type==='range')save()});
@@ -626,6 +690,22 @@ $('kin').addEventListener('click',insertKnot);
 $('kun').addEventListener('click',()=>undo());
 
 let dsp=0;
+/* recursion steps */
+let sp=0;
+const stopSteps=()=>{clearInterval(sp);sp=0;$('ps').textContent='Play';$('ps').setAttribute('aria-pressed','false')};
+const go=s=>{S.zc=null;S.step=s;draw()};
+$('rs').addEventListener('click',()=>{stopSteps();go(0)});
+$('bk').addEventListener('click',()=>{stopSteps();const{st}=stepInfo(G());go(Math.max(0,st-1))});
+$('nx').addEventListener('click',()=>{stopSteps();const{st,L}=stepInfo(G());go(st+1>=L?null:st+1)});
+$('al').addEventListener('click',()=>{stopSteps();go(null)});
+$('ps').addEventListener('click',()=>{if(sp){stopSteps();return}const{st,L}=stepInfo(G());if(st>=L)go(0);
+  $('ps').textContent='Pause';$('ps').setAttribute('aria-pressed','true');
+  sp=setInterval(()=>{const{st,L}=stepInfo(G());if(st+1>=L){go(null);stopSteps()}else go(st+1)},1100)});
+$('tri').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;stopSteps();const i=+b.dataset.i,{sq,L}=stepInfo(G());
+  if(b.dataset.k==='R'){if(b.classList.contains('z')){S.zc=[i,'R'];draw()}else go(L-1);return}
+  const k=+b.dataset.k,q=sq.findIndex(([a,c])=>a===i&&c===k);
+  if(q<0){S.zc=[i,k];draw()}else go(q)});
+
 const dStop=()=>{clearInterval(dsp);dsp=0;$('dps').textContent='Play';$('dps').setAttribute('aria-pressed','false')};
 $('drs').addEventListener('click',()=>{dStop();dGo(0)});
 $('dbk').addEventListener('click',()=>{dStop();const{k,L}=dInfo(G());dGo(S.db==null?L:Math.max(0,k-1))});
