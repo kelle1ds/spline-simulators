@@ -61,7 +61,7 @@
 #rt line{stroke:var(--mute);stroke-width:1.3;opacity:.35}
 #rt line.dn{opacity:.8}
 #rt line.on{stroke:var(--acc);stroke-width:2.5;opacity:1}
-#rt .rl text{font-size:11px;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+#rt .rl text{font-size:11px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .rh{position:absolute;top:0;font:700 13px "Red Hat Display",system-ui,sans-serif;color:var(--mute);padding-left:4px}
 .rn{position:absolute;width:96px;height:28px;min-height:0;min-width:0;padding:0 8px;display:flex;justify-content:space-between;align-items:center;gap:4px;border-radius:8px;font-size:13px;background:var(--bg);border:1px solid var(--line)}
 .rn b{font:500 13px "Red Hat Mono",monospace}
@@ -142,33 +142,6 @@
   </div>
 </div></section>
 
-<section class="band alt" style="padding-top:0" id="recursion"><div class="in">
-  <div class="hd2"><div><h2>Cox–de Boor recursion, call by call</h2><p>The triangle above stores the recursion as a table. Here it runs the way the formula is written: a call for N<sub>i,k</sub> makes two calls of degree k − 1, each of those makes two more, down to degree 0, and the answers come back up. The degree and the control points come from the simulator at the top: pick the control point whose basis function N<sub>i,p</sub> you want, then step through every call: what goes in, which knots it reads, and the arithmetic.</p></div></div>
-  <div class="bar">
-    <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="rci"></div></div>
-    <div class="grp"><span class="lab">Step by</span><div class="row" id="rcm"><button data-m="line">Line of code</button><button data-m="call">Finished call</button><button data-m="deg">Degree</button></div></div>
-  </div>
-  <div class="tr"><label for="t4" class="hint" style="margin:0">Parameter</label><input id="t4" type="range" min="0" max="1000" value="0"><output id="to4">t = 0</output></div>
-  <div class="cx" style="margin-top:14px">
-    <div class="rq">
-      <h3 style="margin-top:0">What goes into the function</h3>
-      <div id="rin"></div>
-      <svg id="rg" aria-label="The basis function being computed, with its knots"></svg>
-      <p class="hint">Pink curve: the function this call computes, with its support shaded. Dashed grey: the two lower-degree functions it blends. Dashed pink lines: the factors a and b. Dots on the axis are knots; the pink ones are read by this call.</p>
-      <h3>Call tree</h3>
-      <div class="tw"><div id="rt"></div></div>
-      <p class="hint">Each box is one call, and it calls the two boxes to its left. Pink outline: waiting on the call stack. Dashed box: t is outside its support, so it returns 0. ↻: the same function was already computed on another branch. Click a box to jump to it.</p>
-    </div>
-    <div class="card" id="rcard">
-      <div class="steps"><button id="rrs">Start over</button><button id="rbk">Back</button><button id="rnx">Next</button><button id="rps" aria-pressed="false">Play</button><button id="ral">Show all</button><span id="rstp"></span></div>
-      <pre class="rcode" id="rcode" aria-label="The recursion written as code"></pre>
-      <h3 class="rsh">Call stack</h3>
-      <div id="rstk"></div>
-      <div id="rex" aria-live="polite"></div>
-    </div>
-  </div>
-</div></section>
-
 <section class="band alt" style="padding-top:0"><div class="in">
   <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>Put the recursion to work: a B-spline curve is defined explicitly as a weighted sum of the control points, with the basis functions N<sub>i,p</sub> from the table above as the weights. Each N<sub>i,p</sub> is a polynomial of degree p on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points.</p></div></div>
   <div class="peq">
@@ -233,10 +206,37 @@
   </div>
 </div></section>
 
+<section class="band" id="recursion"><div class="in">
+  <div class="hd2"><div><h2>Cox–de Boor recursion, step-by-step demonstration</h2><p>The Cox–de Boor triangle higher up the page stores the recursion as a table. Here it runs the way the formula is written: a call for N<sub>i,k</sub> makes two calls of degree k − 1, each of those makes two more, down to degree 0, and the answers come back up. The degree and the control points come from the simulator at the top: pick the control point whose basis function N<sub>i,p</sub> you want, then step through every call: what goes in, which knots it reads, and the arithmetic.</p></div></div>
+  <div class="bar">
+    <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="rci"></div></div>
+    <div class="grp"><span class="lab">Step by</span><div class="row" id="rcm"><button data-m="line">Line of code</button><button data-m="call">Finished call</button><button data-m="deg">Degree</button></div></div>
+  </div>
+  <div class="tr"><label for="t4" class="hint" style="margin:0">Parameter</label><input id="t4" type="range" min="0" max="1000" value="0"><output id="to4">t = 0</output></div>
+  <div class="cx" style="margin-top:14px">
+    <div class="rq">
+      <h3 style="margin-top:0">What goes into the function</h3>
+      <div id="rin"></div>
+      <svg id="rg" aria-label="The basis function being computed, with its knots"></svg>
+      <p class="hint">Pink curve: the function this call computes, with its support shaded. Dashed grey: the two lower-degree functions it blends. Dashed pink lines: the factors a and b. Dots on the axis are knots; the pink ones are read by this call.</p>
+      <h3>Call tree</h3>
+      <div class="tw"><div id="rt"></div></div>
+      <p class="hint">Each box is one call, and it calls the two boxes to its left. Pink outline: waiting on the call stack. Dashed box: t is outside its support, so it returns 0. ↻: the same function was already computed on another branch. Click a box to jump to it.</p>
+    </div>
+    <div class="card" id="rcard">
+      <div class="steps"><button id="rrs">Start over</button><button id="rbk">Back</button><button id="rnx">Next</button><button id="rps" aria-pressed="false">Play</button><button id="ral">Show all</button><span id="rstp"></span></div>
+      <pre class="rcode" id="rcode" aria-label="The recursion written as code"></pre>
+      <h3 class="rsh">Call stack</h3>
+      <div id="rstk"></div>
+      <div id="rex" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
 <section class="band alt" id="instructors"><div class="in">
   <div class="hd2"><div><h2>For instructors</h2><p>The simulator works as a lecture demo, a 30–40 minute lab, or a check for hand calculations set as homework. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
   <div class="use">
-    <div><h3>Lecture demo</h3><p>Project the page, set t with the slider, and step through the Cox–de Boor triangle, the recursion call by call, and the de Boor construction one click at a time while students predict the next value.</p></div>
+    <div><h3>Lecture demo</h3><p>Project the page, set t with the slider, and step through the Cox–de Boor triangle, the de Boor construction, and the step-by-step recursion demonstration one click at a time while students predict the next value.</p></div>
     <div><h3>Lab</h3><p>Pairs work through the exercises below. Ask them to write a prediction before they touch the simulator, then explain any mismatch.</p></div>
     <div><h3>Homework</h3><p>Set the hand calculations in the Cox–de Boor and de Boor exercises; students then use the step-by-step panels to find their own mistakes.</p></div>
   </div>
@@ -267,7 +267,7 @@
     </article>
     <article>
       <h3>Follow the recursion</h3>
-      <p><b>Set up:</b> the same curve as the previous exercise, t = 0.25. In the call-by-call panel choose P<sub>1</sub> (its basis function is N<sub>1,2</sub>, since the degree set at the top is 2) and Step by: Line of code.</p>
+      <p><b>Set up:</b> the same curve as the previous exercise, t = 0.25. In the step-by-step demonstration near the end of the page, choose P<sub>1</sub> (its basis function is N<sub>1,2</sub>, since the degree set at the top is 2) and Step by: Line of code.</p>
       <p><b>Ask:</b> Before stepping, draw the call tree for N<sub>1,2</sub>(t). How many calls are made? Which function is computed twice? Which degree-0 calls return 0, and why? Then step through to check.</p>
       <details><summary>Answer</summary><p>7 calls: N<sub>1,2</sub>; N<sub>1,1</sub> and N<sub>2,1</sub>; then N<sub>1,0</sub>, N<sub>2,0</sub>, N<sub>2,0</sub> and N<sub>3,0</sub>. N<sub>2,0</sub> is computed twice. N<sub>1,0</sub> returns 0 because u<sub>1</sub> = u<sub>2</sub>, a span of zero length; N<sub>3,0</sub> returns 0 because 0.25 is not in [0.5, 1). In N<sub>2,1</sub> the factor b = (1 − 0.25) / (1 − 0.5) = 1.5 is more than 1, but it multiplies N<sub>3,0</sub> = 0. Finally N<sub>1,2</sub> = 0.5 × 0.5 + 0.75 × 0.5 = 0.625, the same value as in the previous exercise.</p></details>
     </article>    <article>
@@ -586,7 +586,7 @@ const rcKnots=(g,n)=>{let h='';g.U.forEach((u,j)=>{if(j===g.s+1)h+=`<div class="
 const rcCode=A=>{const on=A.all?[]:A.ev?{call:[0],base:[1,2],fac:[3,4],ret:[5]}[A.ev.t]:A.d===0?[1,2]:[3,4,5];
   return RCODE.map((l,q)=>`<span${on.includes(q)?' class="on"':''}>${l}</span>`).join('')};
 const rcStack=(tr,A)=>{if(A.all)return '<p class="hint" style="margin:0 0 14px">Empty: every call has returned.</p>';
-  if(!A.ev)return '<p class="hint" style="margin:0 0 14px">Degree by degree there is no call stack: each value is computed once, from the column before it. This is how the triangle above, and most real code, do it.</p>';
+  if(!A.ev)return '<p class="hint" style="margin:0 0 14px">Degree by degree there is no call stack: each value is computed once, from the column before it. This is how the Cox–de Boor triangle, and most real code, do it.</p>';
   const ch=[];for(let n=A.cur;n;n=n.par>=0?tr.nodes[n.par]:null)ch.unshift(n);
   return '<ol class="stk">'+ch.map((n,d)=>{let s;
     if(n===A.cur){const t=A.ev.t;s=t==='call'?'just called':t==='fac'?`a = ${f3(n.a)}, b = ${f3(n.b)}`:`returns ${f3(n.v)}`}
@@ -596,16 +596,16 @@ const rcStack=(tr,A)=>{if(A.all)return '<p class="hint" style="margin:0 0 14px">
 const rcPar=(tr,n)=>tr.nodes[n.par];
 const rcWho=(tr,n)=>n.par<0?'you: the curve needs this value':`${Nn(rcPar(tr,n).i,rcPar(tr,n).k)}, for its ${n.side==='L'?'left':'right'} term`;
 const rcTo=(tr,n)=>n.par<0?'This is the answer.':`It goes back to ${Nn(rcPar(tr,n).i,rcPar(tr,n).k)} as its ${n.side==='L'?'left':'right'} term.`;
-const rcRep=n=>n.rep?`<p class="hint">↻ ${Nn(n.i,n.k)} was already computed on an earlier branch of this tree. Plain recursion works it out again from scratch; the triangle above stores it once.</p>`:'';
+const rcRep=n=>n.rep?`<p class="hint">↻ ${Nn(n.i,n.k)} was already computed on an earlier branch of this tree. Plain recursion works it out again from scratch; the Cox–de Boor triangle stores it once.</p>`:'';
 const rcFa=(g,n)=>{const U=g.U,t=g.t,i=n.i,k=n.k,z='<span class="z0">bottom is 0 → 0</span>';
   return[`a = ${fr('t − '+un(i),un(i+k)+' − '+un(i))} = ${U[i+k]>U[i]?fr(`${fmt(t)} − ${fmt(U[i])}`,`${fmt(U[i+k])} − ${fmt(U[i])}`)+' = '+f3(n.a):z}`,
          `b = ${fr(un(i+k+1)+' − t',un(i+k+1)+' − '+un(i+1))} = ${U[i+k+1]>U[i+1]?fr(`${fmt(U[i+k+1])} − ${fmt(t)}`,`${fmt(U[i+k+1])} − ${fmt(U[i+1])}`)+' = '+f3(n.b):z}`]};
 const rcEx=(g,tr,A)=>{const U=g.U,t=g.t,R=tr.nodes[0];
   if(A.all){const zs=tr.nodes.filter(n=>!n.in).length,dist=(R.k+1)*(R.k+2)/2;
     return `<p class="eq">${Nn(R.i,R.k)}(${fmt(t)}) = <b>${f3(R.v)}</b></p>
-    <p>${R.k===g.p&&R.i<=g.n?`This is the weight of P${sb(R.i)} at t: the same number as in the weights panel and in the last column of the triangle above.`:`This is a degree-${R.k} function: one of the in-between values the degree-${g.p} weights are built from.`}</p>
+    <p>${R.k===g.p&&R.i<=g.n?`This is the weight of P${sb(R.i)} at t: the same number as in the weights panel and in the last column of the Cox–de Boor triangle.`:`This is a degree-${R.k} function: one of the in-between values the degree-${g.p} weights are built from.`}</p>
     <div class="terms"><div><span>Calls made by plain recursion</span><b>${tr.nodes.length}</b></div><div><span>Different functions among them</span><b>${dist}</b></div><div><span>Calls with t outside their support (return 0)</span><b>${zs}</b></div></div>
-    <p class="hint">The number of calls doubles with each degree: 2<sup>k+1</sup> − 1. Real code stores each value once (Step by Degree, or the triangle above) and skips functions whose support misses t. Press <b>Start over</b> to watch the calls run, or click any box in the tree.</p>`}
+    <p class="hint">The number of calls doubles with each degree: 2<sup>k+1</sup> − 1. Real code stores each value once (Step by Degree, or the Cox–de Boor triangle) and skips functions whose support misses t. Press <b>Start over</b> to watch the calls run, or click any box in the tree.</p>`}
   if(!A.ev){const d=A.d,rows=[];
     for(let j=R.i;j<=R.i+R.k-d;j++){const n=tr.nodes.find(q=>q.i===j&&q.k===d);
       if(d===0)rows.push(`<div><span>${Nn(j,0)}: is ${fmt(U[j])} ≤ ${fmt(t)} &lt; ${fmt(U[j+1])}?</span><b>${f3(n.v)}</b></div>`);
