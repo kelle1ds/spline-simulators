@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parametric curve simulator</title>
-<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a Lissajous curve, a helix, a conical spiral, a spherical helix, a Viviani curve, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
-<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, Lissajous curves, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
+<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a Lissajous curve, a cycloid, a helix, a conical spiral, a spherical helix, a Viviani curve, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, Lissajous curves, cycloids, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/parametric/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Parametric curve simulator">
-<meta property="og:description" content="Circles, ellipses, sine waves, Lissajous curves, helices (including a conical spiral and a spherical helix), a Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
+<meta property="og:description" content="Circles, ellipses, sine waves, Lissajous curves, cycloids, helices (including a conical spiral and a spherical helix), a Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/parametric/">
 <meta property="og:image" content="https://spline-simulator.com/parametric/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -36,6 +36,7 @@
 .wf{fill:none;stroke:var(--ink);stroke-width:.9;opacity:.45;stroke-linejoin:round}
 
 .wk{fill:none;stroke:var(--mute);stroke-width:.7;opacity:.3}
+.wr{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.75}
 .iso{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
 .tk{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
@@ -59,7 +60,7 @@
   <h1>Parametric curve simulator</h1>
   <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. The torus is drawn as a single wire: a helix that follows the path of a circle, winding round the surface of a torus. A torus knot is another single curve wound round a torus.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="lissajous">Lissajous curve</button><button data-s="helix">Helix</button><button data-s="cone">Conical spiral</button><button data-s="sphere">Spherical helix</button><button data-s="viviani">Viviani curve</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
+    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="lissajous">Lissajous curve</button><button data-s="cycloid">Cycloid</button><button data-s="helix">Helix</button><button data-s="cone">Conical spiral</button><button data-s="sphere">Spherical helix</button><button data-s="viviani">Viviani curve</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
     <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div></div>
     <div class="grp"><span class="lab">Show</span><div class="row"><button id="tk" aria-pressed="true">Equal steps in t</button><button id="tg" aria-pressed="true">Tangent vector</button></div></div>
   </div>
@@ -150,6 +151,11 @@
       <details><summary>Answer</summary><p>Each turn takes t = 1/6, and ρ = 2.5 × t grows by 2.5 / 6 ≈ 0.417 in that time, so the turns are equally spaced 0.417 apart: from above it is an Archimedean spiral. Because ρ / z = R / H = 2.5 / 3 at every t, the curve lies on the cone x² + y² = (2.5 / 3)² z², with half-angle tan⁻¹(2.5 / 3) ≈ 39.8°. The Front view shows the cone's straight sides meeting at the tip.</p></details>
     </article>
     <article>
+      <h3>The cycloid's cusps</h3>
+      <p><b>Set up:</b> Cycloid, r = 1, d = 1, 3 turns. Move t to 0, 1/3 and 2/3. Then raise d to 1.5, and lower it to 0.5.</p>
+      <p><b>Ask:</b> What is C′(t) at those values of t, and what does the curve look like there? How long is one arch? What changes when the pen moves outside or inside the circle?</p>
+      <details><summary>Answer</summary><p>At t = 0, 1/3 and 2/3 the angle 3 × 360 × t is a whole number of turns, so cos = 1 and sin = 0, and C′(t) = 2π × 3 (1 − 1, 0, 0) = (0, 0, 0). The point stops for an instant, and the curve has a sharp cusp, even though x(t) and y(t) are smooth. One arch is 8r = 8 long, so the three arches total 24. With d = 1.5 the pen is outside the circle: it dips below the ground and draws loops. With d = 0.5 it stays inside: the cusps smooth out into a wave that never reaches the ground.</p></details>
+    </article>    <article>
       <h3>A helix on a sphere</h3>
       <p><b>Set up:</b> Spherical helix, R = 2, 8 turns, Equal steps in t on. Move t to 0.5, then play it.</p>
       <p><b>Ask:</b> Where is the point at t = 0.5? Where do the dots crowd together, and why? How fast is the point at the poles and at the equator?</p>
@@ -275,6 +281,22 @@ lissajous:{name:'Lissajous curve',view:'top',ang:true,
       :q.a===1&&q.b===1?`With a = b = 1 the curve is an ellipse${q.ph%180===0?' squashed flat: at δ = '+nm(q.ph)+'° it is a straight segment, traced back and forth':q.ph%180===90&&q.A===q.B?', here a circle':''}.`
       :`The ratio is a : b = ${q.a} : ${q.b}. Over one run of t, x reaches its extremes ±A ${q.a} times each and y reaches ±B ${q.b} times each.`;
     return `<p>${kind}</p><p>The speed runs from ${f3(L.smin)} to ${f3(L.smax)}. Length measured along the curve: ${f3(L.len)}.</p>`}},
+cycloid:{name:'Cycloid',view:'top',ang:true,open:true,
+  prm:[['r','Circle radius r',.5,2,.1,1],['d','Pen distance d',0,2,.05,1],['N','Turns N',1,5,1,3]],
+  T:()=>1,
+  P:(t,q)=>{const a=TAU*q.N*t;return[q.r*a-q.d*sin(a),q.r-q.d*cos(a),0]},
+  D:(t,q)=>{const a=TAU*q.N*t,w=TAU*q.N;return[w*(q.r-q.d*cos(a)),w*q.d*sin(a),0]},
+  // the rolling circle at the current t, and the arm from its centre to the pen
+  extra:(t,q)=>{const a=TAU*q.N*t,cx=q.r*a,c=[];for(let i=0;i<=48;i++){const s=i/48*TAU;c.push([cx+q.r*cos(s),q.r+q.r*sin(s),0])}return[c,[[cx,q.r,0],[cx-q.d*sin(a),q.r-q.d*cos(a),0]]]},
+  gen:['x(t) = 2πN r × t − d sin(N × 360 × t)','y(t) = r − d cos(N × 360 × t)','z(t) = 0'],dom:'0 ≤ t ≤ 1, &ensp;N = turns of the rolling circle',
+  dgen:'C′(t) = 2πN (r − d cos(N × 360 × t), &ensp;d sin(N × 360 × t), &ensp;0)',imp:'',
+  about:'A circle of radius r rolls along the x-axis, making N turns, and a pen fixed at distance d from its centre draws the curve. Each turn rolls the circle forward by its circumference 2πr, so the centre is at x = 2πN r × t. With d = r the pen is on the rim and the curve is the cycloid; d &lt; r gives a curtate cycloid and d &gt; r a prolate cycloid with loops.',
+  num:q=>[`x(t) = ${f3(TAU*q.N*q.r)} × t − ${nm(q.d)} sin(${rev(q.N)})`,`y(t) = ${nm(q.r)} − ${nm(q.d)} cos(${rev(q.N)})`,'z(t) = 0'],
+  ev:(t,q,C)=>{const T=n3(t),a=dg(360*q.N*t);return[`x(${T}) = ${f3(TAU*q.N*q.r)} × ${T} − ${nm(q.d)} sin ${a} = ${n3(C[0])}`,`y(${T}) = ${nm(q.r)} − ${nm(q.d)} cos ${a} = ${n3(C[1])}`,`z(${T}) = 0`]},
+  fact:(t,q,C,L)=>{const k=abs(q.d-q.r)<1e-9?`<p>Cycloid: the pen is on the rim. Each arch is 8r = ${f3(8*q.r)} long, and the area under one arch is 3πr² = ${f3(3*PI*q.r**2)}, three times the rolling circle's area.</p><p>At the cusps, t = 0, 1/N, 2/N, …, the pen touches the ground and the speed 4πN r |sin(N × 180 × t)| drops to 0: C′(t) = 0. That is how a curve made of smooth functions can still have a sharp point.</p>`
+      :q.d<q.r?`<p>Curtate cycloid: the pen is inside the circle, so the curve is a smooth wave that never reaches the ground; its lowest point is y = r − d = ${f3(q.r-q.d)}.</p>`
+      :`<p>Prolate cycloid: the pen is outside the circle, so it dips below the ground to y = r − d = ${n3(q.r-q.d)} and draws a loop on every turn, moving backwards at the bottom of each loop.</p>`;
+    return `${k}<p>The speed runs from ${f3(L.smin)} to ${f3(L.smax)}. Length measured along the curve: ${f3(L.len)}.</p>`}},
 helix:{name:'Helix',view:'iso',ang:true,
   prm:[['r','Radius r',.5,3,.1,1.5],['h','Pitch h',.2,3,.1,1],['N','Turns N',1,6,.5,3]],
   T:()=>1,P:(t,q)=>[q.r*cos(TAU*q.N*t),q.r*sin(TAU*q.N*t),q.N*q.h*t],D:(t,q)=>[-TAU*q.N*q.r*sin(TAU*q.N*t),TAU*q.N*q.r*cos(TAU*q.N*t),q.N*q.h],
@@ -374,7 +396,12 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
   const cen=lo.map((a,k)=>(a+hi[k])/2);let ext=0;cs.forEach(p=>ext=max(ext,Math.hypot(p[0]-cen[0],p[1]-cen[1],p[2]-cen[2])));ext=niceExt(max(ext,.5));
   const{yaw,pitch}=S.cam,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),spt=sin(pitch);
   const pr=p=>{const xr=p[0]*cy-p[1]*sy,yr=p[0]*sy+p[1]*cy;return[xr,yr*spt+p[2]*cp,p[2]*spt-yr*cp]};
-  const V=[-sy*cp,-cy*cp,spt],c0=pr(cen),Sc=.44*min(W,H)/ext;
+  // flat curves seen from above fill the width; 3D views keep one scale while they turn
+  const flatTop=S.view==='top'&&hi[2]-lo[2]<1e-9,Sc0=.44*min(W,H)/ext;
+  let cc=cen,Sc=Sc0;
+  if(flatTop){const g0=ext<=3?.5:ext<=6?1:2,x0=Math.floor(min(lo[0],0)/g0)*g0-g0,x1=Math.ceil(max(hi[0],0)/g0)*g0+g0*1.7,y0=Math.floor(min(lo[1],0)/g0)*g0-g0,y1=Math.ceil(max(hi[1],0)/g0)*g0+g0*1.7;
+    cc=[(x0+x1)/2,(y0+y1)/2,0];Sc=min(.96*W/(x1-x0),.92*H/(y1-y0),2.5*Sc0)}
+  const V=[-sy*cp,-cy*cp,spt],c0=pr(cc);
   const X=p=>{const r=pr(p);return[W/2+(r[0]-c0[0])*Sc,H/2-(r[1]-c0[1])*Sc,r[2]]};
   const P2=p=>{const r=X(p);return r[0].toFixed(1)+' '+r[1].toFixed(1)};
   let h=`<defs>${['ink','x','y','z','u','v'].map(c=>`<marker id="ah_${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c==='ink'?'var(--acc)':COL[c]}"/></marker>`).join('')}</defs>`;
@@ -411,6 +438,7 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
     for(let i=0;i<M;i+=6){const j=min(M,i+6),o=flat?1:.3+.7*((dz[i]+dz[j])/2-d0)/(d1-d0);
       h+=`<path class="c3" style="opacity:${o.toFixed(2)}" d="M${sc.slice(i,j+1).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}"/>`}
     if(S.tk){const n=sh.name==='Sine wave'?24:24,closed=sh.ang&&!sh.open&&!['helix'].includes(S.s);for(let i=0;i<(closed?n:n+1);i++){const p=X(sh.P(T*i/n,q));h+=`<circle class="tk" cx="${p[0]}" cy="${p[1]}" r="3.6"/>`}}
+    if(sh.extra){let wd='';for(const pl of sh.extra(t,q))wd+='M'+pl.map(P2).join('L');h+=`<path class="wr" d="${wd}"/>`}
     C=sh.P(t,q);D=sh.D(t,q);
     if(S.tg&&smax>0)arrow(C,D,.35*ext/smax,'ink','C′(t)');
   }
