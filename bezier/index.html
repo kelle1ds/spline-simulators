@@ -58,7 +58,7 @@
 <section class="band"><div class="in main">
   <div>
     <svg id="cv" aria-label="Control points and Bézier curve"></svg>
-    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="420"><output id="to">t = 0.42</output></div>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
     <p class="hint">Drag any point to reshape the curve. Raise degree adds a point without changing the curve; Split at t cuts it into two Bézier curves at the pink point.</p>
   </div>
   <div class="side">
@@ -87,7 +87,7 @@
   <div class="cx">
     <div>
       <svg id="db" aria-label="de Casteljau construction of the curve point"></svg>
-      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="420"><output id="to2">t = 0.42</output></div>
+      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
     </div>
     <div class="card">
       <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
@@ -195,7 +195,7 @@ const{bernstein,binom,deCasteljau,bezierPoint,split,elevate,hull,fmt,f3,layout}=
 const PAL=SplineCore.PALETTE;
 const MAXN=6;
 const $=id=>document.getElementById(id);
-const S={pts:layout(4),f:.42,hull:false,split:false,step:null,db:null,lvl:null};
+const S={pts:layout(4),f:0,hull:false,split:false,step:null,db:null,lvl:null};
 const H=[];
 const save=()=>{H.push(JSON.stringify({pts:S.pts}));if(H.length>80)H.shift()};
 const sb=s=>`<sub>${s}</sub>`;
