@@ -119,20 +119,6 @@
 </div></section>
 
 <section class="band alt"><div class="in">
-  <div class="hd2"><div><h2>Rational de Boor algorithm</h2><p>de Boor's corner cutting still works for a NURBS, but the cuts are made on the lifted points (w·x, w·y, w), not on the points you see. Each new point is divided by its own weight before it is drawn, which is why the cuts do not land at the fraction α along the visible legs.</p></div></div>
-  <div class="cx">
-    <div>
-      <svg id="db" aria-label="Rational de Boor construction of the curve point"></svg>
-      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
-    </div>
-    <div class="card">
-      <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
-      <div id="dex"></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="band"><div class="in">
   <div class="hd2"><div><h2>Cox–de Boor recursion, step by step</h2><p>The rational basis functions start life as ordinary B-spline basis functions. Degree 0 functions switch on one knot span each, and every higher column blends two neighbours from the column to its left. Only the triangle that grows out of the span holding t is ever non-zero; dashed cells are zero because t is outside their support. The last column is the one step a NURBS adds: multiply each N<sub>i,p</sub> by its point's weight and divide by the weighted sum to get R<sub>i,p</sub>.</p></div></div>
   <div class="cx">
     <div class="tw"><div id="tri"></div></div>
@@ -143,8 +129,8 @@
   </div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>de Boor's algorithm finds one point at a time; the explicit definition gives the whole curve at once. Every point is a weighted sum of the control points, with the rational basis functions R<sub>i,p</sub> just built by the recursion above as the weights. On every knot span each R<sub>i,p</sub> is one polynomial of degree p divided by another, so the curve's parametric equations x(t) and y(t) are a chain of rational pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points or weights.</p></div></div>
+<section class="band alt" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>The explicit definition gives the whole curve at once: every point is a weighted sum of the control points, with the rational basis functions R<sub>i,p</sub> just built by the recursion above as the weights. On every knot span each R<sub>i,p</sub> is one polynomial of degree p divided by another, so the curve's parametric equations x(t) and y(t) are a chain of rational pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points or weights.</p></div></div>
   <div class="peq">
     <div class="card">
       <h3>Explicit definition</h3>
@@ -160,6 +146,20 @@
     <div class="card">
       <h3 id="pqh">This curve</h3>
       <div id="pq"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <div class="hd2"><div><h2>Rational de Boor algorithm</h2><p>The same point C(t), found geometrically instead of from the equations above. de Boor's corner cutting still works for a NURBS, but the cuts are made on the lifted points (w·x, w·y, w), not on the points you see. Each new point is divided by its own weight before it is drawn, which is why the cuts do not land at the fraction α along the visible legs.</p></div></div>
+  <div class="cx">
+    <div>
+      <svg id="db" aria-label="Rational de Boor construction of the curve point"></svg>
+      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
+    </div>
+    <div class="card">
+      <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
+      <div id="dex"></div>
     </div>
   </div>
 </div></section>
