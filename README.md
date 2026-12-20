@@ -1,4 +1,4 @@
-# Spline simulators
+# Spline and Surface Simulators
 
 Free, interactive teaching tools for spline curves. Students drag control points and step through the algorithm behind every curve, one calculation at a time.
 
