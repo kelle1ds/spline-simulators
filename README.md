@@ -4,7 +4,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 
 | Simulator | Folder | Covers |
 |---|---|---|
-| Parametric curves | `parametric/` | Circle, ellipse, sine wave, wavy circle, helix, tapered helix, torus knots and torus wireframe in a 3D view; general and numeric parametric equations, tangent vectors, arc length, implicit forms, isoparms |
+| Parametric curves | `parametric/` | Circle, ellipse, sine wave, wavy circle, helix, tapered helix, spherical helix, torus knots and torus wireframe in a 3D view; general and numeric parametric equations, tangent vectors, arc length, implicit forms, isoparms |
 | Bézier curves | `bezier/` | Bernstein polynomials, de Casteljau algorithm, Bernstein recursion, splitting, degree elevation, convex hull |
 | B-splines | `bspline/` | Knot vectors, basis functions, Cox–de Boor recursion, de Boor algorithm, knot insertion, degree elevation, local control, NURBS weights |
 | NURBS | `nurbs/` | Weights, rational basis functions, homogeneous coordinates in 3D, conic sections, exact circles, rational de Boor algorithm, knot insertion |
