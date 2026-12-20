@@ -26,6 +26,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css?v=2">
+<style>
+.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
+.peq .card{position:static}
+.peq .eq{white-space:normal;line-height:2.2;overflow:visible}
+.peq .eq .tm{white-space:nowrap;display:inline-block}
+.peq h3{margin:0 0 6px}
+.peq h4{margin:14px 0 2px;font-size:15px}
+.peq .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}
+.peq .pc.on{border-left-color:var(--acc)}
+.peq .pc .eq{margin:0;line-height:2}
+.sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
+.sg small{font-size:11px}.sg b{font-size:22px;font-weight:400}
+</style>
 </head>
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
@@ -64,6 +77,27 @@
     <h3>Knot vector</h3>
     <p id="kv"></p>
     <p id="sp" class="hint"></p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>A B-spline curve is defined explicitly: every point is a weighted sum of the control points, with the basis functions N<sub>i,p</sub> as the weights. Each N<sub>i,p</sub> is a polynomial of degree p on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the curve above and changes as you drag its points.</p></div></div>
+  <div class="peq">
+    <div class="card">
+      <h3>Explicit definition</h3>
+      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) P<sub>i</sub>,</span> <span class="tm">u<sub>p</sub> ≤ t ≤ u<sub>m − p</sub></span></p>
+      <p class="eq">N<sub>i,0</sub>(t) = <span class="tm">1 if u<sub>i</sub> ≤ t &lt; u<sub>i+1</sub>,</span> <span class="tm">0 otherwise</span></p>
+      <p class="eq">N<sub>i,p</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+p</sub> − u<sub>i</sub></span></span> N<sub>i,p−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+p+1</sub> − t</span><span>u<sub>i+p+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,p−1</sub>(t)</span></p>
+      <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
+      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) y<sub>i</sub></span></p>
+      <div id="pqr" hidden><p>With NURBS weights w<sub>i</sub> the sum is divided by the weighted sum of the basis functions, so each piece is a ratio of two polynomials:</p>
+      <p class="eq">C(t) = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></p></div>
+      <p class="hint" id="pq0"></p>
+    </div>
+    <div class="card">
+      <h3 id="pqh">This curve</h3>
+      <div id="pq"></div>
+    </div>
   </div>
 </div></section>
 
@@ -313,6 +347,43 @@ const drawB=()=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight;
   grp.forEach(([v,js])=>{js.forEach((j,r)=>{h+=`<circle class="kn" cx="${X(v)}" cy="${ax-r*11}" r="5"/>`});
     if(X(v)-last>=36){h+=`<text class="ax" x="${X(v)}" y="${ax+20}" text-anchor="middle">${fmt(v)}</text>`;last=X(v)}});
   sv.innerHTML=h};
+/* ---------- parametric equations ---------- */
+// Basis functions on knot span j as power-series coefficients in t (index = power), by Cox–de Boor on polynomials.
+const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i===j?1:0]);
+  const lin=(P,c0,c1)=>{const r=Array(P.length+1).fill(0);P.forEach((c,k)=>{r[k]+=c0*c;r[k+1]+=c1*c});return r};
+  const add=(a,b)=>{const r=Array(Math.max(a.length,b.length)).fill(0);a.forEach((c,k)=>r[k]+=c);b.forEach((c,k)=>r[k]+=c);return r};
+  for(let k=1;k<=p;k++){const M=[];for(let i=0;i<m-k;i++){const a=U[i+k]-U[i],b=U[i+k+1]-U[i+1];
+      M.push(add(a?lin(N[i],-U[i]/a,1/a):[0],b?lin(N[i+1],U[i+k+1]/b,-1/b):[0]))}N=M}
+  return N};
+const pw=(b,k)=>k===0?'':k===1?` ${b}`:` ${b}<sup>${k}</sup>`;
+const polyH=a=>{let h='';a.forEach((c,j)=>{if(Math.abs(c)<5e-4)return;const neg=c<0;h+=(h?(neg?' − ':' + '):(neg?'−':''))+`<span class="tm">${f3(Math.abs(c))}${pw('t',j)}</span>`});return h||'0'};
+const drawP=()=>{if(!ok()){$('pq').innerHTML='<p class="hint">Add at least two control points.</p>';$('pq0').textContent='';$('pqr').hidden=true;return}
+  const g=G(),P=S.pts,cs=[P.map(q=>q[0]),P.map(q=>1-q[1])],rw=weighted(),w=P.map((_,i)=>Wt(i));
+  $('pqr').hidden=!S.nurbs;
+  const spans=[];for(let j=g.p;j<g.m-g.p;j++)if(g.U[j]<g.U[j+1])spans.push(j);
+  $('pqh').textContent=`This curve: degree ${g.p}, ${g.n+1} control points, ${spans.length} piece${spans.length>1?'s':''}`;
+  $('pq0').innerHTML=`For the curve above n = ${g.n} and p = ${g.p}, so the knot vector has n + p + 2 = ${g.m+1} knots, U = [ ${g.U.map(fmt).join(', ')} ], and the curve runs from u${sb(g.p)} = ${fmt(g.a)} to u${sb(g.m-g.p)} = ${fmt(g.b)}. Each piece uses only p + 1 = ${g.p+1} control points.`;
+  const comb=(N,v)=>{const r=Array(g.p+1).fill(0);N.forEach((c,i)=>c.forEach((a,k)=>{if(k<=g.p)r[k]+=a*v[i]}));return r};
+  const lo=g.s-g.p,act=Array.from({length:g.p+1},(_,k)=>lo+k).filter(i=>i>=0&&i<=g.n);
+  const nT=(i,v)=>`<span class="tm">${rw?f3(w[i])+' · ':''}<b style="color:${PAL[i]}">${f3(v)}</b> ${Nn(i,g.p)}(t)</span>`;
+  const basis=c=>act.map(i=>nT(i,cs[c][i])).join(' + ');
+  const wden=act.map(i=>`<span class="tm">${f3(w[i])} ${Nn(i,g.p)}(t)</span>`).join(' + ');
+  const end=j=>j===spans[spans.length-1]?']':')';
+  let h=`<div class="terms">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}${S.nurbs?`, w${sb(i)} = ${wFmt(w[i])}`:''}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div>`;
+  h+=`<h4>The piece that holds t = ${fmt(g.t)}: [${un(g.s)}, ${un(g.s+1)}${end(g.s)} = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}${end(g.s)}</h4>`;
+  h+=rw?`<p class="eq">x(t) = (${basis(0)}) / (${wden})</p><p class="eq">y(t) = (${basis(1)}) / (${wden})</p>`
+       :`<p class="eq">x(t) = ${basis(0)}</p><p class="eq">y(t) = ${basis(1)}</p>`;
+  h+=`<p class="hint" style="margin:0">Only ${Nn(act[0],g.p)} … ${Nn(act[act.length-1],g.p)} are non-zero on this span, so only P${sb(act[0])}–P${sb(act[act.length-1])} appear.</p>`;
+  h+=`<h4>Every piece, multiplied out into powers of t</h4>`;
+  spans.forEach(j=>{const N=polyN(g.U,g.p,j),X=comb(N,cs[0].map((v,i)=>w[i]*v)),Y=comb(N,cs[1].map((v,i)=>w[i]*v)),W=comb(N,w);
+    h+=`<div class="pc${j===g.s?' on':''}"><b>${fmt(g.U[j])} ≤ t ${end(j)===']'?'≤':'&lt;'} ${fmt(g.U[j+1])}</b>`;
+    h+=rw?`<p class="eq">x(t) = (${polyH(X)}) / (${polyH(W)})</p><p class="eq">y(t) = (${polyH(Y)}) / (${polyH(W)})</p>`
+         :`<p class="eq">x(t) = ${polyH(X)}</p><p class="eq">y(t) = ${polyH(Y)}</p>`;
+    h+='</div>'});
+  const C=pt(g.t,g.s);
+  h+=`<div class="terms"><div class="res"><span>At t = ${fmt(g.t)}: C(t) = (x(t), y(t))</span><b>${xyT(C)}</b></div></div>
+  <p class="hint" style="margin:0">The highlighted piece holds t. Coordinates run 0 to 1 across the canvas, with y measured upward, and are rounded to three decimals; power terms that round to zero are left out. Neighbouring pieces meet at the knots between them.</p>`;
+  $('pq').innerHTML=h};
 const groups=U=>{const r=[];U.forEach((v,j)=>{const l=r[r.length-1];if(l&&l[0]===v)l[1].push(j);else r.push([v,[j]])});return r};
 
 /* ---------- side panel ---------- */
@@ -508,7 +579,7 @@ const drawWt=()=>{$('nw').setAttribute('aria-pressed',String(S.nurbs));$('wts').
   const key=S.pts.length+'';
   if(key!==wKey){wKey=key;$('wsl').innerHTML=S.pts.map((_,i)=>`<div class="ws"><i style="background:${PAL[i]}"></i><label for="w${i}">P${sb(i)}</label><input type="range" id="w${i}" data-i="${i}" min="-100" max="100" step="1" style="accent-color:${PAL[i]}" aria-label="Weight of P${i}"><output id="wo${i}"></output></div>`).join('')||'<p class="hint">No points yet.</p>'}
   S.pts.forEach((_,i)=>{const e=$('w'+i);if(!e)return;if(document.activeElement!==e)e.value=w2v(S.w[i]);$('wo'+i).textContent=wFmt(S.w[i])})};
-const draw=()=>{fix();drawUI();drawWt();drawC();drawB();drawW();drawD();drawI();drawE();drawX()};
+const draw=()=>{fix();drawUI();drawWt();drawC();drawB();drawW();drawP();drawD();drawI();drawE();drawX()};
 
 /* curve interaction */
 let drag=null;
