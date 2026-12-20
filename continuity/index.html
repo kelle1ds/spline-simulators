@@ -164,15 +164,15 @@
     </article>
     <article>
       <h3>Reading zebra stripes</h3>
-      <p><b>Set up:</b> Zebra, 12 stripes. Press Reset layout and choose G3. Then step down one level at a time; choosing a lower level does not move any points, so after each step drag the point it frees: at G2 drag Q<sub>3</sub>, at G1 drag Q<sub>2</sub>, at G0 drag Q<sub>1</sub> off the tangent line.</p>
+      <p><b>Set up:</b> Zebra, 12 stripes. Press Reset layout and choose G3. Then step down one level at a time; choosing a lower level does not move any points, so after each step drag the point it frees: at G2 drag Q<sub>3</sub> up towards the top of the curve view, at G1 drag Q<sub>2</sub>, at G0 drag Q<sub>1</sub> off the tangent line.</p>
       <p><b>Ask:</b> Before each drag, predict what the stripes will do at the seam. Which levels can you tell apart by eye, and which is hardest?</p>
       <details><summary>Answer</summary><p>G0: the stripes break and jump sideways, because the surface normal jumps. G1: they meet but turn a sharp corner, because the normal is continuous but its rate of change (curvature) jumps. G2: no corner, but the stripes bend differently on each side. G3: they flow through evenly. G2 and G3 are the hardest to tell apart; try more stripes, a larger stripe angle or a little Turn.</p></details>
     </article>
     <article>
       <h3>Distorted reflections</h3>
-      <p><b>Set up:</b> Mirror sphere, Seam line on. Press Reset layout and choose G3. Then step down one level at a time; choosing a lower level does not move any points, so after each step drag the point it frees in the curve view and watch the ball: at G2 drag Q<sub>3</sub>, at G1 drag Q<sub>2</sub>, at G0 drag Q<sub>1</sub> off the tangent line.</p>
+      <p><b>Set up:</b> Mirror sphere, Seam line on. Press Reset layout and choose G3. Then step down one level at a time; choosing a lower level does not move any points, so after each step drag the point it frees in the curve view and watch the ball: at G2 drag Q<sub>3</sub> up towards the top of the curve view, at G1 drag Q<sub>2</sub>, at G0 drag Q<sub>1</sub> off the tangent line.</p>
       <p><b>Ask:</b> At which level does the ball's reflection first tear, and at which does it first kink? Which part of the surface decides where the reflection appears, and which decides how big it looks? Why do you usually see two balls?</p>
-      <details><summary>Answer</summary><p>Where a reflection appears is set by the surface normal; how stretched or squeezed it looks is set by the curvature. G0: the normal jumps, so the reflection tears and shifts. G1: the normal is continuous, so there is no tear, but the curvature jumps, so the magnification changes suddenly and the grid lines kink. Dragging Q<sub>2</sub> changes curvature on B's side only, so only that half of the ball stretches. G2: the curvature matches, so the kink goes, but the rate of change of curvature still jumps and the reflection can bend or fold near the seam. G3 removes that too. The two balls come from curve A's S-bend: each bend of an S-shaped mirror makes its own image. This is why car designers check reflections across body panels: a seam that is only G1 makes a reflected streetlight or window frame visibly kink.</p></details>
+      <details><summary>Answer</summary><p>Where a reflection appears is set by the surface normal; how stretched or squeezed it looks is set by the curvature. G0: the normal jumps, so the reflection tears and shifts. G1: the normal is continuous, so there is no tear, but the curvature jumps, so the magnification changes suddenly and the grid lines kink. Dragging Q<sub>2</sub> changes curvature on B's side only, so only that half of the ball stretches. G2: the curvature matches, so the kink goes, but the rate of change of curvature still jumps. Dragging Q<sub>3</sub> up makes B's curvature change so fast that it soon passes through zero, and the reflection folds into a mirror image just on B's side of the seam while A's side stays calm. G3 removes that too. The two balls come from curve A's S-bend: each bend of an S-shaped mirror makes its own image. This is why car designers check reflections across body panels: a seam that is only G1 makes a reflected streetlight or window frame visibly kink.</p></details>
     </article>
     <article>
       <h3>Kink or smooth?</h3>
@@ -420,7 +420,7 @@ const zCamera=()=>{const jA=SM.jA,J=p3(jA,0),nA=n3(jA),tA=[nA[1],-nA[0],0],side=
   az=Z.az*Math.PI/180,el=Z.el*Math.PI/180,dir=v3.a(v3.m(v3.a(v3.m(side,Math.cos(az)),v3.m(tA,Math.sin(az))),Math.cos(el)),[0,0,Math.sin(el)]),
   eye=v3.a(J,v3.m(dir,Z.dist)),pn=v3.n(v3.s(eye,J)),zp=v3.n(v3.s([0,0,1],v3.m(pn,pn[2]))),xp=v3.x(zp,pn),
   an=Z.ang*Math.PI/180,axis=v3.a(v3.m(zp,Math.cos(an)),v3.m(xp,Math.sin(an)));
-  rd=[pn[0],pn[1],-pn[2]],sc=v3.a(J,v3.m(rd,1.6*Z.dist),v3.m(xp,.25*Z.dist)),sr=.6*Z.dist;
+  rd=[pn[0],pn[1],-pn[2]],sc=v3.a(J,v3.m(rd,3*Z.dist),v3.m(xp,.48*Z.dist)),sr=1.125*Z.dist;
   return{J,eye,axis,pn,xp,zp,sc,sr}};
 // The stripe value f at a surface point, the same formula as the shader (used to test the seam).
 const zebraF=(g,z,cam=zCamera())=>{let n=n3(g);const v=v3.n(v3.s(p3(g,z),cam.eye));if(v3.d(n,v)>0)n=v3.m(n,-1);const r=v3.s(v,v3.m(n,2*v3.d(v,n))),P=p3(g,z),den=v3.d(r,cam.pn);if(den<=1e-6)return NaN;
@@ -434,8 +434,8 @@ uniform vec3 uE;uniform vec3 uA;uniform vec3 uPn;uniform vec3 uXp;uniform vec3 u
 const float PI=3.14159265;
 vec3 ball(vec3 o,vec3 r){vec3 oc=o-uC;float b=dot(r,oc);float c=dot(oc,oc)-uR*uR;float h=b*b-c;
  if(h>0.0){float t=-b-sqrt(h);if(t>0.0){vec3 m=normalize(oc+r*t);float lat=asin(clamp(m.z,-1.0,1.0));float lon=atan(dot(m,uXp),dot(m,uPn));
-  float seg=floor((lon+PI)/(2.0*PI)*8.0);float k=mod(seg,4.0);vec3 c4=k<0.5?vec3(0.86,0.16,0.18):k<1.5?vec3(0.98,0.97,0.94):k<2.5?vec3(0.18,0.38,0.86):vec3(0.98,0.80,0.15);
-  float gl=abs(fract(lat/(PI/8.0)+0.5)-0.5);float gn=abs(fract((lon+PI)/(2.0*PI)*8.0+0.5)-0.5);float line=1.0-smoothstep(0.03,0.06,min(gl,gn*cos(lat)));
+  float seg=floor((lon+PI)/(2.0*PI)*12.0);float k=mod(seg,4.0);vec3 c4=k<0.5?vec3(0.86,0.16,0.18):k<1.5?vec3(0.98,0.97,0.94):k<2.5?vec3(0.18,0.38,0.86):vec3(0.98,0.80,0.15);
+  float gl=abs(fract(lat/(PI/12.0)+0.5)-0.5);float gn=abs(fract((lon+PI)/(2.0*PI)*12.0+0.5)-0.5);float line=1.0-smoothstep(0.04,0.08,min(gl,gn*cos(lat)));
   vec3 L=normalize(uPn+vec3(0.0,0.0,0.8));return mix(c4,vec3(0.07),line)*(0.45+0.55*max(dot(m,L),0.0));}}
  if(r.z>0.0)return mix(vec3(0.80,0.88,0.97),vec3(0.36,0.55,0.86),pow(r.z,0.6));
  return mix(vec3(0.34,0.30,0.27),vec3(0.16,0.14,0.13),pow(-r.z,0.6));}
