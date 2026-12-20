@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parametric curve simulator</title>
-<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a helix, a tapered (conical) helix, a spherical helix, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
-<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, helix, tapered helix, spherical helix, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
+<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a helix, a tapered (conical) helix, a conical spiral, a spherical helix, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, helix, tapered helix, conical spiral, spherical helix, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/parametric/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Parametric curve simulator">
-<meta property="og:description" content="Circles, ellipses, sine waves, helices (including a spherical helix), torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
+<meta property="og:description" content="Circles, ellipses, sine waves, helices (including a conical spiral and a spherical helix), torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/parametric/">
 <meta property="og:image" content="https://spline-simulator.com/parametric/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -59,7 +59,7 @@
   <h1>Parametric curve simulator</h1>
   <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. The torus is drawn as a single wire: a helix that follows the path of a circle, winding round the surface of a torus. A torus knot is another single curve wound round a torus.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="helix">Helix</button><button data-s="taper">Tapered helix</button><button data-s="sphere">Spherical helix</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
+    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="helix">Helix</button><button data-s="taper">Tapered helix</button><button data-s="cone">Conical spiral</button><button data-s="sphere">Spherical helix</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
     <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div></div>
     <div class="grp"><span class="lab">Show</span><div class="row"><button id="tk" aria-pressed="true">Equal steps in t</button><button id="tg" aria-pressed="true">Tangent vector</button></div></div>
   </div>
@@ -149,6 +149,12 @@
       <p><b>Set up:</b> Torus, 16 coils, R = 2, r = 0.6. Play it from the Top view, then the Front view. Then open Torus knot with p = 1, q = 16 and the same radii.</p>
       <p><b>Ask:</b> How close to the z-axis does the wire come, and how far from it does it go? How many times does it go up and down? Why does it join up at t = 1? How does it compare with the torus knot?</p>
       <details><summary>Answer</summary><p>The distance from the z-axis is ρ(t) = R + r cos(16 × 360 × t), which swings between R − r = 1.4 and R + r = 2.6, while z = r sin(16 × 360 × t) goes up and down 16 times between ±0.6. At t = 1 both angles, 360° and 16 × 360°, are whole turns, so the wire is back where it started. The torus knot with p = 1, q = 16 has exactly the same equations: going round the axis only once means the coil is not knotted.</p></details>
+    </article>
+    <article>
+      <h3>A spiral on a cone</h3>
+      <p><b>Set up:</b> Conical spiral, R = 2.5, H = 3, 6 turns. Look at it in the Top view, then the Front view.</p>
+      <p><b>Ask:</b> In the Top view, how far apart are the turns? On what surface does the curve lie, and what is its half-angle? How is this different from the tapered helix?</p>
+      <details><summary>Answer</summary><p>Each turn takes t = 1/6, and ρ = 2.5 × t grows by 2.5 / 6 ≈ 0.417 in that time, so the turns are equally spaced 0.417 apart: from above it is an Archimedean spiral. Because ρ / z = R / H = 2.5 / 3 at every t, the curve lies on the cone x² + y² = (2.5 / 3)² z², with half-angle tan⁻¹(2.5 / 3) ≈ 39.8°. The Front view shows the cone's straight sides meeting at the tip. A tapered helix with start radius 0 makes the same kind of curve, but there the cone is set by the radii and the pitch; here it is set directly by its radius R and height H, and the spiral always starts at the tip.</p></details>
     </article>
     <article>
       <h3>A helix on a sphere</h3>
@@ -269,6 +275,17 @@ taper:{name:'Tapered helix',view:'iso',ang:true,
   num:q=>{const k=q.r1-q.r0;return[`ρ(t) = ${nm(q.r0)} ${k<0?'−':'+'} ${nm(abs(k))} × t`,`x(t) = ρ(t) cos(${rev(q.N)})`,`y(t) = ρ(t) sin(${rev(q.N)})`,`z(t) = ${nm(q.N*q.h)} × t`]},
   ev:(t,q,C)=>{const k=q.r1-q.r0,r=q.r0+k*t,T=n3(t),a=dg(360*q.N*t);return[`ρ(${T}) = ${nm(q.r0)} ${k<0?'−':'+'} ${nm(abs(k))} × ${T} = ${n3(r)}`,`x(${T}) = ${n3(r)} cos(${rev(q.N,T)}) = ${n3(r)} cos ${a} = ${n3(C[0])}`,`y(${T}) = ${n3(r)} sin(${rev(q.N,T)}) = ${n3(r)} sin ${a} = ${n3(C[1])}`,`z(${T}) = ${nm(q.N*q.h)} × ${T} = ${n3(C[2])}`]},
   fact:(t,q,C,L)=>`<p>ρ and z both change linearly with t, so the radius changes linearly with height: the curve lies on a ${abs(q.r1-q.r0)<1e-9?'cylinder (equal radii make an ordinary helix)':'cone'}.</p><p>Radius now: ρ = ${f3(sqrt(C[0]**2+C[1]**2))}; height z = ${f3(C[2])}.</p><p>Length measured along the curve: ${f3(L.len)}.</p>`},
+cone:{name:'Conical spiral',view:'iso',ang:true,open:true,
+  prm:[['R','Cone radius R',.5,3,.1,2.5],['H','Cone height H',.5,5,.1,3],['N','Turns N',1,12,1,6]],
+  T:()=>1,
+  P:(t,q)=>{const a=TAU*q.N*t;return[q.R*t*cos(a),q.R*t*sin(a),q.H*t]},
+  D:(t,q)=>{const a=TAU*q.N*t,w=TAU*q.N*q.R*t;return[q.R*cos(a)-w*sin(a),q.R*sin(a)+w*cos(a),q.H]},
+  gen:['ρ(t) = R × t','x(t) = ρ(t) cos(N × 360 × t)','y(t) = ρ(t) sin(N × 360 × t)','z(t) = H × t'],dom:'0 ≤ t ≤ 1, &ensp;N = number of turns',
+  dgen:'C′(t) = (R cos(N × 360 × t) − 2πN R t sin(N × 360 × t), &ensp;R sin(N × 360 × t) + 2πN R t cos(N × 360 × t), &ensp;H)',imp:'x² + y² = (R / H)² z² &ensp;(the cone it lies on)',
+  about:'A spiral that starts at the tip of a cone and winds outwards and upwards to its rim. The distance from the axis, ρ = R × t, grows in step with the height, z = H × t, so every point lies on the cone with radius R at height H. Seen from above, it is an Archimedean spiral.',
+  num:q=>[`ρ(t) = ${nm(q.R)} × t`,`x(t) = ρ(t) cos(${rev(q.N)})`,`y(t) = ρ(t) sin(${rev(q.N)})`,`z(t) = ${nm(q.H)} × t`],
+  ev:(t,q,C)=>{const T=n3(t),a=dg(360*q.N*t),r=q.R*t;return[`ρ(${T}) = ${nm(q.R)} × ${T} = ${n3(r)}`,`x(${T}) = ${n3(r)} cos(${rev(q.N,T)}) = ${n3(r)} cos ${a} = ${n3(C[0])}`,`y(${T}) = ${n3(r)} sin(${rev(q.N,T)}) = ${n3(r)} sin ${a} = ${n3(C[1])}`,`z(${T}) = ${nm(q.H)} × ${T} = ${n3(C[2])}`]},
+  fact:(t,q,C,L)=>`<p>It lies on the cone x² + y² = (R / H)² z². Here x² + y² = ${f3(C[0]**2+C[1]**2)}, and (R / H)² z² = ${f3((q.R/q.H)**2*C[2]**2)}. The cone's half-angle is tan⁻¹(R / H) = ${dg(Math.atan(q.R/q.H)*180/PI)}.</p><p>Each turn takes t = 1/N = ${f3(1/q.N)} and moves ${f3(q.R/q.N)} further from the axis and ${f3(q.H/q.N)} higher, so from above the turns are equally spaced: an Archimedean spiral.</p><p>The speed √(R² + H² + (2πN R t)²) grows from ${f3(L.smin)} at the tip to ${f3(L.smax)} at the rim. Length measured along the curve: ${f3(L.len)}.</p>`},
 sphere:{name:'Spherical helix',view:'iso',ang:true,open:true,
   prm:[['R','Sphere radius R',.5,3,.1,2],['N','Turns N',1,20,1,8]],
   T:()=>1,
