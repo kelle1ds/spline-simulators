@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surface simulator: Bézier patches, B-spline surfaces and continuity</title>
+<meta name="claude:search" content="An interactive 3D surface simulator: bicubic Bézier patches and a cubic B-spline surface. Students drag control points in a WebGL view, join two patches with G0, G1, C1 or G2 continuity across their shared edge, and judge the seam with zebra stripes, a curvature colour map (mean or Gaussian curvature) and a cross-section curvature graph. Shows how a tensor-product surface point is built from its control net. Includes classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive surface simulator: drag the control points of Bézier patches and B-spline surfaces in 3D, join two patches with G0, G1, C1 or G2 continuity, and check the seam with zebra stripes, curvature maps and a cross-section graph. With classroom exercises.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/surfaces/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Surface simulator: Bézier patches, B-spline surfaces and continuity">
+<meta property="og:description" content="Drag control points in 3D, join two Bézier patches with G0, G1, C1 or G2 continuity, and check the seam with zebra stripes and curvature maps. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/surfaces/">
+<meta property="og:image" content="https://spline-simulator.com/surfaces/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two Bézier patches with zebra stripes crossing their seam">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Surface simulator">
+<meta name="twitter:description" content="Bézier patches and B-spline surfaces in 3D, with G0 to G2 seams, zebra stripes and curvature maps.">
+<meta name="twitter:image" content="https://spline-simulator.com/surfaces/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+<style>
+#sc{width:100%;height:clamp(320px,min(62vh,80vw + 120px),620px);display:block;background:#0b1f4b;border-radius:14px;touch-action:none;user-select:none}
+#kg{width:100%;height:240px;display:block;touch-action:none;user-select:none}
+.cb{fill:none;stroke-width:2.5;stroke-linecap:round}
+.sd{display:grid;gap:12px}
+.sd .lab2{font-size:14px;color:var(--mute)}
+.sd .ws{grid-template-columns:96px minmax(0,1fr) 50px}
+.sd .ws.off{opacity:.35}
+.ck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0 4px}
+.ck div{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font:700 15px "Red Hat Display",system-ui,sans-serif}
+.ck div small{display:block;font:500 12px "Red Hat Text",system-ui,sans-serif;color:var(--mute)}
+.ck .y{border-color:#13a89e;background:color-mix(in srgb,#13a89e 14%,transparent)}
+.ck .y small{color:inherit}
+.ck .n{opacity:.55}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.cbar{height:12px;border-radius:6px;background:linear-gradient(90deg,#2f5fd0,#fff,#d8463b);margin:2px 0 0}
+.cbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.lvx{display:grid;gap:12px}
+.lvx>div{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--bg)}
+.lvx h3{margin:0 0 6px}
+.lvx .eq{font-size:16px;line-height:2;white-space:normal}
+.side .terms{margin:4px 0 6px}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline simulators</a>
+  <div class="lk"><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/" aria-current="page">Surfaces</a></div>
+</div></nav>
+<header class="band"><div class="in">
+  <h1>Surface simulator</h1>
+  <p>A surface patch is a curve of curves: a 4 × 4 grid of control points makes a bicubic Bézier patch. Join two patches (A, blue, and B, orange) along a shared edge, choose how smooth the seam must be, and drag the points. Then judge the seam the way car designers do: with zebra stripes and curvature maps.</p>
+  <div class="bar">
+    <div class="grp"><span class="lab">Surface</span><div class="row" id="md"><button data-m="two">Two Bézier patches</button><button data-m="bsp">B-spline surface</button></div></div>
+    <div class="grp"><span class="lab">Continuity at the seam</span><div class="row" id="lv"><button data-v="none">None</button><button data-v="G0">G0</button><button data-v="G1">G1</button><button data-v="C1">C1</button><button data-v="G2">G2</button></div></div>
+    <div class="grp"><span class="lab">Show</span><div class="row"><button id="sn" aria-pressed="true">Control net</button><button id="si" aria-pressed="true">Iso lines</button><button id="ss" aria-pressed="true">Seam lines</button></div></div>
+    <div class="grp"><span class="lab">Dragging a point moves it</span><div class="row" id="mv"><button data-v="z">Up and down</button><button data-v="xy">Sideways</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <canvas id="sc" aria-label="The surface patches in 3D with their control points"></canvas>
+    <p class="hint" id="smsg" hidden>This browser cannot draw WebGL, so the 3D view is not available here.</p>
+    <div class="key" id="key"></div>
+    <p class="hint" id="lvh"></p>
+  </div>
+  <div class="side sd">
+    <div class="grp"><span class="lab2">View</span><div class="row" id="vw"><button data-v="0">Zebra</button><button data-v="1">Shaded</button><button data-v="2">Curvature</button></div></div>
+    <div class="ws" id="wk"><label for="zk">Stripes</label><input id="zk" type="range" min="10" max="80" step="2"><output id="zko"></output></div>
+    <div class="ws" id="wa"><label for="za">Stripe angle</label><input id="za" type="range" min="0" max="180" step="1"><output id="zao"></output></div>
+    <div class="grp" id="wc"><div class="row" id="ckind"><button data-v="H">Mean</button><button data-v="K">Gaussian</button></div>
+      <div class="ws" style="margin-top:6px"><label for="cs">Colour scale</label><input id="cs" type="range" min="0" max="100" step="1"><output id="cso"></output></div>
+      <div class="cbar"></div><div class="cbl"><span id="cbn"></span><span>0</span><span id="cbp"></span></div></div>
+    <div class="ws"><label for="cd">Distance</label><input id="cd" type="range" min="1.6" max="7" step="0.05"><output id="cdo"></output></div>
+    <div class="row"><button id="cr">Reset camera</button></div>
+    <div id="bsw"><hr style="margin:6px 0 12px"><h3>Shape values</h3>
+      <p class="hint" style="margin:0 0 8px">β<sub>1</sub> sets how fast B leaves the seam compared with A; β<sub>2</sub> bends B's second column without breaking G2.</p>
+      <div class="ws" id="wb1"><label for="b1">β<sub>1</sub></label><input id="b1" type="range" min="0.3" max="3" step="0.05"><output id="b1o"></output></div>
+      <div class="ws" id="wb2"><label for="b2">β<sub>2</sub></label><input id="b2" type="range" min="-4" max="4" step="0.1"><output id="b2o"></output></div></div>
+    <hr style="margin:6px 0">
+    <h3 style="margin:0">Along the seam</h3>
+    <div class="terms" id="jt"></div>
+    <h3 style="margin:0">Conditions that hold</h3>
+    <div class="ck" id="ck"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Curvature across the seam</h2><p>A cross-section runs across the surface at height v (the pink line in the 3D view). The graph shows the surface's curvature along it, κ<sub>n</sub> in the u direction, against arc length; dashed lines are seams. G1 lets the curvature <b>jump</b>, G2 joins it, and the graph usually still has a <b>kink</b>, just as for curves.</p></div>
+    <div class="row"><button id="sec" aria-pressed="true">Show cross-section</button></div></div>
+  <div class="ws" style="grid-template-columns:120px minmax(0,1fr) 54px;max-width:620px;margin-bottom:8px"><label for="sv">Section at v</label><input id="sv" type="range" min="0" max="1" step="0.01"><output id="svo"></output></div>
+  <svg id="kg" aria-label="Graph of surface curvature along a cross-section"></svg>
+</div></section>
+
+<section class="band alt"><div class="in cx">
+  <div>
+    <h2>How a point is built</h2>
+    <p>A tensor-product patch is built from curves you already know. Fix u: each row of four control points (P<sub>0j</sub> … P<sub>3j</sub>) is a Bézier curve, and evaluating the four row curves at u gives four new points R<sub>0</sub> … R<sub>3</sub> (purple). Those four points are the control points of a curve running the other way, and that curve lies on the surface: it is the iso line at this u (yellow). Evaluating it at v gives the surface point.</p>
+    <p class="eq">S(u, v) = Σ<sub>i</sub> Σ<sub>j</sub> B<sub>i</sub>(u) B<sub>j</sub>(v) P<sub>ij</sub> = Σ<sub>j</sub> B<sub>j</sub>(v) R<sub>j</sub>(u)</p>
+    <p>Doing the columns first gives the same point, because the sum can be taken in either order. Only the four corner points lie on the surface; the twelve edge points shape the four boundary curves, and the four inner points shape the inside.</p>
+    <div class="row"><button id="bp" aria-pressed="false">Build a point</button></div>
+    <div class="ws" style="grid-template-columns:60px minmax(0,1fr) 54px;margin-top:10px"><label for="bu">u</label><input id="bu" type="range" min="0" max="1" step="0.01"><output id="buo"></output></div>
+    <div class="ws" style="grid-template-columns:60px minmax(0,1fr) 54px"><label for="bv">v</label><input id="bv" type="range" min="0" max="1" step="0.01"><output id="bvo"></output></div>
+    <p class="hint" id="bph"></p>
+  </div>
+  <div>
+    <h2>How the seam is enforced</h2>
+    <p>Each row of control points crosses the seam, so each row is a pair of cubic curves meeting at a joint. Making every row join with the same rule (and the same β values) makes the whole seam join. The simulator uses the simplest form, with one β<sub>1</sub> and one β<sub>2</sub> for the whole seam. Points are A<sub>ij</sub> and B<sub>ij</sub>, with i counting columns across the seam (i = 0 to 3) and j counting rows.</p>
+    <div class="lvx" id="eqs">
+      <div><h3>G0: a shared edge</h3><p class="eq">B<sub>0j</sub> = A<sub>3j</sub> for every row j</p></div>
+      <div><h3>G1: a shared tangent plane</h3><p class="eq">B<sub>1j</sub> = A<sub>3j</sub> + β<sub>1</sub>(A<sub>3j</sub> − A<sub>2j</sub>)</p><p style="margin:0">Each row's first leg continues the last leg of A. C1 is the case β<sub>1</sub> = 1, where B<sub>1j</sub> is the mirror of A<sub>2j</sub> through the seam. In general G1 only needs B's cross-seam derivative to lie in A's tangent plane: any mix α(v)·A<sub>u</sub> + γ(v)·A<sub>v</sub> with α &gt; 0.</p></div>
+      <div><h3>G2: matching curvature</h3><p class="eq">B<sub>2j</sub> = 2B<sub>1j</sub> − B<sub>0j</sub> + β<sub>1</sub><sup>2</sup>(A<sub>3j</sub> − 2A<sub>2j</sub> + A<sub>1j</sub>) + (β<sub>2</sub>/2)(A<sub>3j</sub> − A<sub>2j</sub>)</p><p style="margin:0">This is B″ = β<sub>1</sub><sup>2</sup>A″ + β<sub>2</sub>A′ for every row, the curve rule from the <a href="../continuity/">continuity simulator</a>. A bicubic patch has four columns, so G2 locks three of B's and leaves only the far column free.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Each exercise says how to set the simulator up; answers are hidden until a student opens them. Students who have used the curve simulators will recognise every idea here, one dimension up.</p></div></div>
+  <div class="use">
+    <div><h3>Lecture demo</h3><p>Start with Build a point to show that a patch is a curve of curves. Then switch to Zebra, step the seam from G0 to G2, and drag the point each level frees.</p></div>
+    <div><h3>Lab</h3><p>Pairs work through the exercises below, writing a prediction before they touch the simulator and explaining any mismatch.</p></div>
+    <div><h3>Bridge to design</h3><p>Finish with the curvature map and the B-spline surface, and ask why "Class-A" car surfaces are judged by reflections rather than by numbers.</p></div>
+  </div>
+  <div class="ex">
+    <article>
+      <h3>Sixteen points, four on the surface</h3>
+      <p><b>Set up:</b> Two Bézier patches, None, Shaded, control net on. Drag one corner point, one edge point and one inner point of patch A.</p>
+      <p><b>Ask:</b> Which control points does the surface pass through? What does each kind of point control?</p>
+      <details><summary>Answer</summary><p>Only the four corners lie on the surface. Each edge of the patch is the Bézier curve of the four control points along that edge, so the twelve boundary points shape the boundary curves. The four inner points never touch the surface; they pull its inside, like the middle points of a cubic curve.</p></details>
+    </article>
+    <article>
+      <h3>A curve of curves</h3>
+      <p><b>Set up:</b> Build a point on. Move the u slider, then the v slider.</p>
+      <p><b>Ask:</b> What do the purple points do as u changes? Why does the yellow curve lie exactly on the surface?</p>
+      <details><summary>Answer</summary><p>Each purple point R<sub>j</sub> travels along the Bézier curve of row j. For a fixed u, the surface points S(u, v) = Σ B<sub>j</sub>(v) R<sub>j</sub> form a cubic Bézier curve with control points R<sub>0</sub> … R<sub>3</sub>, so the yellow curve is the iso line u = constant. Like the inner control points of a curve, R<sub>1</sub> and R<sub>2</sub> usually lie off the surface.</p></details>
+    </article>
+    <article>
+      <h3>A whole column at a time</h3>
+      <p><b>Set up:</b> G1, control net on. Drag a point in the third column of A (the column next to the seam's column).</p>
+      <p><b>Ask:</b> Which point of B moves with it, and along which line? Why does G1 lock a whole column of B and not a single point?</p>
+      <details><summary>Answer</summary><p>The matching point in B's second column moves, staying on the line through A<sub>2j</sub> and A<sub>3j</sub>, so the two legs either side of the seam stay in line. Every row is a pair of curves joined at the seam, and every row needs its own G1 joint, so G1 fixes one point per row: a whole column. Together the rows give a shared tangent plane all along the seam.</p></details>
+    </article>
+    <article>
+      <h3>Reading zebra stripes on a surface</h3>
+      <p><b>Set up:</b> Zebra. Press Reset layout and choose G2. Then step down one level at a time; choosing a lower level does not move any points, so after each step drag a point it frees: at G1 drag a point in B's third column up or down, at G0 drag a point in B's second column, at None drag a point in B's first column.</p>
+      <p><b>Ask:</b> Before each drag, predict what the stripes will do at the cyan seam line. Which levels can you tell apart by eye?</p>
+      <details><summary>Answer</summary><p>None: the patches come apart and the stripes break. G0: the edge is shared but the stripes jump sideways, because the surface normal jumps. G1: the stripes meet but turn a corner, because the normal is continuous but the curvature jumps. G2: no corner; the stripes bend differently on each side, which is hard to see. Try more stripes and turn the camera.</p></details>
+    </article>
+    <article>
+      <h3>The curvature map</h3>
+      <p><b>Set up:</b> Curvature, Mean. Press Reset layout and choose G1. Then choose G2, and finally switch to the B-spline surface.</p>
+      <p><b>Ask:</b> What happens to the colours and the contour lines at the seam? Is a G2 or C2 seam perfectly smooth in curvature?</p>
+      <details><summary>Answer</summary><p>At G1 the colour jumps at the seam: the curvature is discontinuous. At G2 the colours match, but the contour lines usually kink at the seam, because the rate of change of curvature still jumps. The cubic B-spline surface is C2 at its knot lines, which gives matching colours too, but its contour lines can kink there too: C2 gives G2, not G3. This is the surface version of the kink in the curvature graph of a cubic B-spline.</p></details>
+    </article>
+    <article>
+      <h3>Jump or kink?</h3>
+      <p><b>Set up:</b> Cross-section on. G1, then G2. Move the section slider.</p>
+      <p><b>Ask:</b> What does the curvature graph do at the dashed line? Does the answer change for different sections?</p>
+      <details><summary>Answer</summary><p>At G1 the graph jumps at the seam for almost every section; at G2 the two pieces meet but form a corner. The seam has to hold for every v, which is why the conditions apply to every row of control points and not just one.</p></details>
+    </article>
+    <article>
+      <h3>Local control on a B-spline surface</h3>
+      <p><b>Set up:</b> B-spline surface, Shaded, seam lines on. It has 7 columns of control points and 4 patches. Drag a point in the first column, then the second, third and fourth.</p>
+      <p><b>Ask:</b> How many patches change each time? What is the most a single point can change?</p>
+      <details><summary>Answer</summary><p>One, two, three and four patches. A cubic B-spline basis function is non-zero over at most four knot spans (degree + 1), so one control point moves at most four patches across; near a clamped end its support is cut short. Across the other direction this surface has one span, so every point affects the full height.</p></details>
+    </article>
+    <article>
+      <h3>Why seams are free on a B-spline surface</h3>
+      <p><b>Set up:</b> B-spline surface, Zebra and then Curvature. Drag any points you like.</p>
+      <p><b>Ask:</b> Can you break the stripes at the cyan knot lines? Which conditions in the checklist hold, and why don't you need any constraints?</p>
+      <details><summary>Answer</summary><p>No: the stripes stay unbroken and without corners whatever you do, and G0, G1, C1, G2 and C2 all hold. The patches share control points through the B-spline basis, which is C2 at simple knots of a cubic, so the continuity is built in. Joining separate Bézier patches needs the column-locking rules; a B-spline surface gets them for free, and that is one reason CAD systems use B-splines and NURBS.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>Tensor product</h3><p>A patch is a curve of curves: S(u, v) = Σ Σ B<sub>i</sub>(u) B<sub>j</sub>(v) P<sub>ij</sub>. Only the corner points lie on it.</p></div>
+  <div><h3>G0: shared edge</h3><p>The two patches share their boundary curve. The surface may still fold along it.</p></div>
+  <div><h3>G1: tangent plane</h3><p>The tangent planes, and so the normals, match along the seam. Reflections meet but turn a corner.</p></div>
+  <div><h3>G2: curvature</h3><p>The curvature in every direction matches. Reflections flow across without a corner.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The methods in this simulator are described in the following sources.</p>
+  <ul id="rlist">
+    <li>Bézier, P. (1986). <i>The mathematical basis of the UNISURF CAD system</i>. Butterworths.</li>
+    <li>Boehm, W. (1980). Inserting new knots into B-spline curves. <i>Computer-Aided Design, 12</i>(4), 199–201. <a href="https://doi.org/10.1016/0010-4485(80)90154-2">https://doi.org/10.1016/0010-4485(80)90154-2</a></li>
+    <li>do Carmo, M. P. (1976). <i>Differential geometry of curves and surfaces</i>. Prentice-Hall.</li>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann.</li>
+    <li>Hoschek, J., &amp; Lasser, D. (1993). <i>Fundamentals of computer aided geometric design</i>. A K Peters.</li>
+    <li>Klass, R. (1980). Correction of local surface irregularities using reflection lines. <i>Computer-Aided Design, 12</i>(2), 73–77. <a href="https://doi.org/10.1016/0010-4485(80)90447-9">https://doi.org/10.1016/0010-4485(80)90447-9</a></li>
+    <li>Peters, J. (2002). Geometric continuity. In G. Farin, J. Hoschek, &amp; M.-S. Kim (Eds.), <i>Handbook of computer aided geometric design</i> (pp. 193–227). Elsevier.</li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+  <p class="cr ai" style="margin-top:.4em;border:0;padding-top:0">The code and text for this site were generated by Claude, an AI model made by Anthropic, under David Kelley's direction.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=2"></script>
+<script>
+{
+const{grabRadius}=SplineCore;
+const $=id=>document.getElementById(id);
+const RANK={none:0,G0:1,G1:2,C1:3,G2:4};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---------- 3D vectors and matrices ---------- */
+const v3={s:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],d:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],x:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n:a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},m:(a,k)=>a.map(v=>v*k),a:(...t)=>t.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0]),l:a=>Math.hypot(...a)};
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const persp=(f,a,n,fa)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]};
+const look=(e,c,u)=>{const z=v3.n(v3.s(e,c)),x=v3.n(v3.x(u,z)),y=v3.x(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-v3.d(x,e),-v3.d(y,e),-v3.d(z,e),1]};
+const mul4=(a,b)=>{const o=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
+
+/* ---------- default layout ----------
+   Points are [x, y, z]: x across the seam, y along it, z up. Net[i][j]: column i (the u direction), row j (v). */
+const zf=(x,y)=>.26*Math.sin(2.1*x+.5)*Math.cos(1.7*y-.4)+.12*Math.cos(3*y)-.05*x;
+const grid=(x0,ni)=>Array.from({length:ni},(_,i)=>Array.from({length:4},(_,j)=>{const x=x0+i/3,y=j/3;return[x,y,+zf(x,y).toFixed(4)]}));
+const baseB=()=>{const B=grid(1,4);[1,2].forEach(j=>{B[2][j][2]=+(B[2][j][2]+.16).toFixed(4)});return B};
+const baseN=()=>{const N=grid(0,7);N[3][1][2]+=.18;N[3][2][2]+=.18;N[5][2][2]-=.12;return N};
+const CAM={az:-75,el:38,dist:2.6};
+const S={mode:'two',A:grid(0,4),B:baseB(),N:baseN(),lv:'G1',b:[.8,0],view:0,k:40,ang:30,ck:'H',cs:55,net:true,iso:true,seam:true,move:'z',sec:true,sv:.5,bp:false,bu:.4,bv:.6,cam:{...CAM}};
+const H=[];
+const save=()=>{H.push(JSON.stringify({mode:S.mode,A:S.A,B:S.B,N:S.N,lv:S.lv,b:S.b}));if(H.length>80)H.shift()};
+
+/* ---------- seam conditions (two-patch mode) ----------
+   Row by row, with A at u = 1 and B at u = 0:  B'(0) = b1 A'(1),  B''(0) = b1² A''(1) + b2 A'(1).  C1 is G1 with b1 = 1. */
+const rank=()=>RANK[S.lv];
+const apply=()=>{if(S.mode!=='two')return;const r=rank();if(r<1)return;if(r===3)S.b[0]=1;const[b1,b2]=S.b,A=S.A,B=S.B;
+  for(let j=0;j<4;j++){const a3=A[3][j],a2=A[2][j],a1=A[1][j],d=v3.s(a3,a2);B[0][j]=a3.slice();if(r<2)continue;
+    B[1][j]=v3.a(a3,v3.m(d,b1));if(r<4)continue;
+    const dd=v3.a(v3.s(a3,v3.m(a2,2)),a1);B[2][j]=v3.a(v3.s(v3.m(B[1][j],2),B[0][j]),v3.m(dd,b1*b1),v3.m(d,b2/2))}};
+// Role of column i of B: fixed by the seam condition, or free to drag.
+const fixedB=i=>{const r=rank();return(i===0&&r>=1)||(i===1&&r>=2)||(i===2&&r>=4)};
+
+/* ---------- B-spline surface -> Bézier patches ----------
+   7 columns, cubic, clamped knots 0 0 0 0 1 2 3 4 4 4 4 in u (one span in v). Inserting each inner knot twice
+   (Boehm) gives 13 points per row: four cubic Bézier segments. */
+const UK=[0,0,0,0,1,2,3,4,4,4,4];
+const insert=(P,U,p,t)=>{let k=-1;for(let i=0;i<U.length-1;i++)if(U[i]<=t&&t<U[i+1])k=i;const Q=[];
+  for(let i=0;i<=P.length;i++){if(i<=k-p)Q.push(P[i].slice());else if(i>k)Q.push(P[i-1].slice());else Q.push(lerp(P[i-1],P[i],(t-U[i])/(U[i+p]-U[i])))}
+  return[Q,U.slice(0,k+1).concat([t],U.slice(k+1))]};
+const bsp2bez=N=>{const rows=[];for(let j=0;j<4;j++){let P=N.map(c=>c[j]),U=UK.slice();[1,1,2,2,3,3].forEach(t=>{[P,U]=insert(P,U,3,t)});rows.push(P)}
+  return[0,1,2,3].map(s=>[0,1,2,3].map(i=>[0,1,2,3].map(j=>rows[j][3*s+i])))};
+const patches=()=>S.mode==='two'?[S.A,S.B]:bsp2bez(S.N);
+
+/* ---------- evaluating a bicubic patch ---------- */
+const bas=t=>{const s=1-t;return[[s*s*s,3*t*s*s,3*t*t*s,t*t*t],[-3*s*s,3-12*t+9*t*t,6*t-9*t*t,3*t*t],[6*s,-12+18*t,6-18*t,6*t]]};
+const DER=[[0,0],[1,0],[0,1],[2,0],[1,1],[0,2]];
+// Point, first and second derivatives, unit normal, mean (H) and Gaussian (K) curvature, normal curvature along u.
+const ev=(P,u,v)=>{const Bu=bas(u),Bv=bas(v),o=DER.map(()=>[0,0,0]);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const p=P[i][j];DER.forEach(([a,b],k)=>{const w=Bu[a][i]*Bv[b][j];o[k][0]+=w*p[0];o[k][1]+=w*p[1];o[k][2]+=w*p[2]})}
+  const[r,su,sv,suu,suv,svv]=o,n=v3.n(v3.x(su,sv)),E=v3.d(su,su),F=v3.d(su,sv),G=v3.d(sv,sv),L=v3.d(suu,n),M=v3.d(suv,n),N=v3.d(svv,n),W=E*G-F*F||1e-12;
+  return{r,su,sv,suu,n,K:(L*N-M*M)/W,H:(E*N-2*F*M+G*L)/(2*W),ku:L/(E||1e-12)}};
+// Curve point (and the de Casteljau-free Bernstein sum) for 4 control points.
+const bez=(Q,t)=>{const b=bas(t)[0];return v3.a(...Q.map((q,i)=>v3.m(q,b[i])))};
+
+/* ---------- checks along every seam ---------- */
+const checks=()=>{const P=patches();let gap=0,ang=0,dH=0,dK=0,du=0,duu=0,rat=0,sc=0,n=0;
+  for(let s=1;s<P.length;s++)for(let q=0;q<=24;q++){const v=q/24,a=ev(P[s-1],1,v),b=ev(P[s],0,v),la=v3.l(a.su)||1e-12;
+    gap=Math.max(gap,v3.l(v3.s(a.r,b.r)));ang=Math.max(ang,Math.acos(clamp(v3.d(a.n,b.n),-1,1))*180/Math.PI);
+    dH=Math.max(dH,Math.abs(a.H-b.H));dK=Math.max(dK,Math.abs(a.K-b.K));sc=Math.max(sc,Math.abs(a.H),Math.abs(b.H),Math.sqrt(Math.abs(a.K)),Math.sqrt(Math.abs(b.K)));
+    du=Math.max(du,v3.l(v3.s(a.su,b.su))/la);duu=Math.max(duu,v3.l(v3.s(a.suu,b.suu))/(la+v3.l(a.suu)));rat+=v3.l(b.su)/la;n++}
+  const g0=gap<1e-7,g1=g0&&ang<1e-4,c1=g0&&du<1e-7,g2=g1&&dH<1e-6*(1+sc)&&dK<1e-6*(1+sc*sc),c2=c1&&duu<1e-7;
+  return{gap,ang,dH,dK,ratio:rat/n,g0,g1,c1,g2,c2}};
+
+/* ---------- WebGL ---------- */
+let gl=null,sp=null,lp=null,vbo=null,ibo=null,lbo=null,der=false,MV=null,camB=null;const sL={},sU={},lL={},lU={};
+const RES=24;
+const PAL=[[.30,.50,.93],[.95,.58,.20],[.20,.68,.64],[.55,.42,.86]];
+const glInit=()=>{const cv=$('sc');try{gl=cv.getContext('webgl',{antialias:true})}catch(e){gl=null}if(!gl){$('smsg').hidden=false;return}
+  der=!!gl.getExtension('OES_standard_derivatives');
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const prog=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p};
+  const FW=der?'fwidth':'';
+  // Surface: zebra stripes from long lights parallel to a horizontal axis, shading, or a curvature colour map.
+  const svs='attribute vec3 aP;attribute vec3 aN;attribute float aC;attribute vec2 aUV;attribute float aI;uniform mat4 uM;varying vec3 vP;varying vec3 vN;varying float vC;varying vec2 vUV;varying float vI;void main(){vP=aP;vN=aN;vC=aC;vUV=aUV;vI=aI;gl_Position=uM*vec4(aP,1.0);}';
+  const sfs=(der?'#extension GL_OES_standard_derivatives : enable\n':'')+`precision highp float;varying vec3 vP;varying vec3 vN;varying float vC;varying vec2 vUV;varying float vI;
+uniform vec3 uE;uniform vec3 uH;uniform float uK;uniform float uMode;uniform float uCs;uniform float uNp;uniform float uIso;uniform float uSeam;uniform float uSec;uniform float uSv;uniform vec3 uC0;uniform vec3 uC1;
+const float PI=3.14159265;
+float ln(float d,float w){return 1.0-smoothstep(0.5*w,1.5*w,abs(d));}
+void main(){float wu=`+(der?'fwidth(vUV.x)':'0.004')+`,wv=`+(der?'fwidth(vUV.y)':'0.004')+`,gg=vC*uCs*4.0,wg=`+(der?'fwidth(gg)':'0.0')+`;vec3 n=normalize(vN);vec3 v=normalize(vP-uE);if(dot(n,v)>0.0)n=-n;vec3 r=reflect(v,n);vec3 col;
+ vec3 L=normalize(vec3(-0.35,-0.5,0.8));float lam=max(dot(n,L),0.0);
+ vec3 base=mod(vI,2.0)<0.5?uC0:uC1;
+ if(uMode<0.5){float th=atan(dot(r,uH),r.z);float f=uK*th/(2.0*PI);float q=abs(fract(f)-0.5)-0.25;`+(der?'float w=fwidth(f);float s=mix(smoothstep(-w,w,q),0.5,smoothstep(0.2,0.45,w));':'float s=step(0.0,q);')+`col=vec3(mix(0.06,0.97,s));}
+ else if(uMode<1.5){col=base*(0.25+0.68*lam)+vec3(0.8)*pow(max(dot(r,L),0.0),40.0);}
+ else{float c=clamp(vC*uCs,-1.0,1.0);col=c<0.0?mix(vec3(1.0),vec3(0.18,0.37,0.82),-c):mix(vec3(1.0),vec3(0.85,0.27,0.23),c);
+  float cl=abs(vC*uCs)<1.0&&wg>0.0?ln(fract(gg+0.5)-0.5,wg):0.0;col=mix(col,vec3(0.1),0.55*cl)*(0.78+0.22*lam);}
+ if(uIso>0.5){float a=max(ln(fract(vUV.x*4.0+0.5)-0.5,4.0*wu),ln(fract(vUV.y*4.0+0.5)-0.5,4.0*wv));col=mix(col,uMode<0.5?vec3(0.25,0.5,1.0):vec3(0.1,0.13,0.25),0.25*a);}
+ if(uSeam>0.5){float k=floor(vUV.x+0.5);if(k>0.5&&k<uNp-0.5){float a=ln(vUV.x-k,2.6*wu);col=mix(col,vec3(0.45,0.95,1.0),0.9*a);}}
+ if(uSec>0.5){float a=ln(vUV.y-uSv,1.6*wv);col=mix(col,vec3(1.0,0.2,0.55),0.85*a);}
+ gl_FragColor=vec4(col,1.0);}`;
+  const lvs='attribute vec3 aP;attribute vec3 aC;uniform mat4 uM;uniform float uPs;varying vec3 vC;void main(){vC=aC;gl_Position=uM*vec4(aP,1.0);gl_PointSize=uPs;}';
+  const lfs='precision mediump float;varying vec3 vC;uniform float uPt;void main(){if(uPt>0.5){vec2 d=gl_PointCoord-0.5;float r=length(d);if(r>0.5)discard;gl_FragColor=vec4(r>0.33?vec3(1.0):vC,1.0);}else gl_FragColor=vec4(vC,1.0);}';
+  try{sp=prog(svs,sfs);lp=prog(lvs,lfs)}catch(e){console.warn(e);gl=null;$('smsg').hidden=false;return}
+  ['aP','aN','aC','aUV','aI'].forEach(a=>sL[a]=gl.getAttribLocation(sp,a));['uM','uE','uH','uK','uMode','uCs','uNp','uIso','uSeam','uSec','uSv','uC0','uC1'].forEach(u=>sU[u]=gl.getUniformLocation(sp,u));
+  ['aP','aC'].forEach(a=>lL[a]=gl.getAttribLocation(lp,a));['uM','uPs','uPt'].forEach(u=>lU[u]=gl.getUniformLocation(lp,u));
+  vbo=gl.createBuffer();ibo=gl.createBuffer();lbo=gl.createBuffer();
+  const idx=[];for(let a=0;a<RES;a++)for(let b=0;b<RES;b++){const p=a*(RES+1)+b;idx.push(p,p+RES+1,p+1,p+1,p+RES+1,p+RES+2)}
+  const all=[];for(let s=0;s<4;s++)idx.forEach(i=>all.push(i+s*(RES+1)*(RES+1)));
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(all),gl.STATIC_DRAW)};
+
+// Camera orbiting the middle of the surface; z is up.
+const camera=()=>{const c=S.cam,cv=$('sc'),asp=(cv.clientWidth||1)/(cv.clientHeight||1),az=c.az*Math.PI/180,el=c.el*Math.PI/180,T=[1,.5,0],eye=v3.a(T,v3.m([Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)],c.dist*Math.max(1,1.15/asp))),
+  f=v3.n(v3.s(T,eye)),rt=v3.n(v3.x(f,[0,0,1])),up=v3.x(rt,f);return{T,eye,f,rt,up}};
+const FOV=45*Math.PI/180;
+const project=(p,W,Hh)=>{const M=MV;if(!M)return[-1e9,-1e9,1];const x=M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12],y=M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13],w=M[3]*p[0]+M[7]*p[1]+M[11]*p[2]+M[15];
+  return[(x/w*.5+.5)*W,(1-(y/w*.5+.5))*Hh,w]};
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
+const COL={A:hx('#3a6ee8'),B:hx('#f08a24'),N:hx('#13a89e'),fix:[.62,.65,.74],drag:hx('#ff4a8b'),R:hx('#8e5bd8'),Y:[1,.84,.1]};
+// Every draggable control point: which net, column, row, and whether the seam condition fixes it.
+const ctrl=()=>S.mode==='two'?[...S.A.flatMap((c,i)=>c.map((p,j)=>({s:'A',i,j,p}))),...S.B.flatMap((c,i)=>c.map((p,j)=>({s:'B',i,j,p,fx:fixedB(i)})))]:S.N.flatMap((c,i)=>c.map((p,j)=>({s:'N',i,j,p})));
+
+let drag=null;
+const draw3=()=>{if(!gl)return;const cv=$('sc'),dpr=Math.min(2,devicePixelRatio||1),cw=cv.clientWidth,ch=cv.clientHeight,W=Math.round(cw*dpr),Hh=Math.round(ch*dpr);
+  if(cv.width!==W||cv.height!==Hh){cv.width=W;cv.height=Hh}
+  const P=patches(),np=P.length,data=[];
+  P.forEach((Q,s)=>{for(let a=0;a<=RES;a++)for(let b=0;b<=RES;b++){const u=a/RES,v=b/RES,g=ev(Q,u,v);data.push(...g.r,...g.n,S.ck==='H'?g.H:g.K,s+u,v,s)}});
+  gl.viewport(0,0,W,Hh);gl.clearColor(.043,.122,.294,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const c=camera();camB=c;MV=mul4(persp(FOV,W/Hh,.05,40),look(c.eye,c.T,[0,0,1]));
+  gl.enable(gl.DEPTH_TEST);gl.useProgram(sp);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+  const F=40;[['aP',3,0],['aN',3,12],['aC',1,24],['aUV',2,28],['aI',1,36]].forEach(([a,k,o])=>{gl.vertexAttribPointer(sL[a],k,gl.FLOAT,false,F,o);gl.enableVertexAttribArray(sL[a])});
+  const an=S.ang*Math.PI/180,two=S.mode==='two';
+  gl.uniformMatrix4fv(sU.uM,false,new Float32Array(MV));gl.uniform3fv(sU.uE,c.eye);gl.uniform3fv(sU.uH,[-Math.sin(an),Math.cos(an),0]);gl.uniform1f(sU.uK,S.k);gl.uniform1f(sU.uMode,S.view);
+  gl.uniform1f(sU.uCs,cscale());gl.uniform1f(sU.uNp,np);gl.uniform1f(sU.uIso,S.iso?1:0);gl.uniform1f(sU.uSeam,S.seam?1:0);gl.uniform1f(sU.uSec,S.sec?1:0);gl.uniform1f(sU.uSv,S.sv);
+  gl.uniform3fv(sU.uC0,two?PAL[0]:PAL[2]);gl.uniform3fv(sU.uC1,two?PAL[1]:PAL[3]);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.drawElements(gl.TRIANGLES,np*RES*RES*6,gl.UNSIGNED_SHORT,0);gl.disable(gl.POLYGON_OFFSET_FILL);
+  Object.values(sL).forEach(a=>a>=0&&gl.disableVertexAttribArray(a));
+  // Overlays: control net, build-a-point construction, control points. Drawn on top of the surface.
+  const L=[],Pt=[],seg=(a,b,col)=>L.push(...a,...col,...b,...col);
+  if(S.bp){const k=Math.min(np-1,Math.floor(S.bu*np)),u=S.bu*np-k,Q=P[k],R=[0,1,2,3].map(j=>bez(Q.map(col=>col[j]),u));
+    for(let j=0;j<4;j++){const row=Q.map(col=>col[j]);let pr=row[0];for(let t=1;t<=24;t++){const p=bez(row,t/24);seg(pr,p,[.78,.68,1]);pr=p}}
+    for(let j=0;j<3;j++)seg(R[j],R[j+1],COL.R);let pr=R[0];for(let t=1;t<=32;t++){const p=bez(R,t/32);seg(pr,p,COL.Y);pr=p}
+    R.forEach(p=>Pt.push([p,COL.R,12]));Pt.push([bez(R,S.bv),COL.Y,14])}
+  if(S.net){const nets=two?[['A',S.A],['B',S.B]]:[['N',S.N]];nets.forEach(([key,G])=>{const cl=COL[key].map(x=>x*.85+.15);
+      for(let i=0;i<G.length;i++)for(let j=0;j<4;j++){if(i+1<G.length)seg(G[i][j],G[i+1][j],cl);if(j<3)seg(G[i][j],G[i][j+1],cl)}});
+    ctrl().forEach(q=>{const on=drag&&drag.q&&drag.q.s===q.s&&drag.q.i===q.i&&drag.q.j===q.j;Pt.push([q.p,on?COL.drag:q.fx?COL.fix:COL[q.s],q.fx?9:12])})}
+  gl.useProgram(lp);gl.disable(gl.DEPTH_TEST);gl.uniformMatrix4fv(lU.uM,false,new Float32Array(MV));gl.bindBuffer(gl.ARRAY_BUFFER,lbo);
+  const lay=()=>{gl.vertexAttribPointer(lL.aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(lL.aC,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(lL.aP);gl.enableVertexAttribArray(lL.aC)};
+  if(L.length){gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L),gl.DYNAMIC_DRAW);lay();gl.uniform1f(lU.uPt,0);gl.uniform1f(lU.uPs,1);gl.drawArrays(gl.LINES,0,L.length/6)}
+  [9,12,14].forEach(sz=>{const pts=Pt.filter(p=>p[2]===sz);if(!pts.length)return;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts.flatMap(p=>[...p[0],...p[1]])),gl.DYNAMIC_DRAW);lay();
+    gl.uniform1f(lU.uPt,1);gl.uniform1f(lU.uPs,sz*dpr);gl.drawArrays(gl.POINTS,0,pts.length)});
+  Object.values(lL).forEach(a=>a>=0&&gl.disableVertexAttribArray(a))};
+// Colour scale: slider 0..100 maps to 0.05..20 (log), divided into the curvature value.
+const cscale=()=>.05*Math.pow(400,S.cs/100);
+
+/* ---------- cross-section curvature graph ---------- */
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const drawG=()=>{const svg=$('kg'),W=svg.clientWidth||600,Hh=svg.clientHeight||240;svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML='';
+  const P=patches(),pieces=[];let s=0;const seams=[];
+  P.forEach((Q,k)=>{const pts=[];let pr=null;for(let a=0;a<=60;a++){const g=ev(Q,a/60,S.sv);if(pr)s+=v3.l(v3.s(g.r,pr));pr=g.r;pts.push([s,g.ku])}pieces.push(pts);if(k<P.length-1)seams.push(s)});
+  const all=pieces.flat();let lo=Math.min(0,...all.map(p=>p[1])),hi=Math.max(0,...all.map(p=>p[1]));if(hi-lo<1e-6){hi+=1;lo-=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const L=48,R=W-12,T=12,B=Hh-28,X=x=>L+(R-L)*x/(s||1),Y=y=>B-(B-T)*(y-lo)/(hi-lo);
+  el('line',{x1:L,x2:R,y1:Y(0),y2:Y(0),class:'gl'},svg);el('line',{x1:L,x2:L,y1:T,y2:B,class:'gl'},svg);
+  [lo+pad,0,hi-pad].forEach(v=>{const t=el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end',class:'ax'},svg);t.textContent=(+v.toFixed(2)).toString()});
+  el('text',{x:R,y:Hh-8,'text-anchor':'end',class:'ax'},svg).textContent='arc length along the section →';
+  el('text',{x:L+4,y:T+10,class:'ax'},svg).textContent='κₙ';
+  seams.forEach(x=>el('line',{x1:X(x),x2:X(x),y1:T,y2:B,stroke:'var(--mute)','stroke-dasharray':'5 5','stroke-width':1.5},svg));
+  const cols=S.mode==='two'?['#3a6ee8','#f08a24']:['#13a89e','#8e5bd8'];
+  pieces.forEach((pts,k)=>el('path',{d:'M'+pts.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L'),class:'cb',stroke:cols[k%2]},svg))};
+
+/* ---------- panel ---------- */
+const HINT={none:'No condition: B is a separate patch. Drag its first column away from A to see the gap.',G0:'G0 shares the edge: B\'s first column is locked to A\'s last column (grey points).',
+  G1:'G1 also locks B\'s second column, so each row leaves the seam in line with A. Move β₁ to change how fast it leaves.',C1:'C1 is G1 with β₁ = 1: B\'s second column is the mirror of A\'s third column through the seam.',
+  G2:'G2 locks B\'s third column too, so the curvature matches in every direction. Only B\'s far column is free.'};
+const fmt=(v,d=4)=>Math.abs(v)<5e-10?'0':v.toFixed(d);
+const drawUI=()=>{const two=S.mode==='two',c=checks();
+  document.querySelectorAll('#md button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===S.mode)));
+  document.querySelectorAll('#lv button').forEach(b=>{b.setAttribute('aria-pressed',String(two&&b.dataset.v===S.lv));b.disabled=!two});
+  document.querySelectorAll('#mv button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.move)));
+  document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===S.view)));
+  document.querySelectorAll('#ckind button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.ck)));
+  [['sn','net'],['si','iso'],['ss','seam'],['sec','sec'],['bp','bp']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',String(S[k])));
+  $('wk').style.display=$('wa').style.display=S.view===0?'':'none';$('wc').style.display=S.view===2?'':'none';
+  const sl=[['zk',S.k,v=>v],['za',S.ang,v=>v+'°'],['cs',S.cs,()=>'×'+cscale().toFixed(2)],['cd',S.cam.dist,v=>(+v).toFixed(2)],['b1',S.b[0],v=>(+v).toFixed(2)],['b2',S.b[1],v=>(+v).toFixed(1)],['sv',S.sv,v=>(+v).toFixed(2)],['bu',S.bu,v=>(+v).toFixed(2)],['bv',S.bv,v=>(+v).toFixed(2)]];
+  sl.forEach(([id,v,f])=>{if(document.activeElement!==$(id))$(id).value=v;$(id+'o').textContent=f(v)});
+  const lim=1/cscale();$('cbn').textContent='−'+(+lim.toPrecision(2));$('cbp').textContent='+'+(+lim.toPrecision(2));
+  const r=rank();$('bsw').style.display=two?'':'none';$('wb1').classList.toggle('off',!(r===2||r===4));$('b1').disabled=!(r===2||r===4);$('wb2').classList.toggle('off',r!==4);$('b2').disabled=r!==4;
+  $('jt').innerHTML=[['Gap between the edges',fmt(c.gap)],['Largest angle between normals',fmt(c.ang,2)+'°'],['Largest jump in '+(S.ck==='H'?'mean':'Gaussian')+' curvature',fmt(S.ck==='H'?c.dH:c.dK,3)],['Speed ratio |B<sub>u</sub>| / |A<sub>u</sub>|',fmt(c.ratio,3)]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+  $('ck').innerHTML=[['G0','edge',c.g0],['G1','normal',c.g1],['C1','speed',c.c1],['G2','curvature',c.g2],['C2','2nd deriv.',c.c2]].map(([k,t,y])=>`<div class="${y?'y':'n'}">${k}<small>${y?'✓':'✗'} ${t}</small></div>`).join('');
+  $('key').innerHTML=two?'<span><i style="background:#3a6ee8"></i>Patch A, free point</span><span><i style="background:#f08a24"></i>Patch B, free point</span><span><i style="background:#9ea6bd"></i>Fixed by the seam condition</span><span><i style="background:#73f2ff;border-radius:2px"></i>Seam</span>':'<span><i style="background:#13a89e"></i>B-spline control point</span><span><i style="background:#73f2ff;border-radius:2px"></i>Knot lines: seams between the four Bézier patches</span>';
+  $('lvh').textContent=(two?HINT[S.lv]:'A cubic B-spline surface with 7 × 4 control points. Its knot lines split it into four Bézier patches that join with C2 continuity automatically.')+' Drag empty space to turn the view; scroll or use Distance to zoom.';
+  $('bph').textContent=S.bp?(two?'The construction uses the patch that contains u: u from 0 to 0.5 is patch A, 0.5 to 1 is patch B.':'The construction uses the Bézier patch that contains u.'):'Press Build a point to show the construction in the 3D view.'};
+const draw=()=>{apply();drawUI();draw3();drawG()};
+
+/* ---------- interaction ---------- */
+const local=e=>{const r=$('sc').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pick=(px,py,rad)=>{if(!S.net)return null;const cv=$('sc');let best=null,bd=rad;ctrl().forEach(q=>{if(q.fx)return;const[x,y,w]=project(q.p,cv.clientWidth,cv.clientHeight);if(w<=0)return;const d=Math.hypot(x-px,y-py);if(d<bd){bd=d;best=q}});return best};
+const netOf=s=>s==='A'?S.A:s==='B'?S.B:S.N;
+$('sc').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=local(e),q=pick(px,py,grabRadius(e));$('sc').setPointerCapture(e.pointerId);
+  if(q){save();const cv=$('sc'),[,,w]=project(q.p,cv.clientWidth,cv.clientHeight);drag={q,px,py,p0:q.p.slice(),w}}else drag={orbit:true,px,py,az:S.cam.az,el:S.cam.el};draw3()});
+$('sc').addEventListener('pointermove',e=>{const[px,py]=local(e),cv=$('sc');if(!drag){cv.style.cursor=pick(px,py,16)?'grab':'default';return}
+  if(drag.orbit){S.cam.az=drag.az-(px-drag.px)*.4;S.cam.el=clamp(drag.el+(py-drag.py)*.4,-85,85);draw3();return}
+  const q=drag.q,G=netOf(q.s),p0=drag.p0;let p;
+  if(S.move==='z'){const k=2*drag.w*Math.tan(FOV/2)/cv.clientHeight;p=[p0[0],p0[1],clamp(p0[2]-(py-drag.py)*k,-1.2,1.2)]}
+  else{const c=camB,a=cv.clientWidth/cv.clientHeight,t=Math.tan(FOV/2),nx=px/cv.clientWidth*2-1,ny=1-py/cv.clientHeight*2,d=v3.a(c.f,v3.m(c.rt,nx*t*a),v3.m(c.up,ny*t));
+    if(Math.abs(d[2])<1e-4)return;const s=(p0[2]-c.eye[2])/d[2];if(s<=0)return;const h=v3.a(c.eye,v3.m(d,s));p=[clamp(h[0],-.6,2.6),clamp(h[1],-.6,1.6),p0[2]]}
+  G[q.i][q.j]=p.map(v=>+v.toFixed(4));q.p=G[q.i][q.j];draw()});
+const end=()=>{if(drag){drag=null;draw3()}};$('sc').addEventListener('pointerup',end);$('sc').addEventListener('pointercancel',end);
+$('sc').addEventListener('wheel',e=>{e.preventDefault();S.cam.dist=clamp(S.cam.dist*Math.exp(e.deltaY*.001),1.6,7);drawUI();draw3()},{passive:false});
+$('md').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===S.mode)return;save();S.mode=b.dataset.m;draw()});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save();S.lv=b.dataset.v;draw()});
+$('mv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.move=b.dataset.v;drawUI()}});
+$('vw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.view=+b.dataset.v;draw()}});
+$('ckind').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.ck=b.dataset.v;draw()}});
+[['sn','net'],['si','iso'],['ss','seam'],['sec','sec'],['bp','bp']].forEach(([id,k])=>$(id).addEventListener('click',()=>{S[k]=!S[k];draw()}));
+[['zk',v=>S.k=v],['za',v=>S.ang=v],['cs',v=>S.cs=v],['cd',v=>S.cam.dist=v],['b1',v=>S.b[0]=v],['b2',v=>S.b[1]=v],['sv',v=>S.sv=v],['bu',v=>S.bu=v],['bv',v=>S.bv=v]].forEach(([id,f])=>$(id).addEventListener('input',e=>{f(+e.target.value);draw()}));
+['b1','b2'].forEach(id=>$(id).addEventListener('pointerdown',()=>save()));
+$('cr').addEventListener('click',()=>{S.cam={...CAM};draw()});
+$('rl').addEventListener('click',()=>{save();if(S.mode==='two'){S.A=grid(0,4);S.B=baseB();S.b=[.8,0]}else S.N=baseN();draw()});
+const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));draw()};
+$('un').addEventListener('click',undo);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
+
+// ?og: the 3D view alone, filling the window (used to make the 1200 × 630 preview picture).
+if(new URLSearchParams(location.search).has('og')){Object.assign($('sc').style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',borderRadius:'0',zIndex:'9'});S.net=false;S.sec=false;S.iso=false;S.cam={az:-80,el:40,dist:1.75}}
+glInit();
+const ro=new ResizeObserver(()=>{draw3();drawG()});ro.observe($('sc'));ro.observe($('kg'));
+window.SimSurface={S,checks,ev,patches,apply,draw,bsp2bez,project:p=>{const cv=$('sc');return project(p,cv.clientWidth,cv.clientHeight)},ctrl,gl:()=>gl};
+window.claude?.hot?.snapshot?.(()=>({mode:S.mode,A:S.A,B:S.B,N:S.N,lv:S.lv,b:S.b,view:S.view,cam:S.cam}));
+const okNet=(G,n)=>Array.isArray(G)&&G.length===n&&G.every(c=>Array.isArray(c)&&c.length===4&&c.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)));
+const ok=d=>d&&(d.mode==='two'||d.mode==='bsp')&&okNet(d.A,4)&&okNet(d.B,4)&&okNet(d.N,7)&&d.lv in RANK&&Array.isArray(d.b);
+const start=d=>{if(ok(d))Object.assign(S,d);draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to '' (use the same code on every page).
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
