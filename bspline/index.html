@@ -143,10 +143,9 @@
 </div></section>
 
 <section class="band alt" style="padding-top:0" id="recursion"><div class="in">
-  <div class="hd2"><div><h2>Cox–de Boor recursion, call by call</h2><p>The triangle above stores the recursion as a table. Here it runs the way the formula is written: a call for N<sub>i,k</sub> makes two calls of degree k − 1, each of those makes two more, down to degree 0, and the answers come back up. Pick a function and a degree, then step through every call: what goes in, which knots it reads, and the arithmetic.</p></div></div>
+  <div class="hd2"><div><h2>Cox–de Boor recursion, call by call</h2><p>The triangle above stores the recursion as a table. Here it runs the way the formula is written: a call for N<sub>i,k</sub> makes two calls of degree k − 1, each of those makes two more, down to degree 0, and the answers come back up. The degree and the control points come from the simulator at the top: pick the control point whose basis function N<sub>i,p</sub> you want, then step through every call: what goes in, which knots it reads, and the arithmetic.</p></div></div>
   <div class="bar">
-    <div class="grp"><span class="lab">Function N<sub>i,k</sub>: i =</span><div class="row" id="rci"></div></div>
-    <div class="grp"><span class="lab">Degree k</span><div class="row" id="rck"></div></div>
+    <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="rci"></div></div>
     <div class="grp"><span class="lab">Step by</span><div class="row" id="rcm"><button data-m="line">Line of code</button><button data-m="call">Finished call</button><button data-m="deg">Degree</button></div></div>
   </div>
   <div class="tr"><label for="t4" class="hint" style="margin:0">Parameter</label><input id="t4" type="range" min="0" max="1000" value="0"><output id="to4">t = 0</output></div>
@@ -268,7 +267,7 @@
     </article>
     <article>
       <h3>Follow the recursion</h3>
-      <p><b>Set up:</b> the same curve as the previous exercise, t = 0.25. In the call-by-call panel choose i = 1, degree k = 2, and Step by: Line of code.</p>
+      <p><b>Set up:</b> the same curve as the previous exercise, t = 0.25. In the call-by-call panel choose P<sub>1</sub> (its basis function is N<sub>1,2</sub>, since the degree set at the top is 2) and Step by: Line of code.</p>
       <p><b>Ask:</b> Before stepping, draw the call tree for N<sub>1,2</sub>(t). How many calls are made? Which function is computed twice? Which degree-0 calls return 0, and why? Then step through to check.</p>
       <details><summary>Answer</summary><p>7 calls: N<sub>1,2</sub>; N<sub>1,1</sub> and N<sub>2,1</sub>; then N<sub>1,0</sub>, N<sub>2,0</sub>, N<sub>2,0</sub> and N<sub>3,0</sub>. N<sub>2,0</sub> is computed twice. N<sub>1,0</sub> returns 0 because u<sub>1</sub> = u<sub>2</sub>, a span of zero length; N<sub>3,0</sub> returns 0 because 0.25 is not in [0.5, 1). In N<sub>2,1</sub> the factor b = (1 − 0.25) / (1 − 0.5) = 1.5 is more than 1, but it multiplies N<sub>3,0</sub> = 0. Finally N<sub>1,2</sub> = 0.5 × 0.5 + 0.75 × 0.5 = 0.625, the same value as in the previous exercise.</p></details>
     </article>    <article>
@@ -519,7 +518,7 @@ const exZero=(g,i,k)=>`<p>${Nn(i,k)} is non-zero only on its support [${un(i)}, 
 const RC={i:null,k:null,mode:'line',pos:null};
 let rcKey='';
 const RCODE=['function N(i, k, t, U):','  if k = 0:','    return 1 if U[i] ≤ t &lt; U[i+1], else 0','  a = (t − U[i]) / (U[i+k] − U[i])          <i>0 if the bottom is 0</i>','  b = (U[i+k+1] − t) / (U[i+k+1] − U[i+1])  <i>0 if the bottom is 0</i>','  return a × N(i, k−1, t, U) + b × N(i+1, k−1, t, U)'];
-const rcK=g=>Math.min(RC.k??g.p,g.p);
+const rcK=g=>g.p;
 const rcI=(g,k)=>Math.max(0,Math.min(g.m-k-1,RC.i??g.s-Math.floor(k/2)));
 // The call tree of N(i0,k0) exactly as plain recursion runs it, with every event in order.
 const rcTree=(g,i0,k0)=>{const T=table(g.t,g.U,g.p,g.s),U=g.U,t=g.t,nodes=[],E=[],seen=new Set();let leaf=0;
@@ -635,11 +634,10 @@ const rcEx=(g,tr,A)=>{const U=g.U,t=g.t,R=tr.nodes[0];
     <div class="terms"><div><span>Left call returned ${Nn(i,k-1)}(t)</span><b>${f3(l)}</b></div><div><span>Right call returned ${Nn(i+1,k-1)}(t)</span><b>${f3(r)}</b></div><div class="res"><span>${Nn(i,k)}(t)</span><b>${f3(n.v)}</b></div></div>
     <p>${rcTo(tr,n)}</p>${rcRep(n)}`};
 
-const drawR=()=>{if(!ok()){$('rin').innerHTML='<p class="hint">Add at least two control points.</p>';['rt','rcode','rstk','rex','rci','rck'].forEach(x=>$(x).innerHTML='');$('rg').innerHTML='';$('rstp').textContent='';rcKey='';return}
-  const g=G(),k0=rcK(g),i0=rcI(g,k0),tr=rcTree(g,i0,k0),A=rcAt(tr,rcSteps(tr)),key=`${g.m}|${k0}|${g.p}|${g.n}`;
-  if(key!==rcKey){rcKey=key;$('rck').innerHTML=Array.from({length:g.p+1},(_,d)=>`<button data-k="${d}">${d}</button>`).join('');
-    $('rci').innerHTML=Array.from({length:g.m-k0},(_,i)=>`<button data-i="${i}"${k0===g.p&&i<=g.n?` style="box-shadow:inset 0 -4px 0 ${PAL[i]}"`:''}>${i}</button>`).join('')}
-  document.querySelectorAll('#rck button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k0)));
+const drawR=()=>{if(!ok()){$('rin').innerHTML='<p class="hint">Add at least two control points.</p>';['rt','rcode','rstk','rex','rci'].forEach(x=>$(x).innerHTML='');$('rg').innerHTML='';$('rstp').textContent='';rcKey='';return}
+  const g=G(),k0=rcK(g),i0=rcI(g,k0),tr=rcTree(g,i0,k0),A=rcAt(tr,rcSteps(tr)),key=`${g.n}`;
+  if(key!==rcKey){rcKey=key;
+    $('rci').innerHTML=Array.from({length:g.n+1},(_,i)=>`<button data-i="${i}" style="box-shadow:inset 0 -4px 0 ${PAL[i]}" aria-label="Basis function of P${i}">P${sb(i)}</button>`).join('')}
   document.querySelectorAll('#rci button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i0)));
   document.querySelectorAll('#rcm button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===RC.mode)));
   const n=A.cur||tr.nodes[0];
@@ -888,7 +886,6 @@ $('ral').addEventListener('click',()=>{rStop();rGo(null)});
 $('rps').addEventListener('click',()=>{if(rsp){rStop();return}if(!ok())return;if(RC.pos==null)rGo(0);
   $('rps').textContent='Pause';$('rps').setAttribute('aria-pressed','true');
   rsp=setInterval(()=>{if(RC.pos==null){rStop();return}const{L}=rInfo();if(RC.pos+1>=L){rGo(null);rStop()}else rGo(RC.pos+1)},RC.mode==='deg'?2200:1200)});
-$('rck').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rStop();RC.k=+b.dataset.k;RC.pos=0;drawR()});
 $('rci').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rStop();RC.i=+b.dataset.i;RC.pos=0;drawR()});
 $('rcm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rStop();RC.mode=b.dataset.m;RC.pos=0;drawR()});
 $('rt').addEventListener('click',e=>{const b=e.target.closest('.rn');if(!b||!ok())return;rStop();const{tr,steps}=rInfo(),n=tr.nodes[+b.dataset.n];
