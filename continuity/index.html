@@ -128,6 +128,11 @@
 <section class="band alt"><div class="in">
   <div class="hd2"><div><h2>How the joint is enforced</h2><p>Each level adds one equation, and each equation fixes one more point of curve B next to the joint. The shape values β<sub>1</sub>, β<sub>2</sub>, β<sub>3</sub> come from reparametrizing B; they are the "beta-constraints" of Barsky and DeRose. Numbers update as you drag; coordinates run 0 to 1.6 across and 0 to 1 upward.</p></div></div>
   <div class="lvx" id="eqs"></div>
+  <div class="card" style="margin-top:18px">
+    <h3>G1 or C1?</h3>
+    <p><b>G1</b> is about the shape: the two tangent directions line up, B′(0) = β<sub>1</sub>·A′(1) with any β<sub>1</sub> &gt; 0, so the curve has no corner. <b>C1</b> is about the parametrization as well: the derivatives must be equal, which is G1 with β<sub>1</sub> = 1. For Bézier curves this means m(Q<sub>1</sub> − Q<sub>0</sub>) = n(P<sub>n</sub> − P<sub>n−1</sub>); when both curves have the same degree, Q<sub>1</sub> is the mirror of P<sub>n−1</sub> through the joint.</p>
+    <p>Every C1 joint (with a non-zero derivative) is G1, but not the other way round. A G1 joint looks just as smooth; what jumps is the speed, |dr/dt|, at which the parameter moves along the curve. Turn on <b>Parameter dots</b> at G1 and the spacing of the dots changes at the joint; at C1 it does not. The difference matters when the parameter is used directly, for example to move an object or a machine tool along the curve at a steady rate.</p>
+  </div>
 </div></section>
 
 <section class="band" id="instructors"><div class="in">
