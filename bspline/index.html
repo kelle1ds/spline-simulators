@@ -46,7 +46,7 @@
 <section class="band"><div class="in main">
   <div>
     <svg id="cv" aria-label="Control points and B-spline curve"></svg>
-    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="420"><output id="to">t = 0.42</output></div>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
     <p class="hint">Choose how many control points to use at the top; drag any point to reshape the curve. The pink stretch is the knot span that holds t.</p>
   </div>
   <div class="side">
@@ -79,7 +79,7 @@
   <div class="cx">
     <div>
       <svg id="db" aria-label="de Boor construction of the curve point"></svg>
-      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="420"><output id="to2">t = 0.42</output></div>
+      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
     </div>
     <div class="card">
       <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
@@ -104,7 +104,7 @@
   <div class="cx">
     <div>
       <svg id="ki" aria-label="Control polygon before and after knot insertion"></svg>
-      <div class="tr"><label for="t3" class="hint" style="margin:0">Insert at</label><input id="t3" type="range" min="0" max="1000" value="420"><output id="to3">ū = 0.42</output></div>
+      <div class="tr"><label for="t3" class="hint" style="margin:0">Insert at</label><input id="t3" type="range" min="0" max="1000" value="0"><output id="to3">ū = 0</output></div>
       <p class="hint">Dashed: the control polygon now. Solid: the polygon after insertion. Pink squares are the new points Q<sub>i</sub>; every other point is copied unchanged.</p>
     </div>
     <div class="card">
@@ -241,7 +241,7 @@
 const{knots,span,spanD,coxDeBoor:table,fmt,f3,layout}=SplineCore;
 const PAL=SplineCore.PALETTE.slice(0,10);
 const $=id=>document.getElementById(id);
-const S={pts:layout(6),w:layout(6).map(()=>1),nurbs:false,p:3,kt:'clamped',U:null,f:.42,step:null,lvl:null,zc:null};
+const S={pts:layout(6),w:layout(6).map(()=>1),nurbs:false,p:3,kt:'clamped',U:null,f:0,step:null,lvl:null,zc:null};
 const H=[];
 const save=()=>{H.push(JSON.stringify({pts:S.pts,w:S.w,nurbs:S.nurbs,p:S.p,pd:S.pd,kt:S.kt,U:S.U}));if(H.length>80)H.shift()};
 const Wt=i=>S.nurbs?(S.w[i]??1):1;
@@ -323,7 +323,7 @@ const drawW=()=>{if(!ok()){$('wl').innerHTML='<p class="hint">No curve yet.</p>'
   $('sum').textContent=f3(N.reduce((a,b)=>a+b,0));
   $('kv').innerHTML='U = [ '+g.U.map((u,j)=>`<span class="${j===g.s||j===g.s+1?'hi':''}">${fmt(u)}</span>`).join(', ')+' ]';
   const lo=Math.max(0,g.s-g.p);
-  $('sp').innerHTML=`${g.n+1} points + degree ${g.p} → ${g.m+1} knots. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}) = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}), so only ${Nn(lo,g.p)} … ${Nn(g.s,g.p)} can be non-zero: P${sb(lo)}–P${sb(g.s)} shape this piece.`};
+  $('sp').innerHTML=`${g.n+1} points + degree ${g.p} + 1 = ${g.m+1} knots. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}) = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}), so only ${Nn(lo,g.p)} … ${Nn(g.s,g.p)} can be non-zero: P${sb(lo)}–P${sb(g.s)} shape this piece.`};
 
 /* ---------- Cox–de Boor triangle ---------- */
 const stepInfo=g=>{const sq=seqOf(g),L=sq.length,st=S.step==null?L:Math.max(0,Math.min(S.step,L));return{sq,L,st}};
