@@ -54,6 +54,7 @@
 .lvx h3{margin:0 0 6px}
 .lvx .eq{font-size:16px;line-height:2;white-space:normal}
 .side .terms{margin:4px 0 6px}
+.bar .brk{flex-basis:100%;height:0;margin-top:-14px}
 </style>
 </head>
 <body>
@@ -67,9 +68,10 @@
   <div class="bar">
     <div class="grp"><span class="lab">A: degree</span><div class="row" id="da"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button></div></div>
     <div class="grp"><span class="lab">A: spans along the seam</span><div class="row" id="sa"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
+    <div class="brk" aria-hidden="true"></div>
     <div class="grp"><span class="lab">B: degree</span><div class="row" id="dgb"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button></div></div>
     <div class="grp"><span class="lab">B: spans along the seam</span><div class="row" id="sb"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
-    <div class="grp"><span class="lab">B: spans across</span><div class="row" id="ub"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
+    <div class="brk" aria-hidden="true"></div>
     <div class="grp"><span class="lab">Align B to A</span><div class="row" id="lv"><button data-v="none">None</button><button data-v="G0">G0</button><button data-v="G1">G1</button><button data-v="G2">G2</button><button data-v="G3">G3</button></div></div>
     <div class="grp"><span class="lab">When the spans don't line up</span><div class="row" id="am"><button data-v="approx">Best fit</button><button data-v="exact">Add spans to B</button></div></div>
     <div class="grp"><span class="lab">Show</span><div class="row"><button id="sn" aria-pressed="true">Control points</button><button id="si" aria-pressed="true">Span lines</button><button id="ss" aria-pressed="true">Seam line</button></div></div>
@@ -145,7 +147,7 @@
 </div></section>
 
 <section class="band" id="instructors"><div class="in">
-  <div class="hd2"><div><h2>For instructors</h2><p>Each exercise says how to set the simulator up; answers are hidden until a student opens them. Start each one with Reset layout. The defaults are degree 3 for both surfaces, A with 2 spans along the seam, and B with 3 spans along and 2 across.</p></div></div>
+  <div class="hd2"><div><h2>For instructors</h2><p>Each exercise says how to set the simulator up; answers are hidden until a student opens them. Start each one with Reset layout. The defaults are degree 3 for both surfaces, A with 2 spans along the seam, and B with 3 spans along it. B always has 2 spans across the seam.</p></div></div>
   <div class="use">
     <div><h3>Lecture demo</h3><p>Step the alignment from G0 to G3 and count the grey rows. Then set B to 3 spans along the seam and switch between Best fit and Add spans to B while watching the tolerance panel.</p></div>
     <div><h3>Lab</h3><p>Pairs work through the exercises below, writing a prediction before they touch the simulator and explaining any mismatch.</p></div>
@@ -154,15 +156,15 @@
   <div class="ex">
     <article>
       <h3>How many rows move?</h3>
-      <p><b>Set up:</b> B: spans along the seam 2, spans across 3. Step the alignment from None to G3.</p>
+      <p><b>Set up:</b> B: spans along the seam 2. Step the alignment from None to G3.</p>
       <p><b>Ask:</b> How many rows of B turn grey at each level? Which rows can you still drag at G3?</p>
-      <details><summary>Answer</summary><p>One row at G0, two at G1, three at G2 and four at G3. The k-th derivative across a clamped edge depends only on the first k + 1 rows, so those are the only rows the alignment has to move. B has 6 rows across here (degree 3 plus 3 spans), so at G3 the last two rows are still free.</p></details>
+      <details><summary>Answer</summary><p>One row at G0, two at G1, three at G2 and four at G3. The k-th derivative across a clamped edge depends only on the first k + 1 rows, so those are the only rows the alignment has to move. B has 5 rows across here (degree 3 plus 2 spans), so at G3 only the last row is still free. With B at degree 4 there are 6 rows, and two stay free at G3.</p></details>
     </article>
     <article>
       <h3>Where does the change stop?</h3>
-      <p><b>Set up:</b> Span lines on. Set B's spans across to 4 and step the alignment from G1 to G3, watching which spans of B change shape. Then at G2 drag a point in B's fourth row (the first free one) up and down. Finally set B's spans across to 1.</p>
-      <p><b>Ask:</b> Which spans of B does each level change? Does dragging the fourth row at G2 break the alignment? What is left to shape at 1 span across?</p>
-      <details><summary>Answer</summary><p>At degree 3 with 4 equal spans, a row of control points reaches one more span than the row before it: the first row reaches one span, the second two, the third three and the fourth all four. So G1 changes the first two spans, G2 the first three, and only G3 reaches the far span. Dragging the fourth row at G2 reshapes B all the way to the seam, yet the alignment still holds, because that row has no effect on the edge or on the first two derivatives across it. With 1 span across, B is a single Bézier patch with 4 rows, so G2 moves three of them and only the far row is free, just as on the Surfaces page.</p></details>
+      <p><b>Set up:</b> Span lines on. Step the alignment from None to G0 and then G1, watching which of B's two spans across the seam change shape. Then at G2 drag a point in B's fourth row (the first free one) up and down.</p>
+      <p><b>Ask:</b> Which spans of B does each level change? Does dragging the fourth row at G2 break the alignment?</p>
+      <details><summary>Answer</summary><p>A row of control points reaches one more span than the row before it: the first row reaches only the span next to the seam, the second reaches both. So G0 changes only the first span, and G1 and above change both. Dragging the fourth row at G2 reshapes B all the way to the seam, yet the alignment still holds, because that row has no effect on the edge or on the first two derivatives across it. On a surface with more spans across, the higher levels would reach further in, one span per level.</p></details>
     </article>
     <article>
       <h3>Spans that line up</h3>
@@ -189,14 +191,14 @@
       <details><summary>Answer</summary><p>Adding spans splits B's spans but never raises its degree, and a degree 2 surface cannot follow a degree 3 edge exactly, so only a best fit is possible. G3 is not available either: a degree 2 surface has no third derivative to match. A degree 4 B can follow a degree 3 edge, but only with span lines repeated twice along the seam (raising the degree of A's edge repeats its span lines), so the simulator uses the best fit, and the errors become small but not zero.</p></details>
     </article>
     <article>
-      <h3>Span width and the moved rows</h3>
-      <p><b>Set up:</b> B with 2 spans along the seam, G1, control points on. Change B's spans across from 1 to 4, then move β<sub>1</sub>.</p>
+      <h3>β<sub>1</sub>, degree and the moved rows</h3>
+      <p><b>Set up:</b> B with 2 spans along the seam, G1, control points on. Move β<sub>1</sub> from 0.5 to 2. Then set B's degree to 2 and to 4.</p>
       <p><b>Ask:</b> How far is B's second row from the seam in each case? Why?</p>
-      <details><summary>Answer</summary><p>From B<sub>u</sub> = p (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> = β<sub>1</sub>A<sub>u</sub>, the second row sits at R<sub>1</sub> = R<sub>0</sub> + β<sub>1</sub>h<sub>1</sub>A<sub>u</sub> / p. More spans across make the first span width h<sub>1</sub> smaller, so R<sub>1</sub> moves closer to the seam; a larger β<sub>1</sub> pushes it out. The surface leaves the seam at the same angle in every case: only its parametric speed changes.</p></details>
+      <details><summary>Answer</summary><p>From B<sub>u</sub> = p (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> = β<sub>1</sub>A<sub>u</sub>, the second row sits at R<sub>1</sub> = R<sub>0</sub> + β<sub>1</sub>h<sub>1</sub>A<sub>u</sub> / p, where h<sub>1</sub> is the width of B's first span across the seam. A larger β<sub>1</sub> pushes R<sub>1</sub> out; a higher degree p pulls it closer to the seam. A narrower first span would also pull it in. The surface leaves the seam at the same angle in every case: only its parametric speed changes.</p></details>
     </article>
     <article>
       <h3>Checking the seam by eye</h3>
-      <p><b>Set up:</b> Add spans to B. Zebra, then Curvature. Step through G1, G2 and G3.</p>
+      <p><b>Set up:</b> Add spans to B. View Zebra (fewer stripes are easier to read), then Curvature. Step through G1, G2 and G3.</p>
       <p><b>Ask:</b> What do the stripes and the curvature contours do at the cyan seam at each level?</p>
       <details><summary>Answer</summary><p>At G1 the stripes meet but turn a corner, and the curvature colour jumps. At G2 the stripes flow across and the colours match, but the contour lines usually kink. At G3 the contours cross without a kink too. The tolerance panel says the same in numbers; designers use both, because the eye picks up a corner in a reflection long before it is large in numbers.</p></details>
     </article>
@@ -205,7 +207,7 @@
 
 <footer class="band"><div class="in notes">
   <div><h3>Rows move, the rest stays</h3><p>Aligning with G<i>k</i> moves the k + 1 rows of control points next to the seam and nothing else.</p></div>
-  <div><h3>Spans across</h3><p>The first span's width sets how far into the new surface the moved rows reach.</p></div>
+  <div><h3>Spans across</h3><p>The width of the new surface's first span across the seam, with β<sub>1</sub> and the degree, sets how far into it the moved rows reach.</p></div>
   <div><h3>Spans along</h3><p>When the span lines along the seam line up and the degrees match, the alignment can be exact.</p></div>
   <div><h3>Add spans or fit</h3><p>Otherwise add spans to the new surface for an exact match, or accept a best fit within tolerance.</p></div>
 </div>
@@ -288,7 +290,7 @@ const solve=(N,rhs)=>{const n=N.length,A=N.map((r,i)=>[...r,...rhs[i]]);
 
 /* ---------- state ---------- */
 const CAM={az:-75,el:38,dist:2.6};
-const S={pA:3,aV:2,pB:3,bV:3,bU:2,A:null,B:null,lv:'G2',am:'approx',b:[1,0,0],view:0,k:40,ang:30,ck:'H',cs:55,net:true,spn:true,seam:true,move:'z',sec:false,sv:.5,tol:[.001,.1,1,5],cam:{...CAM}};
+const S={pA:3,aV:2,pB:3,bV:3,bU:2,A:null,B:null,lv:'G2',am:'approx',b:[1,0,0],view:1,k:20,ang:30,ck:'H',cs:55,net:true,spn:true,seam:true,move:'z',sec:false,sv:.5,tol:[.001,.1,1,5],cam:{...CAM}};
 const mkA=()=>mkSurf(S.pA,2,S.aV,0,false),mkB=()=>mkSurf(S.pB,S.bU,S.bV,1,true);
 S.A=mkA();S.B=mkB();
 const H=[];
@@ -423,7 +425,7 @@ const HINT={none:'No alignment: B is a separate surface. Drag its first row away
 const fmtE=v=>v<5e-10?'0':v<1e-3?v.toExponential(1):v.toFixed(v<1?4:2);
 const drawUI=()=>{const c=checks(),k=K(),A=S.A,B=S.B;
   const press=(id,key,val)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]==String(val))));
-  press('da','d',S.pA);press('sa','s',S.aV);press('dgb','d',S.pB);press('sb','s',S.bV);press('ub','s',S.bU);press('mv','v',S.move);press('vw','v',S.view);press('ckind','v',S.ck);press('am','v',S.am);
+  press('da','d',S.pA);press('sa','s',S.aV);press('dgb','d',S.pB);press('sb','s',S.bV);press('mv','v',S.move);press('vw','v',S.view);press('ckind','v',S.ck);press('am','v',S.am);
   document.querySelectorAll('#lv button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===S.lv));const off=b.dataset.v==='G3'&&!g3ok();b.disabled=off;b.title=off?'G3 needs B to have degree 3 or more':''});
   const ex=q=>q.dataset.v==='exact';document.querySelectorAll('#am button').forEach(b=>{const off=ex(b)&&!exactOK();b.disabled=off;b.title=off?'Adding spans gives an exact match only when A and B have the same degree':''});
   [['sn','net'],['si','spn'],['ss','seam'],['sec','sec']].forEach(([id,key])=>$(id).setAttribute('aria-pressed',String(S[key])));
@@ -473,7 +475,6 @@ btn('da',b=>{if(+b.dataset.d===S.pA)return;save();S.pA=+b.dataset.d;S.A=mkA();fi
 btn('sa',b=>{if(+b.dataset.s===S.aV)return;save();S.aV=+b.dataset.s;S.A=mkA();draw()});
 btn('dgb',b=>{if(+b.dataset.d===S.pB)return;save();S.pB=+b.dataset.d;S.B=mkB();fixMode();draw()});
 btn('sb',b=>{if(+b.dataset.s===S.bV&&S.B.V.length===clampK(S.pB,S.bV).length)return;save();S.bV=+b.dataset.s;S.B=mkB();draw()});
-btn('ub',b=>{if(+b.dataset.s===S.bU)return;save();S.bU=+b.dataset.s;S.B=mkB();draw()});
 btn('lv',b=>{save();S.lv=b.dataset.v;draw()});
 btn('am',b=>{if(b.dataset.v===S.am)return;save();S.am=b.dataset.v;draw()});
 btn('mv',b=>{S.move=b.dataset.v;drawUI()});
