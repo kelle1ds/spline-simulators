@@ -62,7 +62,7 @@
 <section class="band"><div class="in main">
   <div>
     <svg id="cv" aria-label="Weighted control points and NURBS curve"></svg>
-    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="420"><output id="to">t = 0.42</output></div>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
     <p class="hint">Drag a point to move it; scroll the mouse wheel over it, or use the sliders, to change its weight. Bigger dots are heavier. The dashed grey curve is the same B-spline with every weight set to 1.</p>
   </div>
   <div class="side">
@@ -112,7 +112,7 @@
   <div class="cx">
     <div>
       <svg id="db" aria-label="Rational de Boor construction of the curve point"></svg>
-      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="420"><output id="to2">t = 0.42</output></div>
+      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
     </div>
     <div class="card">
       <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
@@ -126,7 +126,7 @@
   <div class="cx">
     <div>
       <svg id="ki" style="touch-action:none" aria-label="Control polygon before and after knot insertion"></svg>
-      <div class="tr"><label for="t3" class="hint" style="margin:0">Insert at</label><input id="t3" type="range" min="0" max="1000" value="420"><output id="to3">ū = 0.42</output></div>
+      <div class="tr"><label for="t3" class="hint" style="margin:0">Insert at</label><input id="t3" type="range" min="0" max="1000" value="0"><output id="to3">ū = 0</output></div>
       <p class="hint">Dashed: the control polygon now. Solid: the polygon after insertion. Pink squares are the new points Q<sub>i</sub>; every other point is copied unchanged.</p>
     </div>
     <div class="card">
@@ -244,7 +244,7 @@ const{knots,spanD,coxDeBoor:table,fmt,f3,layout}=SplineCore;
 const PAL=SplineCore.PALETTE.slice(0,10);
 const $=id=>document.getElementById(id);
 const CN0=()=>({P:[[.25,.42],[.5,.17],[.75,.42]],w:.6});
-const S={pts:layout(6),w:[1,1,2.5,1,1,1],p:3,pd:3,kt:'clamped',U:null,f:.42,db:null,hs:null,cam:{yaw:-.55,pitch:.5},cn:CN0()};
+const S={pts:layout(6),w:[1,1,2.5,1,1,1],p:3,pd:3,kt:'clamped',U:null,f:0,db:null,hs:null,cam:{yaw:-.55,pitch:.5},cn:CN0()};
 const H=[];
 const save=()=>{H.push(JSON.stringify({pts:S.pts,w:S.w,p:S.p,pd:S.pd,kt:S.kt,U:S.U,cn:S.cn}));if(H.length>80)H.shift()};
 const Wt=i=>S.w[i]??1;
