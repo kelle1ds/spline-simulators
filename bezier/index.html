@@ -37,6 +37,14 @@
 .pas .r span{min-width:26px;text-align:center;padding:2px 0;border-radius:6px;color:var(--mute)}
 .pas .r.on{background:var(--line)}
 .pas .r.on span{color:var(--ink);font-weight:700}
+.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.peq .card{position:static}
+.peq .eq{white-space:normal;line-height:2.2;overflow:visible}
+.peq .eq .tm{white-space:nowrap;display:inline-block}
+.peq h3{margin:0 0 6px}
+.sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
+.sg small{font-size:11px}.sg b{font-size:22px;font-weight:400}
+.peq .num{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:15px}
 
 </style>
 </head>
@@ -72,6 +80,24 @@
     <div id="pas" class="pas" role="img" aria-label="Pascal's triangle, degrees 0 to 6"></div>
     <p id="dg" class="hint"></p>
     <div id="sp" hidden><hr><h3>Split at t</h3><p id="spx" class="hint"></p></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>A Bézier curve is defined explicitly: every point is a weighted sum of the control points, with the Bernstein polynomials as the weights. Writing that sum out for each coordinate gives the curve's two parametric equations, x(t) and y(t). The second box shows the equations of the curve above and change as you drag its points.</p></div></div>
+  <div class="peq">
+    <div class="card">
+      <h3>Explicit definition</h3>
+      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> B<sub>i,n</sub>(t) P<sub>i</sub>,</span> <span class="tm">0 ≤ t ≤ 1</span></p>
+      <p class="eq">B<sub>i,n</sub>(t) = <span class="fr"><span>n!</span><span>i! (n − i)!</span></span> t<sup>i</sup> (1 − t)<sup>n − i</sup></p>
+      <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
+      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> B<sub>i,n</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> B<sub>i,n</sub>(t) y<sub>i</sub></span></p>
+      <p class="hint" id="pq0"></p>
+    </div>
+    <div class="card">
+      <h3 id="pqh">This curve</h3>
+      <div id="pq"></div>
+    </div>
   </div>
 </div></section>
 
@@ -318,11 +344,29 @@ const xCell=(Tb,i,k,t)=>{
 const xDone=(Tb,n,t)=>{const rows=Tb[n].map((v,i)=>`<div><span>${Bn(i,n)}(t) → weight of P${sb(i)}</span><b>${f3(v)}</b></div>`).join('');
   return `<p>All values are computed. The last column holds the weights of the ${n+1} control points at t = ${fmt(t)}:</p><div class="terms">${rows}<div class="res"><span>Sum</span><b>${f3(Tb[n].reduce((a,b)=>a+b,0))}</b></div></div><p class="hint">Each column adds up to 1, because every step only splits a value between two neighbours. Press <b>Start over</b> to watch it happen, or click any cell to inspect it.</p>`};
 
+/* ---------- parametric equations ---------- */
+// Coordinates as shown elsewhere on the page: 0 to 1 across the canvas, y measured upward.
+const pw=(b,k)=>k===0?'':k===1?` ${b}`:` ${b}<sup>${k}</sup>`;
+const drawP=()=>{const P=S.pts,n=deg(),t=T(),cs=[P.map(q=>q[0]),P.map(q=>1-q[1])];
+  const bern=v=>v.map((c,i)=>{const b=binom(n,i);return `<span class="tm">${b>1?b+' · ':''}<b style="color:${PAL[i]}">${f3(c)}</b>${pw('t',i)}${pw('(1 − t)',n-i)}</span>`}).join(' + ');
+  const pcoef=v=>Array.from({length:n+1},(_,j)=>{let s=0;for(let i=0;i<=j;i++)s+=(((j-i)%2)?-1:1)*binom(j,i)*v[i];return binom(n,j)*s});
+  const power=v=>{const a=pcoef(v);let h='';a.forEach((c,j)=>{if(j>0&&Math.abs(c)<5e-4)return;const neg=c<0&&j>0;h+=(j===0?'':neg?' − ':' + ')+`<span class="tm">${f3(j===0?c:Math.abs(c))}${pw('t',j)}</span>`});return h};
+  const C=bezierPoint(P,t);
+  $('pqh').textContent=`This curve: degree ${n}, ${n+1} control points`;
+  $('pq0').innerHTML=`For the curve above n = ${n}, so each sum has ${n+1} terms, and the coefficients ${Array.from({length:n+1},(_,i)=>binom(n,i)).join(', ')} are row ${n} of Pascal's triangle.`;
+  $('pq').innerHTML=`<div class="terms">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div>
+  <p style="margin:0">Bernstein form: each control point's coordinate times its Bernstein polynomial.</p>
+  <p class="eq">x(t) = ${bern(cs[0])}</p><p class="eq">y(t) = ${bern(cs[1])}</p>
+  <p style="margin:0">Multiplied out into powers of t:</p>
+  <p class="eq">x(t) = ${power(cs[0])}</p><p class="eq">y(t) = ${power(cs[1])}</p>
+  <div class="terms"><div class="res"><span>At t = ${fmt(t)}: C(t) = (x(t), y(t))</span><b>${xyT(C)}</b></div></div>
+  <p class="hint" style="margin:0">Coordinates run 0 to 1 across the canvas, with y measured upward, and are rounded to three decimals; power terms that round to zero are left out.</p>`};
+
 /* ---------- controls ---------- */
 const drawUI=()=>{const n=deg();
   document.querySelectorAll('#np button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===S.pts.length)));
   $('hl').setAttribute('aria-pressed',String(S.hull));$('sl').setAttribute('aria-pressed',String(S.split));$('el').disabled=S.pts.length>=MAXN;$('el').title=S.pts.length>=MAXN?'This simulator allows at most 6 control points':'';  $('t').value=$('t2').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent='t = '+fmt(T())};
-const draw=()=>{drawUI();drawC();drawW();drawB();drawD();drawX()};
+const draw=()=>{drawUI();drawC();drawW();drawP();drawB();drawD();drawX()};
 
 let drag=null;
 const local=e=>{const r=$('cv').getBoundingClientRect(),{W,H:Hh}=cvMap();return[Math.max(0,Math.min(1,(e.clientX-r.left-PD)/(W-2*PD))),Math.max(0,Math.min(1,(e.clientY-r.top-PD)/(Hh-2*PD))),e.clientX-r.left,e.clientY-r.top]};
