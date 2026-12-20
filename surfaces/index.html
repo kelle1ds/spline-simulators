@@ -99,8 +99,8 @@
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Curvature across the seam</h2><p>A cross-section runs across the surface at height v (the pink line in the 3D view). The graph shows the surface's curvature along it, κ<sub>n</sub> in the u direction, against arc length; dashed lines are seams. G1 lets the curvature <b>jump</b>, G2 joins it, and the graph usually still has a <b>kink</b>, just as for curves. G3 (degree 3 or more) removes the kink.</p></div>
-    <div class="row"><button id="sec" aria-pressed="true">Show cross-section</button></div></div>
+  <div class="hd2"><div><h2>Curvature across the seam</h2><p>A cross-section runs across the surface at height v (press Show cross-section to see it as a pink line in the 3D view). The graph shows the surface's curvature along it, κ<sub>n</sub> in the u direction, against arc length; dashed lines are seams. G1 lets the curvature <b>jump</b>, G2 joins it, and the graph usually still has a <b>kink</b>, just as for curves. G3 (degree 3 or more) removes the kink.</p></div>
+    <div class="row"><button id="sec" aria-pressed="false">Show cross-section</button></div></div>
   <div class="ws" style="grid-template-columns:120px minmax(0,1fr) 54px;max-width:620px;margin-bottom:8px"><label for="sv">Section at v</label><input id="sv" type="range" min="0" max="1" step="0.01"><output id="svo"></output></div>
   <svg id="kg" aria-label="Graph of surface curvature along a cross-section"></svg>
 </div></section>
@@ -242,7 +242,7 @@ const baseB=p=>{const B=grid(1,p+1,1/p,p+1);for(let j=1;j<p;j++)B[2][j][2]=+(B[2
 // The B-spline surface has p+4 columns (four knot spans across) and p+1 rows (one span along).
 const baseN=p=>{const n=p+4,N=grid(0,n,2/(n-1),p+1),m=Math.floor(n/2);for(let j=1;j<p;j++)N[m][j][2]=+(N[m][j][2]+.18).toFixed(4);N[n-2][Math.ceil(p/2)][2]=+(N[n-2][Math.ceil(p/2)][2]-.12).toFixed(4);return N};
 const CAM={az:-75,el:38,dist:2.6};
-const S={mode:'two',deg:3,A:baseA(3),B:baseB(3),N:baseN(3),lv:'G1',b:[.8,0,0],view:0,k:40,ang:30,ck:'H',cs:55,net:true,iso:true,seam:true,move:'z',sec:true,sv:.5,bp:false,bu:.4,bv:.6,cam:{...CAM}};
+const S={mode:'two',deg:3,A:baseA(3),B:baseB(3),N:baseN(3),lv:'G1',b:[.8,0,0],view:0,k:40,ang:30,ck:'H',cs:55,net:true,iso:true,seam:true,move:'z',sec:false,sv:.5,bp:false,bu:.4,bv:.6,cam:{...CAM}};
 const H=[];
 const save=()=>{H.push(JSON.stringify({mode:S.mode,deg:S.deg,A:S.A,B:S.B,N:S.N,lv:S.lv,b:S.b}));if(H.length>80)H.shift()};
 
