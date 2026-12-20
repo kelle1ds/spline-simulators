@@ -78,7 +78,6 @@
 <section class="band" style="padding-top:0"><div class="in">
   <div class="hd2">
     <div><h2>Bernstein basis polynomials</h2><p>Each control point P<sub>i</sub> owns one polynomial B<sub>i,n</sub>, drawn in its colour; it peaks at t = i / n. Every one of them is positive for 0 &lt; t &lt; 1, so every point pulls on every part of the curve. Click the graph to move t.</p></div>
-    <div class="grp"><span class="lab" style="color:var(--mute)">Show degree</span><div class="row" id="lv"></div></div>
   </div>
   <svg id="bg" aria-label="Graph of the Bernstein basis polynomials"></svg>
 </div></section>
@@ -239,7 +238,7 @@ const drawW=()=>{const n=deg(),t=T(),B=bernstein(t,n)[n];
 
 /* ---------- Bernstein graph ---------- */
 let bgM=null;
-const drawB=()=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight,n=deg(),k=S.lvl??n,L=44,R=W-16,T0=18,B=Hh-36,X=u=>L+u*(R-L),Y=v=>B-v*(B-T0),t=T();
+const drawB=()=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight,n=deg(),k=n,L=44,R=W-16,T0=18,B=Hh-36,X=u=>L+u*(R-L),Y=v=>B-v*(B-T0),t=T();
   bgM={L,R,B,inv:x=>(x-L)/(R-L)};let h='';
   [0,.5,1].forEach(v=>{h+=`<line class="gl" x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
   [0,.25,.5,.75,1].forEach(u=>h+=`<text class="ax" x="${X(u)}" y="${B+18}" text-anchor="middle">${u}</text>`);
@@ -322,10 +321,7 @@ const xDone=(Tb,n,t)=>{const rows=Tb[n].map((v,i)=>`<div><span>${Bn(i,n)}(t) →
 /* ---------- controls ---------- */
 const drawUI=()=>{const n=deg();
   document.querySelectorAll('#np button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===S.pts.length)));
-  $('hl').setAttribute('aria-pressed',String(S.hull));$('sl').setAttribute('aria-pressed',String(S.split));$('el').disabled=S.pts.length>=MAXN;$('el').title=S.pts.length>=MAXN?'This simulator allows at most 6 control points':'';
-  if(S.lvl!=null&&S.lvl>n)S.lvl=null;const k=S.lvl??n;
-  $('lv').innerHTML=Array.from({length:n+1},(_,j)=>`<button data-l="${j}" aria-pressed="${j===k}">${j}</button>`).join('');
-  $('t').value=$('t2').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent='t = '+fmt(T())};
+  $('hl').setAttribute('aria-pressed',String(S.hull));$('sl').setAttribute('aria-pressed',String(S.split));$('el').disabled=S.pts.length>=MAXN;$('el').title=S.pts.length>=MAXN?'This simulator allows at most 6 control points':'';  $('t').value=$('t2').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent='t = '+fmt(T())};
 const draw=()=>{drawUI();drawC();drawW();drawB();drawD();drawX()};
 
 let drag=null;
@@ -347,7 +343,6 @@ $('rl').addEventListener('click',()=>{save();S.pts=layout(S.pts.length);reset();
 $('el').addEventListener('click',()=>{if(S.pts.length>=MAXN)return;save();S.pts=elevate(S.pts);reset();draw()});
 $('hl').addEventListener('click',()=>{S.hull=!S.hull;draw()});
 $('sl').addEventListener('click',()=>{S.split=!S.split;draw()});
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=+b.dataset.l;S.lvl=l===deg()?null:l;draw()});
 const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));reset();draw()};
 $('un').addEventListener('click',undo);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
