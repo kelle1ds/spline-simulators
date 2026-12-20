@@ -9,6 +9,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 | NURBS | `nurbs/` | Weights, rational basis functions, homogeneous coordinates in 3D, conic sections, exact circles, rational de Boor algorithm, knot insertion |
 | Curve continuity | `continuity/` | Two Bézier curves joined with G0, G1, C1, G2 or G3 continuity (beta-constraints), curvature combs, curvature and dκ/ds graphs, osculating circle, zebra stripes |
 | Surfaces | `surfaces/` | Bézier patches and B-spline surfaces of degree 2, 3 or 4 in 3D (WebGL), tensor-product construction, G0/G1/C1/G2/G3 seams, zebra stripes, mean and Gaussian curvature maps, cross-section curvature graph |
+| Surface alignment | `alignment/` | A new multi-span B-spline surface aligned to an existing one with G0 to G3: which rows of control points move, span widths, adding spans or a best fit when spans do not line up, seam tolerances, zebra stripes and curvature maps |
 
 Each simulator ends with classroom exercises (answers hidden until opened) and an APA reference list.
 
@@ -39,6 +40,9 @@ continuity/
 surfaces/
   index.html          the surface simulator
   og-image.png        its preview picture (made from index.html?og)
+alignment/
+  index.html          the surface alignment simulator
+  og-image.png        its preview picture (made from index.html?og)
 README.md             this file
 LICENSE.md            the license (CC BY 4.0)
 ```
@@ -58,7 +62,7 @@ The page addresses in the `<head>` of each `index.html` (canonical link and soci
    - Repository name: `spline-simulators`
    - Visibility: **Public**
    - Click **Create repository**.
-3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the six folders `assets`, `bezier`, `bspline`, `nurbs`, `continuity` and `surfaces`. Dragging the folders keeps their structure. Click **Commit changes**.
+3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the seven folders `assets`, `bezier`, `bspline`, `nurbs`, `continuity`, `surfaces` and `alignment`. Dragging the folders keeps their structure. Click **Commit changes**.
 4. Go to **Settings** → **Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, and click **Save**.
 5. After a minute or two, the site is live at
    `https://kelle1ds.github.io/spline-simulators/`

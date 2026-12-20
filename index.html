@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spline simulators</title>
-<meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a Bézier curve simulator, a B-spline simulator, a NURBS simulator, a curve continuity simulator (G0 to G3) and a 3D surface simulator (Bézier patches and B-spline surfaces). Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
-<meta name="description" content="Free interactive simulators for learning Bézier curves, B-splines, NURBS, curve continuity and surfaces: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms, and compare G0 to G3 joins. Includes classroom exercises with answers.">
+<meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a Bézier curve simulator, a B-spline simulator, a NURBS simulator, a curve continuity simulator (G0 to G3), a 3D surface simulator (Bézier patches and B-spline surfaces) and a surface alignment simulator (aligning multi-span surfaces with G0 to G3, adding spans, tolerances). Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
+<meta name="description" content="Free interactive simulators for learning Bézier curves, B-splines, NURBS, curve continuity, surfaces and surface alignment: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms, and compare G0 to G3 joins. Includes classroom exercises with answers.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -31,13 +31,13 @@
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="./" aria-current="page"><img src="assets/favicon.svg" alt="">Spline simulators</a>
-  <div class="lk"><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a></div>
+  <div class="lk"><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a><a href="alignment/">Alignment</a></div>
 </div></nav>
 
 <header class="band hero"><div class="in">
   <h1>See how splines are built</h1>
   <p>Free interactive simulators for students of computer graphics, CAD and numerical analysis. Drag the control points, then step through the algorithm behind every curve, one calculation at a time.</p>
-  <div class="row"><a class="btn" href="bezier/">Start with Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a></div>
+  <div class="row"><a class="btn" href="bezier/">Start with Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a><a class="btn ghost" href="alignment/">Go to alignment</a></div>
 </div></header>
 
 <section class="band"><div class="in">
@@ -70,8 +70,14 @@
     <a class="sim" href="surfaces/">
       <img src="surfaces/og-image.png" alt="Two Bézier patches with zebra stripes crossing their seam" width="1200" height="630">
       <div class="bd"><span class="st">Then · ready</span><h3>Surfaces</h3>
-        <p>Bicubic Bézier patches and a B-spline surface in 3D: build a point from its control net, join two patches with G0, G1, C1 or G2, and judge the seam with zebra stripes and curvature maps.</p>
+        <p>Bézier patches and B-spline surfaces of degree 2, 3 or 4 in 3D: build a point from its control net, join two patches with G0 to G3, and judge the seam with zebra stripes and curvature maps.</p>
         <span class="go">Open the surface simulator →</span></div>
+    </a>
+    <a class="sim" href="alignment/">
+      <img src="alignment/og-image.png" alt="Two multi-span surfaces aligned along a seam, with zebra stripes and span lines" width="1200" height="630">
+      <div class="bd"><span class="st">Then · ready</span><h3>Surface alignment</h3>
+        <p>Align a new multi-span surface to an existing one with G0 to G3, the way modeling packages do: see which rows of control points move, add spans when they don't line up, and check the seam against tolerances.</p>
+        <span class="go">Open the alignment simulator →</span></div>
     </a>
   </div>
 </div></section>
