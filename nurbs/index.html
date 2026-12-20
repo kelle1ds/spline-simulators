@@ -295,7 +295,7 @@ const drawW=()=>{const g=G(),N=rat(table(g.t,g.U,g.p,g.s)[g.p]);
   $('sum').textContent=f3(N.reduce((a,b)=>a+b,0));
   $('kv').innerHTML='U = [ '+g.U.map((u,j)=>`<span class="${j===g.s||j===g.s+1?'hi':''}">${fmt(u)}</span>`).join(', ')+' ]';
   const lo=Math.max(0,g.s-g.p);
-  $('sp').innerHTML=`${g.n+1} points + degree ${g.p} → ${g.m+1} knots. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}), so only P${sb(lo)}–P${sb(g.s)} and their weights shape this piece.`};
+  $('sp').innerHTML=`${g.n+1} points + degree ${g.p} + 1 = ${g.m+1} knots. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}), so only P${sb(lo)}–P${sb(g.s)} and their weights shape this piece.`};
 const w2v=w=>Math.round(Math.log10(w)*100),v2w=v=>+(10**(v/100)).toFixed(3);
 let wKey='';
 const drawWt=()=>{const key=S.pts.length+'';
