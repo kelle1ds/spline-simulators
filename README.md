@@ -4,6 +4,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 
 | Simulator | Folder | Covers |
 |---|---|---|
+| Parametric curves | `parametric/` | Circle, ellipse, sine wave, wavy circle, helix, tapered helix and torus wireframe in a 3D view; general and numeric parametric equations, tangent vectors, arc length, implicit forms, isoparms |
 | Bézier curves | `bezier/` | Bernstein polynomials, de Casteljau algorithm, Bernstein recursion, splitting, degree elevation, convex hull |
 | B-splines | `bspline/` | Knot vectors, basis functions, Cox–de Boor recursion, de Boor algorithm, knot insertion, degree elevation, local control, NURBS weights |
 | NURBS | `nurbs/` | Weights, rational basis functions, homogeneous coordinates in 3D, conic sections, exact circles, rational de Boor algorithm, knot insertion |
@@ -25,6 +26,9 @@ assets/
   spline-core.js      shared maths: knot vectors, Cox–de Boor, Bernstein, de Casteljau,
                       splitting, degree elevation, convex hull
   favicon.svg         the browser-tab icon
+parametric/
+  index.html          the parametric curve simulator
+  og-image.png        its preview picture
 bezier/
   index.html          the Bézier simulator
   og-image.png        its preview picture
@@ -62,7 +66,7 @@ The page addresses in the `<head>` of each `index.html` (canonical link and soci
    - Repository name: `spline-simulators`
    - Visibility: **Public**
    - Click **Create repository**.
-3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the seven folders `assets`, `bezier`, `bspline`, `nurbs`, `continuity`, `surfaces` and `alignment`. Dragging the folders keeps their structure. Click **Commit changes**.
+3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the eight folders `assets`, `parametric`, `bezier`, `bspline`, `nurbs`, `continuity`, `surfaces` and `alignment`. Dragging the folders keeps their structure. Click **Commit changes**.
 4. Go to **Settings** → **Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, and click **Save**.
 5. After a minute or two, the site is live at
    `https://kelle1ds.github.io/spline-simulators/`
