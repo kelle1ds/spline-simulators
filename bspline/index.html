@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B-spline basis simulator</title>
+<title>B-spline simulator</title>
 <meta name="claude:search" content="An interactive B-spline simulator: choose 2 to 10 control points and drag them, pick a degree from 1 to 4, and watch the curve, its basis functions and the knot vector update live. A step-by-step Cox-de Boor recursion triangle shows how each basis value is computed from lower-degree ones. An animated de Boor construction cuts the control polygon level by level, knot-insertion and degree-elevation panels add points without changing the curve, and a NURBS mode adds point weights and an exact circle. Includes classroom exercises with answers and an APA reference list.">
 <meta name="description" content="Free interactive B-spline simulator for students: drag control points, change the degree and knots, and watch the basis functions, the Cox–de Boor recursion call by call, the de Boor algorithm, knot insertion and degree elevation step by step. Includes NURBS weights and classroom exercises.">
 <meta name="author" content="David Kelley">
@@ -11,17 +11,17 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/bspline/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="B-spline basis simulator">
+<meta property="og:title" content="B-spline simulator">
 <meta property="og:description" content="Drag control points and watch B-spline basis functions, the Cox–de Boor recursion and the de Boor algorithm work step by step. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/bspline/">
-<meta property="og:image" content="https://spline-simulator.com/bspline/og-image.png?v=2">
+<meta property="og:image" content="https://spline-simulator.com/bspline/og-image.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A B-spline curve with coloured control points and the curve point C(t) highlighted">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="B-spline basis simulator">
+<meta name="twitter:title" content="B-spline simulator">
 <meta name="twitter:description" content="Interactive B-spline basis functions, Cox–de Boor recursion and de Boor algorithm, step by step.">
-<meta name="twitter:image" content="https://spline-simulator.com/bspline/og-image.png?v=2">
+<meta name="twitter:image" content="https://spline-simulator.com/bspline/og-image.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -93,7 +93,7 @@
   <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
   <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/" aria-current="page">B-spline</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
 </div></nav><header class="band"><div class="in">
-  <h1>B-spline basis simulator</h1>
+  <h1>B-spline simulator</h1>
   <p>Choose 2 to 10 control points, drag them into shape, and pick a degree from 1 to 4. The basis functions decide how hard each point pulls on the curve at every parameter value t, and the Cox–de Boor recursion is how they are computed.</p>
   <div class="bar">
     <div class="grp"><span class="lab">Degree p</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button></div></div>
