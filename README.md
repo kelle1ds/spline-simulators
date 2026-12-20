@@ -7,7 +7,8 @@ Free, interactive teaching tools for spline curves. Students drag control points
 | Bézier curves | `bezier/` | Bernstein polynomials, de Casteljau algorithm, Bernstein recursion, splitting, degree elevation, convex hull |
 | B-splines | `bspline/` | Knot vectors, basis functions, Cox–de Boor recursion, de Boor algorithm, knot insertion, degree elevation, local control, NURBS weights |
 | NURBS | `nurbs/` | Weights, rational basis functions, homogeneous coordinates in 3D, conic sections, exact circles, rational de Boor algorithm, knot insertion |
-| Curve continuity | `continuity/` | Two Bézier curves joined with G0, G1, C1, G2 or G3 continuity (beta-constraints), curvature combs, curvature and dκ/ds graphs, osculating circle |
+| Curve continuity | `continuity/` | Two Bézier curves joined with G0, G1, C1, G2 or G3 continuity (beta-constraints), curvature combs, curvature and dκ/ds graphs, osculating circle, zebra stripes |
+| Surfaces | `surfaces/` | Bicubic Bézier patches and a cubic B-spline surface in 3D (WebGL), tensor-product construction, G0/G1/C1/G2 seams, zebra stripes, mean and Gaussian curvature maps, cross-section curvature graph |
 
 Each simulator ends with classroom exercises (answers hidden until opened) and an APA reference list.
 
@@ -35,6 +36,9 @@ nurbs/
 continuity/
   index.html          the curve continuity simulator
   og-image.png        its preview picture
+surfaces/
+  index.html          the surface simulator
+  og-image.png        its preview picture (made from index.html?og)
 README.md             this file
 LICENSE.md            the license (CC BY 4.0)
 ```
@@ -54,7 +58,7 @@ The page addresses in the `<head>` of each `index.html` (canonical link and soci
    - Repository name: `spline-simulators`
    - Visibility: **Public**
    - Click **Create repository**.
-3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the five folders `assets`, `bezier`, `bspline`, `nurbs` and `continuity`. Dragging the folders keeps their structure. Click **Commit changes**.
+3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the six folders `assets`, `bezier`, `bspline`, `nurbs`, `continuity` and `surfaces`. Dragging the folders keeps their structure. Click **Commit changes**.
 4. Go to **Settings** → **Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, and click **Save**.
 5. After a minute or two, the site is live at
    `https://kelle1ds.github.io/spline-simulators/`
@@ -65,7 +69,7 @@ When you change `assets/style.css` or `assets/spline-core.js`, raise the `?v=2` 
 
 ## Adding a new simulator
 
-1. Make a folder, for example `surfaces/`, with an `index.html` that links `../assets/style.css` and `../assets/spline-core.js`.
+1. Make a folder, for example `interpolation/`, with an `index.html` that links `../assets/style.css` and `../assets/spline-core.js`.
 2. Copy the navigation bar (`<nav class="top">…</nav>`) from another simulator and mark the new page with `aria-current="page"`.
 3. Add a link to it in the navigation bar of every page, and a card for it on the home page.
 4. Add a 1200 × 630 `og-image.png` to the new folder.
