@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parametric curve simulator</title>
+<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a helix, a tapered (conical) helix and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, helix, tapered helix and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/parametric/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Parametric curve simulator">
+<meta property="og:description" content="Circles, ellipses, sine waves, helices and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/parametric/">
+<meta property="og:image" content="https://spline-simulator.com/parametric/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A helix and a torus wireframe drawn from their parametric equations">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Parametric curve simulator">
+<meta name="twitter:description" content="Circles, ellipses, sine waves, helices and a torus wireframe, with live parametric equations.">
+<meta name="twitter:image" content="https://spline-simulator.com/parametric/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+<style>
+#cv{cursor:grab}
+#vr[hidden]{display:none}
+.pr{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:15px}
+.pr input{min-width:0;height:36px}
+.pr output{font:500 14px "Red Hat Mono",monospace;text-align:right}
+.c3{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.wf{fill:none;stroke:var(--ink);stroke-width:1.3;opacity:.8}
+.wb{fill:none;stroke:var(--mute);stroke-width:1;opacity:.3}
+.iso{fill:none;stroke-width:3.2;stroke-linecap:round}
+.isob{fill:none;stroke-width:2;stroke-dasharray:4 5;opacity:.55}
+.tk{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
+.tv{stroke-width:2.6;fill:none}
+.gr{stroke:var(--line);stroke-width:1}
+.axt{font-size:13px;font-weight:700}
+.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
+.peq .card{position:static}
+.peq .eq{white-space:normal;line-height:2.1;overflow:visible;margin:0}
+.peq h3{margin:0 0 6px}
+.peq h4{margin:14px 0 4px;font-size:15px}
+.peq .pm{color:var(--mute);margin:0 0 6px}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline simulators</a>
+  <div class="lk"><a href="../parametric/" aria-current="page">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
+</div></nav>
+<header class="band"><div class="in">
+  <h1>Parametric curve simulator</h1>
+  <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. A surface such as the torus needs two parameters, u and v, and is drawn here as a wireframe of curves.</p>
+  <div class="bar">
+    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="helix">Helix</button><button data-s="taper">Tapered helix</button><button data-s="torus">Torus</button></div></div>
+    <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div></div>
+    <div class="grp"><span class="lab">Show</span><div class="row"><button id="tk" aria-pressed="true">Equal steps in t</button><button id="tg" aria-pressed="true">Tangent vector</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <svg id="cv" aria-label="3D view of the parametric shape"></svg>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0" id="tl">Parameter t</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
+    <div class="tr" id="vr" hidden><span style="width:62px"></span><label for="v" class="hint" style="margin:0">Parameter v</label><input id="v" type="range" min="0" max="1000" value="250"><output id="vo">v = 0</output></div>
+    <p class="hint">Drag the picture to turn it, or pick a view at the top. The pink point is the curve at the current t; the dots mark equal steps in t, and the arrow is the tangent vector C′(t), drawn to the same scale all along the curve.</p>
+  </div>
+  <div class="side">
+    <h3 id="ph">Shape parameters</h3>
+    <div id="prm" style="display:grid;gap:4px"></div>
+    <hr>
+    <h3 id="pvh">Point at t</h3>
+    <div class="terms" id="pv"></div>
+    <hr>
+    <h3>Facts</h3>
+    <div id="fx" class="hint"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Parametric equations of this shape</h2><p>The first box gives the general equations, with the parameter range and the tangent vector C′(t), found by differentiating each coordinate on its own. The second box puts in the numbers from the sliders and evaluates everything at the current t, so you can check each value by hand.</p></div></div>
+  <div class="peq">
+    <div class="card"><h3 id="gh">General form</h3><div id="gq"></div></div>
+    <div class="card"><h3 id="nh">This shape</h3><div id="nq"></div></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <div class="hd2"><div><h2>From parametric curves to splines</h2><p>Every curve on this site is parametric. What changes from page to page is the kind of function used for x(t), y(t) and z(t).</p></div></div>
+  <div class="use">
+    <div><h3>Bézier curves are parametric too</h3><p>A Bézier curve's x(t) and y(t) are polynomials in t, and the control points set their coefficients. Instead of typing numbers into an equation, you drag points. The <a href="../bezier/">Bézier simulator</a> shows those polynomial equations for the curve you draw.</p></div>
+    <div><h3>Circles need weights</h3><p>No polynomial x(t), y(t) can trace a circle exactly. A ratio of polynomials can: x = r(1 − s²)/(1 + s²), y = 2rs/(1 + s²) is the same circle as r cos t, r sin t. That ratio is what the weights of a <a href="../nurbs/">NURBS</a> curve provide, which is why CAD systems store circles as NURBS.</p></div>
+    <div><h3>Surfaces have two parameters</h3><p>The torus is a surface S(u, v). Holding one parameter fixed gives a curve on it, called an isoparametric curve, or isoparm in CAD. The wireframe is a set of isoparms, exactly like the lines drawn on the <a href="../surfaces/">Bézier and B-spline surfaces</a>.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Use this page before the Bézier simulator: students meet the idea of a parameter with shapes they already know, then see that splines are the same idea with polynomials. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
+  <div class="use">
+    <div><h3>Lecture demo</h3><p>Play the circle, then the ellipse, with Equal steps in t turned on. Ask why the dots bunch up on the ellipse but not on the circle.</p></div>
+    <div><h3>Lab</h3><p>Pairs evaluate each shape by hand at a chosen t and check their numbers in the This shape box, then explain any mismatch.</p></div>
+    <div><h3>Bridge to splines</h3><p>Finish with the last exercise, which shows why a polynomial can never draw a circle, then open the Bézier and NURBS simulators.</p></div>
+  </div>
+  <div class="ex">
+    <article>
+      <h3>A circle by hand</h3>
+      <p><b>Set up:</b> Circle, r = 2. Move t to about 1.047 (π/3).</p>
+      <p><b>Ask:</b> Work out x(t) and y(t) by hand, then x² + y². Check them in the This shape box.</p>
+      <details><summary>Answer</summary><p>x = 2 cos(π/3) = 1 and y = 2 sin(π/3) = √3 ≈ 1.732, so x² + y² = 1 + 3 = 4 = r². Every value of t gives a point on the circle x² + y² = r², which is the circle's implicit equation.</p></details>
+    </article>
+    <article>
+      <h3>Equal steps in t</h3>
+      <p><b>Set up:</b> Ellipse, a = 3, b = 1, Equal steps in t on.</p>
+      <p><b>Ask:</b> Where are the dots closest together, and where are they furthest apart? Watch the speed in the side panel as you play.</p>
+      <details><summary>Answer</summary><p>The speed is |C′(t)| = √(a² sin² t + b² cos² t). It is b = 1 at t = 0 and π, at the ends of the long axis (±3, 0), where the dots bunch up. It is a = 3 at t = π/2 and 3π/2, at (0, ±1), where they spread out. Equal steps in t are not equal steps along the curve, and the same is true of every spline.</p></details>
+    </article>
+    <article>
+      <h3>The pitch of a helix</h3>
+      <p><b>Set up:</b> Helix, r = 1.5, pitch h = 2, 3 turns.</p>
+      <p><b>Ask:</b> What is c in z(t) = c t? How high is the helix after one turn, and at the end? How long is one turn?</p>
+      <details><summary>Answer</summary><p>One turn is t = 2π and must rise by h, so c = h / 2π = 0.318. After one turn z = 2; after three, z = 6. Unrolled, one turn is the long side of a right triangle with legs 2πr = 9.425 and h = 2, so its length is √(9.425² + 2²) ≈ 9.635, and the whole helix is about 28.90. Compare with the arc length under Facts.</p></details>
+    </article>
+    <article>
+      <h3>A tapered helix lies on a cone</h3>
+      <p><b>Set up:</b> Tapered helix, start radius 2, end radius 0.5, 4 turns. Use the Front view.</p>
+      <p><b>Ask:</b> What is the radius halfway along? On what surface does the curve lie? What happens with an end radius of 0?</p>
+      <details><summary>Answer</summary><p>The radius ρ(t) = r₀ + k t changes linearly, so halfway it is (2 + 0.5) / 2 = 1.25. Because ρ and z both change linearly with t, ρ changes linearly with height, so the curve lies on a cone: the Front view shows its straight sides. With an end radius of 0 it finishes at the cone's tip, on the z-axis. With equal radii it is an ordinary helix on a cylinder.</p></details>
+    </article>
+    <article>
+      <h3>Phase and frequency</h3>
+      <p><b>Set up:</b> Sine wave, A = 1, 2 cycles, length L = 8. Change the phase φ from 0° to 90°.</p>
+      <p><b>Ask:</b> What is ω? What curve do you get at φ = 90°?</p>
+      <details><summary>Answer</summary><p>ω = 2π · cycles / L = 2π · 2 / 8 = π/2 ≈ 1.571, so one cycle takes 4 units of t. At φ = 90° = π/2, sin(ωt + π/2) = cos(ωt): the same wave shifted a quarter cycle to the left, starting at its crest, y(0) = A.</p></details>
+    </article>
+    <article>
+      <h3>A wave wrapped round a circle</h3>
+      <p><b>Set up:</b> Wavy circle, R = 2.5, A = 0.4, 6 waves.</p>
+      <p><b>Ask:</b> How far from the origin are the crests and the troughs? Why does the curve always close up?</p>
+      <details><summary>Answer</summary><p>The distance from the origin is ρ(t) = R + A sin(n t), which runs from R − A = 2.1 to R + A = 2.9. With a whole number of waves n, sin(n(t + 2π)) = sin(n t), so after one turn the curve is back where it started.</p></details>
+    </article>
+    <article>
+      <h3>Isoparms on a torus</h3>
+      <p><b>Set up:</b> Torus, R = 2, r = 0.75. Move u, then v.</p>
+      <p><b>Ask:</b> Which curve does the point follow when only u changes, and which when only v changes? Then raise r above R. What happens?</p>
+      <details><summary>Answer</summary><p>With v fixed, the point runs round the purple circle about the z-axis, of radius R + r cos v: 2.75 on the outside (v = 0) and 1.25 on the inside (v = π). With u fixed, it runs round the orange circle of radius r about the tube. When r = R the hole closes; when r &gt; R, R + r cos v becomes negative near v = π and the surface passes through itself.</p></details>
+    </article>
+    <article>
+      <h3>Why splines need weights</h3>
+      <p><b>Set up:</b> Circle. Then open the Bézier simulator.</p>
+      <p><b>Ask:</b> A Bézier curve's x(t) and y(t) are polynomials. Could any Bézier curve trace this circle exactly?</p>
+      <details><summary>Answer</summary><p>No. If x(t) and y(t) are polynomials and not both constant, the highest power of t in x² + y² has a positive coefficient, so x² + y² cannot stay equal to r². Ratios of polynomials can: x = r(1 − s²)/(1 + s²), y = 2rs/(1 + s²) is an exact circle. That is what NURBS weights add.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>One parameter, one point</h3><p>A curve needs one parameter t; a surface needs two, u and v. Each coordinate is its own function of the parameters.</p></div>
+  <div><h3>Many parametrizations</h3><p>Replacing t with 2t traces the same circle twice as fast. The shape is the same; the speed and the spacing of the points change.</p></div>
+  <div><h3>The tangent vector</h3><p>Differentiating each coordinate gives C′(t). Its direction is the direction of travel and its length is the speed.</p></div>
+  <div><h3>Wireframes are isoparms</h3><p>Fixing u or v on a surface gives a curve on it. CAD systems draw surfaces as a grid of these isoparametric curves.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The curves and surfaces in this simulator are described in the following sources.</p>
+  <ul>
+    <li>do Carmo, M. P. (2016). <i>Differential geometry of curves and surfaces</i> (2nd ed.). Dover Publications.</li>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann.</li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+    <li>Stewart, J. (2015). <i>Calculus: Early transcendentals</i> (8th ed.). Cengage Learning.</li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+  <p class="cr ai" style="margin-top:.4em;border:0;padding-top:0">The code and text for this site were generated by Claude, an AI model made by Anthropic, under David Kelley's direction.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=2"></script>
+<script>
+{
+const{fmt,f3}=SplineCore;
+const $=id=>document.getElementById(id);
+const{PI,sin,cos,sqrt,abs,min,max}=Math,TAU=2*PI;
+const sb=s=>`<sub>${s}</sub>`;
+const mn=s=>s.startsWith('-')?'−'+s.slice(1):s;
+const nm=v=>mn(fmt(v)),n3=v=>mn(f3(v));
+const sgn=(v,body)=>`${v<0?' − ':' + '}${f3(abs(v))}${body}`;
+const vec=a=>`(${a.map(n3).join(', ')})`;
+const ang=t=>`${n3(t)} = ${fmt(t/PI)}π`;
+const COL={x:'#d8463b',y:'#13a89e',z:'#3a6ee8',u:'#f08a24',v:'#8e5bd8'};
+
+/* ---------- the shapes ---------- */
+// Each shape: parameters, range T(q), point P(t,q), tangent D(t,q), and the text for the equation boxes.
+const SH={
+circle:{name:'Circle',view:'top',ang:true,
+  prm:[['r','Radius r',.5,3,.1,2]],
+  T:()=>TAU,P:(t,q)=>[q.r*cos(t),q.r*sin(t),0],D:(t,q)=>[-q.r*sin(t),q.r*cos(t),0],
+  gen:['x(t) = r cos t','y(t) = r sin t','z(t) = 0'],dom:'0 ≤ t ≤ 2π',
+  dgen:'C′(t) = (−r sin t, r cos t, 0)',imp:'x² + y² = r²',
+  about:'r is the radius; t is the angle from the x-axis, in radians.',
+  num:q=>[`x(t) = ${nm(q.r)} cos t`,`y(t) = ${nm(q.r)} sin t`,'z(t) = 0'],
+  ev:(t,q,C)=>{const T=n3(t);return[`x(${T}) = ${nm(q.r)} cos ${T} = ${n3(C[0])}`,`y(${T}) = ${nm(q.r)} sin ${T} = ${n3(C[1])}`,`z(${T}) = 0`]},
+  fact:(t,q,C,L)=>`<p>Implicit form: x² + y² = r². Here x² + y² = ${f3(C[0]**2+C[1]**2)}, and r² = ${f3(q.r**2)}.</p><p>Length 2πr = ${f3(TAU*q.r)}; measured along the curve: ${f3(L.len)}.</p><p>The speed |C′(t)| = r = ${nm(q.r)} everywhere, so equal steps in t are equal steps along the circle.</p>`},
+ellipse:{name:'Ellipse',view:'top',ang:true,
+  prm:[['a','Semi-axis a',.5,3,.1,3],['b','Semi-axis b',.5,3,.1,1.5]],
+  T:()=>TAU,P:(t,q)=>[q.a*cos(t),q.b*sin(t),0],D:(t,q)=>[-q.a*sin(t),q.b*cos(t),0],
+  gen:['x(t) = a cos t','y(t) = b sin t','z(t) = 0'],dom:'0 ≤ t ≤ 2π',
+  dgen:'C′(t) = (−a sin t, b cos t, 0)',imp:'x²/a² + y²/b² = 1',
+  about:'a and b are the half-widths along x and y. t is not the angle of the point: it is the angle on a circle of radius a that is squashed into the ellipse.',
+  num:q=>[`x(t) = ${nm(q.a)} cos t`,`y(t) = ${nm(q.b)} sin t`,'z(t) = 0'],
+  ev:(t,q,C)=>{const T=n3(t);return[`x(${T}) = ${nm(q.a)} cos ${T} = ${n3(C[0])}`,`y(${T}) = ${nm(q.b)} sin ${T} = ${n3(C[1])}`,`z(${T}) = 0`]},
+  fact:(t,q,C,L)=>`<p>Implicit form: x²/a² + y²/b² = 1. Here it gives ${f3(C[0]**2/q.a**2+C[1]**2/q.b**2)}.</p><p>Length measured along the curve: ${f3(L.len)}. An ellipse has no simple length formula; it needs an elliptic integral.</p><p>The speed √(a² sin² t + b² cos² t) runs from ${f3(L.smin)} to ${f3(L.smax)}, so equal steps in t are not equal steps along the curve.</p>`},
+sine:{name:'Sine wave',view:'top',ang:false,
+  prm:[['A','Amplitude A',.2,3,.1,1],['n','Cycles',.5,6,.5,2],['ph','Phase φ (°)',0,360,15,0],['L','Length L',2,12,.5,8]],
+  T:q=>q.L,P:(t,q)=>{const w=TAU*q.n/q.L;return[t,q.A*sin(w*t+q.ph*PI/180),0]},D:(t,q)=>{const w=TAU*q.n/q.L;return[1,q.A*w*cos(w*t+q.ph*PI/180),0]},
+  gen:['x(t) = t','y(t) = A sin(ω t + φ)','z(t) = 0'],dom:'0 ≤ t ≤ L, &ensp;ω = 2π · cycles / L',
+  dgen:'C′(t) = (1, A ω cos(ω t + φ), 0)',imp:'y = A sin(ω x + φ)',
+  about:'A is the height of a crest, ω (the angular frequency) sets how many cycles fit in the length L, and the phase φ slides the wave sideways.',
+  num:q=>{const w=TAU*q.n/q.L,p=q.ph*PI/180;return['x(t) = t',`y(t) = ${nm(q.A)} sin(${f3(w)} t${p?sgn(p,''):''})`,'z(t) = 0']},
+  ev:(t,q,C)=>{const w=TAU*q.n/q.L,p=q.ph*PI/180,T=n3(t);return[`x(${T}) = ${T}`,`y(${T}) = ${nm(q.A)} sin(${f3(w)} · ${T}${p?sgn(p,''):''}) = ${n3(C[1])}`,`z(${T}) = 0`]},
+  fact:(t,q,C,L)=>{const w=TAU*q.n/q.L;return `<p>ω = 2π · ${nm(q.n)} / ${nm(q.L)} = ${f3(w)}, so one cycle takes 2π/ω = ${f3(TAU/w)} units of t. φ = ${nm(q.ph)}° = ${f3(q.ph*PI/180)} rad.</p><p>Because x(t) = t, this curve is also the graph of a function, y = A sin(ω x + φ): the explicit form.</p><p>Length measured along the curve: ${f3(L.len)}, longer than L = ${nm(q.L)} because of the waves.</p>`}},
+wavy:{name:'Wavy circle',view:'top',ang:true,
+  prm:[['R','Mean radius R',1,4,.1,2.5],['A','Amplitude A',0,1,.05,.4],['n','Waves n',1,16,1,6]],
+  T:()=>TAU,P:(t,q)=>{const r=q.R+q.A*sin(q.n*t);return[r*cos(t),r*sin(t),0]},
+  D:(t,q)=>{const r=q.R+q.A*sin(q.n*t),d=q.A*q.n*cos(q.n*t);return[d*cos(t)-r*sin(t),d*sin(t)+r*cos(t),0]},
+  gen:['ρ(t) = R + A sin(n t)','x(t) = ρ(t) cos t','y(t) = ρ(t) sin t','z(t) = 0'],dom:'0 ≤ t ≤ 2π',
+  dgen:'C′(t) = (ρ′ cos t − ρ sin t, ρ′ sin t + ρ cos t, 0), &ensp;ρ′(t) = A n cos(n t)',imp:'',
+  about:'A sine wave wrapped round a circle: the distance from the origin, ρ, swings A above and below the mean radius R, n times per turn.',
+  num:q=>[`ρ(t) = ${nm(q.R)} + ${nm(q.A)} sin(${nm(q.n)} t)`,'x(t) = ρ(t) cos t','y(t) = ρ(t) sin t','z(t) = 0'],
+  ev:(t,q,C)=>{const T=n3(t),r=q.R+q.A*sin(q.n*t);return[`ρ(${T}) = ${nm(q.R)} + ${nm(q.A)} sin(${nm(q.n)} · ${T}) = ${n3(r)}`,`x(${T}) = ${n3(r)} cos ${T} = ${n3(C[0])}`,`y(${T}) = ${n3(r)} sin ${T} = ${n3(C[1])}`,`z(${T}) = 0`]},
+  fact:(t,q,C,L)=>`<p>In polar coordinates this is simply ρ = R + A sin(n θ). Crests sit ${f3(q.R+q.A)} from the origin and troughs ${f3(q.R-q.A)}.</p><p>A whole number of waves makes the curve close up after one turn.</p><p>Length measured along the curve: ${f3(L.len)}; the plain circle of radius R is ${f3(TAU*q.R)}.</p>`},
+helix:{name:'Helix',view:'iso',ang:true,
+  prm:[['r','Radius r',.5,3,.1,1.5],['h','Pitch h',.2,3,.1,1],['N','Turns',1,6,.5,3]],
+  T:q=>TAU*q.N,P:(t,q)=>[q.r*cos(t),q.r*sin(t),q.h/TAU*t],D:(t,q)=>[-q.r*sin(t),q.r*cos(t),q.h/TAU],
+  gen:['x(t) = r cos t','y(t) = r sin t','z(t) = c t, &ensp;c = h / 2π'],dom:'0 ≤ t ≤ 2π · turns',
+  dgen:'C′(t) = (−r sin t, r cos t, c)',imp:'',
+  about:'A circle in x and y while z climbs steadily: each turn (t increasing by 2π) rises by the pitch h.',
+  num:q=>[`x(t) = ${nm(q.r)} cos t`,`y(t) = ${nm(q.r)} sin t`,`z(t) = ${f3(q.h/TAU)} t`],
+  ev:(t,q,C)=>{const T=n3(t);return[`x(${T}) = ${nm(q.r)} cos ${T} = ${n3(C[0])}`,`y(${T}) = ${nm(q.r)} sin ${T} = ${n3(C[1])}`,`z(${T}) = ${f3(q.h/TAU)} · ${T} = ${n3(C[2])}`]},
+  fact:(t,q,C,L)=>{const one=sqrt((TAU*q.r)**2+q.h**2);return `<p>It lies on the cylinder x² + y² = r². Here x² + y² = ${f3(C[0]**2+C[1]**2)}.</p><p>One turn, unrolled, is a straight line of length √((2πr)² + h²) = ${f3(one)}; ${nm(q.N)} turns give ${f3(one*q.N)}. Measured: ${f3(L.len)}.</p><p>The speed √(r² + c²) = ${f3(sqrt(q.r**2+(q.h/TAU)**2))} is constant.</p>`}},
+taper:{name:'Tapered helix',view:'iso',ang:true,
+  prm:[['r0','Start radius r₀',0,3,.1,2],['r1','End radius r₁',0,3,.1,.5],['h','Pitch h',.2,3,.1,1],['N','Turns',1,6,.5,4]],
+  T:q=>TAU*q.N,
+  P:(t,q)=>{const k=(q.r1-q.r0)/(TAU*q.N),r=q.r0+k*t;return[r*cos(t),r*sin(t),q.h/TAU*t]},
+  D:(t,q)=>{const k=(q.r1-q.r0)/(TAU*q.N),r=q.r0+k*t;return[k*cos(t)-r*sin(t),k*sin(t)+r*cos(t),q.h/TAU]},
+  gen:['ρ(t) = r₀ + k t, &ensp;k = (r₁ − r₀) / (2π · turns)','x(t) = ρ(t) cos t','y(t) = ρ(t) sin t','z(t) = c t, &ensp;c = h / 2π'],dom:'0 ≤ t ≤ 2π · turns',
+  dgen:'C′(t) = (k cos t − ρ sin t, k sin t + ρ cos t, c)',imp:'',
+  about:'A helix whose radius ρ changes steadily from r₀ to r₁, like a spring wound on a cone.',
+  num:q=>{const k=(q.r1-q.r0)/(TAU*q.N);return[`ρ(t) = ${nm(q.r0)}${sgn(k,' t')}`,'x(t) = ρ(t) cos t','y(t) = ρ(t) sin t',`z(t) = ${f3(q.h/TAU)} t`]},
+  ev:(t,q,C)=>{const k=(q.r1-q.r0)/(TAU*q.N),r=q.r0+k*t,T=n3(t);return[`ρ(${T}) = ${nm(q.r0)}${sgn(k,' · '+T)} = ${n3(r)}`,`x(${T}) = ${n3(r)} cos ${T} = ${n3(C[0])}`,`y(${T}) = ${n3(r)} sin ${T} = ${n3(C[1])}`,`z(${T}) = ${f3(q.h/TAU)} · ${T} = ${n3(C[2])}`]},
+  fact:(t,q,C,L)=>`<p>ρ and z both change linearly with t, so the radius changes linearly with height: the curve lies on a ${abs(q.r1-q.r0)<1e-9?'cylinder (equal radii make an ordinary helix)':'cone'}.</p><p>Radius now: ρ = ${f3(sqrt(C[0]**2+C[1]**2))}; height z = ${f3(C[2])}.</p><p>Length measured along the curve: ${f3(L.len)}.</p>`},
+torus:{name:'Torus',view:'iso',ang:true,surf:true,
+  prm:[['R','Major radius R',.5,3,.1,2],['r','Minor radius r',.2,2,.05,.75],['nu','u lines',4,36,1,24],['nv','v lines',3,24,1,12]],
+  T:()=>TAU,
+  S:(u,v,q)=>{const w=q.R+q.r*cos(v);return[w*cos(u),w*sin(u),q.r*sin(v)]},
+  Su:(u,v,q)=>{const w=q.R+q.r*cos(v);return[-w*sin(u),w*cos(u),0]},
+  Sv:(u,v,q)=>[-q.r*sin(v)*cos(u),-q.r*sin(v)*sin(u),q.r*cos(v)],
+  gen:['x(u, v) = (R + r cos v) cos u','y(u, v) = (R + r cos v) sin u','z(u, v) = r sin v'],dom:'0 ≤ u ≤ 2π, &ensp;0 ≤ v ≤ 2π',
+  dgen:'S<sub>u</sub> = (−(R + r cos v) sin u, (R + r cos v) cos u, 0)<br>S<sub>v</sub> = (−r sin v cos u, −r sin v sin u, r cos v)',imp:'(√(x² + y²) − R)² + z² = r²',
+  about:'u goes round the z-axis and v goes round the tube. R is the distance from the axis to the middle of the tube; r is the tube\'s radius.',
+  num:q=>[`x(u, v) = (${nm(q.R)} + ${nm(q.r)} cos v) cos u`,`y(u, v) = (${nm(q.R)} + ${nm(q.r)} cos v) sin u`,`z(u, v) = ${nm(q.r)} sin v`],
+  ev:(u,q,C,v)=>{const U=n3(u),V=n3(v),w=q.R+q.r*cos(v);return[`R + r cos v = ${nm(q.R)} + ${nm(q.r)} cos ${V} = ${n3(w)}`,`x = ${n3(w)} cos ${U} = ${n3(C[0])}`,`y = ${n3(w)} sin ${U} = ${n3(C[1])}`,`z = ${nm(q.r)} sin ${V} = ${n3(C[2])}`]},
+  fact:(u,q,C,L,v)=>`<p>Implicit form: (√(x² + y²) − R)² + z² = r². Here it gives ${f3((sqrt(C[0]**2+C[1]**2)-q.R)**2+C[2]**2)}, and r² = ${f3(q.r**2)}.</p><p>The purple isoparm (v fixed) is a circle of radius R + r cos v = ${f3(q.R+q.r*cos(v))} round the z-axis; the orange one (u fixed) is a circle of radius r = ${nm(q.r)} round the tube.</p><p>Area 4π²Rr = ${f3(4*PI*PI*q.R*q.r)}; volume 2π²Rr² = ${f3(2*PI*PI*q.R*q.r*q.r)}.${q.r>q.R?' Because r &gt; R, the surface passes through itself near the axis.':q.r===q.R?' With r = R the hole has closed.':''}</p>`}
+};
+const VIEWS={iso:{yaw:-.6,pitch:.45},top:{yaw:0,pitch:PI/2},front:{yaw:0,pitch:0},side:{yaw:-PI/2,pitch:0}};
+const defs=()=>{const o={};for(const k in SH){o[k]={};SH[k].prm.forEach(([key,,,, ,v])=>o[k][key]=v)}return o};
+const S={s:'circle',f:0,fv:.25,q:defs(),view:'top',cam:{...VIEWS.top},tk:true,tg:true};
+
+/* ---------- side panel controls ---------- */
+const buildPrm=()=>{const sh=SH[S.s];
+  $('prm').innerHTML=sh.prm.map(([k,lab,lo,hi,st])=>`<div class="pr"><label for="p_${k}">${lab}</label><input type="range" id="p_${k}" data-k="${k}" min="${lo}" max="${hi}" step="${st}" value="${S.q[S.s][k]}"><output id="o_${k}">${nm(S.q[S.s][k])}</output></div>`).join('')+
+    `<div class="row" style="margin-top:6px"><button id="pd">Reset parameters</button></div>`;
+  $('pd').addEventListener('click',()=>{sh.prm.forEach(([k,,,,,v])=>S.q[S.s][k]=v);buildPrm();draw()})};
+$('prm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.q[S.s][k]=+e.target.value;$('o_'+k).textContent=nm(+e.target.value);draw()});
+
+/* ---------- drawing ---------- */
+const niceExt=e=>{const s=[1,1.5,2,2.5,3,4,5,6,8,10,12,15,20];return s.find(v=>v>=e)||e};
+const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  const T=sh.T(q),t=S.f*T,v=S.fv*TAU,surf=!!sh.surf;
+  // sample the shape for its extent, length and speed range
+  const M=surf?0:900,cs=[];let len=0,smin=1e9,smax=0;
+  if(surf){for(let i=0;i<=24;i++)for(let j=0;j<=24;j++)cs.push(sh.S(i/24*TAU,j/24*TAU,q))}
+  else{let prevS=null;for(let i=0;i<=M;i++){const tt=T*i/M;cs.push(sh.P(tt,q));const d=sh.D(tt,q),sp=Math.hypot(...d);smin=min(smin,sp);smax=max(smax,sp);if(prevS!=null)len+=(prevS+sp)/2*T/M;prevS=sp}}
+  const lo=[0,1,2].map(k=>min(...cs.map(p=>p[k]))),hi=[0,1,2].map(k=>max(...cs.map(p=>p[k])));
+  const cen=lo.map((a,k)=>(a+hi[k])/2);let ext=0;cs.forEach(p=>ext=max(ext,Math.hypot(p[0]-cen[0],p[1]-cen[1],p[2]-cen[2])));ext=niceExt(max(ext,.5));
+  const{yaw,pitch}=S.cam,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),spt=sin(pitch);
+  const pr=p=>{const xr=p[0]*cy-p[1]*sy,yr=p[0]*sy+p[1]*cy;return[xr,yr*spt+p[2]*cp,p[2]*spt-yr*cp]};
+  const V=[-sy*cp,-cy*cp,spt],c0=pr(cen),Sc=.44*min(W,H)/ext;
+  const X=p=>{const r=pr(p);return[W/2+(r[0]-c0[0])*Sc,H/2-(r[1]-c0[1])*Sc,r[2]]};
+  const P2=p=>{const r=X(p);return r[0].toFixed(1)+' '+r[1].toFixed(1)};
+  let h=`<defs>${['ink','x','y','z','u','v'].map(c=>`<marker id="ah_${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c==='ink'?'var(--acc)':COL[c]}"/></marker>`).join('')}</defs>`;
+  // grid on the plane z = 0, and the axes
+  const g=ext<=3?.5:ext<=6?1:2,gx0=Math.floor(min(lo[0],0)/g)*g-g,gx1=Math.ceil(max(hi[0],0)/g)*g+g,gy0=Math.floor(min(lo[1],0)/g)*g-g,gy1=Math.ceil(max(hi[1],0)/g)*g+g;
+  for(let x=gx0;x<=gx1+1e-9;x+=g)h+=`<path class="gr" d="M${P2([x,gy0,0])}L${P2([x,gy1,0])}"/>`;
+  for(let y=gy0;y<=gy1+1e-9;y+=g)h+=`<path class="gr" d="M${P2([gx0,y,0])}L${P2([gx1,y,0])}"/>`;
+  const zt=max(hi[2],0)+g,zb=min(lo[2],0);
+  const axis=(a,b,c,lab)=>{const s=X(a),e=X(b);if(Math.hypot(e[0]-s[0],e[1]-s[1])<10)return;h+=`<path d="M${P2(a)}L${P2(b)}" stroke="${COL[c]}" stroke-width="1.6" marker-end="url(#ah_${c})"/><text class="axt" x="${e[0]+6}" y="${e[1]-6}" style="fill:${COL[c]}">${lab}</text>`};
+  axis([gx0,0,0],[gx1+g*.4,0,0],'x','x');axis([0,gy0,0],[0,gy1+g*.4,0],'y','y');axis([0,0,zb],[0,0,zt],'z','z');
+  const lstep=g<1?1:g,lab=(p,s)=>{const e=X(p);return `<text class="ax" x="${e[0]}" y="${e[1]+15}" text-anchor="middle">${s}</text>`};
+  if(abs(spt)>.25||abs(cp)>.9)for(let x=Math.ceil(gx0/lstep)*lstep;x<=gx1;x+=lstep)if(abs(x)>1e-9)h+=lab([x,0,0],nm(x));
+  if(abs(spt)>.25)for(let y=Math.ceil(gy0/lstep)*lstep;y<=gy1;y+=lstep)if(abs(y)>1e-9)h+=lab([0,y,0],nm(y));
+  if(abs(cp)>.25)for(let z=lstep;z<zt-g*.3;z+=lstep){const e=X([0,0,z]);h+=`<text class="ax" x="${e[0]-8}" y="${e[1]+4}" text-anchor="end">${nm(z)}</text>`}
+  const arrow=(p,d,k,c,lab)=>{const a=X(p),b=X(p.map((x,i)=>x+d[i]*k));h+=`<line class="tv" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c==='ink'?'var(--acc)':COL[c]}" marker-end="url(#ah_${c})"/><text class="lbl" x="${b[0]+6}" y="${b[1]-6}" style="fill:${c==='ink'?'var(--acc)':COL[c]}">${lab}</text>`};
+  let C,D;
+  if(surf){
+    // wireframe: lines of constant u and constant v, split into the half facing the viewer and the half facing away
+    const nrm=(u,w)=>[cos(w)*cos(u),cos(w)*sin(u),sin(w)],face=(u,w)=>{const n=nrm(u,w);return n[0]*V[0]+n[1]*V[1]+n[2]*V[2]>0};
+    let fr='',bk='';
+    const line=(f,N,fn)=>{for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,s=`M${P2(f(a))}L${P2(f(b))}`;if(fn((a+b)/2))fr+=s;else bk+=s}};
+    for(let i=0;i<q.nu;i++){const u=i/q.nu*TAU;line(w=>sh.S(u,w,q),48,w=>face(u,w))}
+    for(let j=0;j<q.nv;j++){const w=j/q.nv*TAU;line(u=>sh.S(u,w,q),96,u=>face(u,w))}
+    h+=`<path class="wb" d="${bk}"/><path class="wf" d="${fr}"/>`;
+    const iso=(f,fn,c)=>{let a='',b='';for(let i=0;i<96;i++){const s=i/96*TAU,e=(i+1)/96*TAU,d=`M${P2(f(s))}L${P2(f(e))}`;if(fn((s+e)/2))a+=d;else b+=d}
+      h+=`<path class="isob" d="${b}" stroke="${COL[c]}"/><path class="iso" d="${a}" stroke="${COL[c]}"/>`};
+    iso(w=>sh.S(t,w,q),w=>face(t,w),'u');iso(u=>sh.S(u,v,q),u=>face(u,v),'v');
+    C=sh.S(t,v,q);
+    if(S.tg){const k=.3*ext/(q.R+q.r);arrow(C,sh.Su(t,v,q),k,'v','S'+sb('u'));arrow(C,sh.Sv(t,v,q),k,'u','S'+sb('v'))}
+  }else{
+    // the curve, faded with depth so the front reads in front
+    const sc=cs.map(X),dz=sc.map(p=>p[2]),d0=min(...dz),d1=max(...dz),flat=d1-d0<.05*ext;
+    for(let i=0;i<M;i+=6){const j=min(M,i+6),o=flat?1:.3+.7*((dz[i]+dz[j])/2-d0)/(d1-d0);
+      h+=`<path class="c3" style="opacity:${o.toFixed(2)}" d="M${sc.slice(i,j+1).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}"/>`}
+    if(S.tk){const n=sh.name==='Sine wave'?24:24,closed=sh.ang&&!['helix','taper'].includes(S.s);for(let i=0;i<(closed?n:n+1);i++){const p=X(sh.P(T*i/n,q));h+=`<circle class="tk" cx="${p[0]}" cy="${p[1]}" r="3.6"/>`}}
+    C=sh.P(t,q);D=sh.D(t,q);
+    if(S.tg&&smax>0)arrow(C,D,.35*ext/smax,'ink','C′(t)');
+  }
+  // put the point's label on the side away from the tangent arrow
+  const pc=X(C),dir=surf?[1,-1]:(()=>{const b=X(C.map((x,i)=>x+D[i]*1e-3));const dx=b[0]-pc[0],dy=b[1]-pc[1],l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]})();
+  const lx=pc[0]-dir[0]*18,ly=pc[1]-dir[1]*18+5;
+  h+=`<circle class="ct" cx="${pc[0]}" cy="${pc[1]}" r="7"/><text class="lbl" x="${lx}" y="${ly}" text-anchor="${dir[0]>.3?'end':dir[0]<-.3?'start':'middle'}" style="fill:var(--acc)">${surf?'S(u, v)':'C(t)'}</text>`;
+  sv.innerHTML=h;
+  // side panel
+  const tlab=surf?'u':'t';
+  $('to').textContent=sh.ang?`${tlab} = ${f3(t)}`:`t = ${f3(t)}`;$('tl').textContent=surf?'Parameter u':'Parameter t';$('vo').textContent='v = '+f3(v);$('vr').hidden=!surf;
+  $('pvh').textContent=surf?'Point at (u, v)':'Point at t';
+  const rows=surf?[['u',ang(t)],['v',ang(v)],['x',n3(C[0])],['y',n3(C[1])],['z',n3(C[2])],['S'+sb('u')+' (purple)',vec(sh.Su(t,v,q))],['S'+sb('v')+' (orange)',vec(sh.Sv(t,v,q))]]
+    :[['t',sh.ang?ang(t):n3(t)],['x(t)',n3(C[0])],['y(t)',n3(C[1])],['z(t)',n3(C[2])],['C′(t)',vec(D)],['Speed |C′(t)|',f3(Math.hypot(...D))]];
+  $('pv').innerHTML=rows.map(([a,b],i)=>`<div${i===rows.length-1?' class="res"':''}><span>${a}</span><b>${b}</b></div>`).join('');
+  const L={len,smin,smax};
+  $('fx').innerHTML=sh.fact(t,q,C,L,v);
+  // equation boxes
+  $('gh').textContent=`General form: ${sh.name.toLowerCase()}`;
+  $('gq').innerHTML=`<p class="pm">${sh.about}</p>${sh.gen.map(e=>`<p class="eq">${e}</p>`).join('')}<p class="eq">${sh.dom}</p>`+
+    (sh.imp?`<h4>Implicit form</h4><p class="eq">${sh.imp}</p>`:'')+`<h4>${surf?'Tangent vectors':'Tangent vector'}</h4><p class="eq">${sh.dgen}</p>`;
+  $('nh').textContent=`This ${sh.name.toLowerCase()}`;
+  $('nq').innerHTML=`<p class="pm">${sh.prm.filter(([k])=>!['nu','nv'].includes(k)).map(([k,lab])=>`${lab.replace(/ \(.*\)/,'')} = ${nm(q[k])}${k==='ph'?'°':''}`).join(', ')}</p>${sh.num(q).map(e=>`<p class="eq">${e}</p>`).join('')}`+
+    `<h4>At ${surf?`u = ${f3(t)}, v = ${f3(v)}`:`t = ${f3(t)}`}</h4>${sh.ev(t,q,C,v).map(e=>`<p class="eq">${e}</p>`).join('')}`+
+    `<div class="terms" style="margin-top:8px"><div class="res"><span>${surf?'S(u, v)':'C(t)'}</span><b>${vec(C)}</b></div></div><p class="hint" style="margin:0">Values are rounded to three decimals; angles are in radians.</p>`;
+  document.querySelectorAll('#sh button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.s)));
+  document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.view)));
+  $('tk').setAttribute('aria-pressed',String(S.tk));$('tg').setAttribute('aria-pressed',String(S.tg));$('tk').disabled=surf;
+  $('t').value=Math.round(S.f*1000);$('v').value=Math.round(S.fv*1000)};
+
+/* ---------- controls ---------- */
+const setShape=s=>{S.s=s;S.f=0;S.view=SH[s].view;S.cam={...VIEWS[S.view]};buildPrm();draw()};
+$('sh').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setShape(b.dataset.s)});
+$('vw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.cam={...VIEWS[S.view]};draw()});
+$('tk').addEventListener('click',()=>{S.tk=!S.tk;draw()});
+$('tg').addEventListener('click',()=>{S.tg=!S.tg;draw()});
+$('t').addEventListener('input',e=>{S.f=+e.target.value/1000;draw()});
+$('v').addEventListener('input',e=>{S.fv=+e.target.value/1000;draw()});
+let rot=null;
+$('cv').addEventListener('pointerdown',e=>{rot={x:e.clientX,y:e.clientY,yaw:S.cam.yaw,pitch:S.cam.pitch};$('cv').setPointerCapture(e.pointerId);$('cv').style.cursor='grabbing'});
+$('cv').addEventListener('pointermove',e=>{if(!rot)return;S.cam.yaw=rot.yaw-(e.clientX-rot.x)*.01;S.cam.pitch=max(-PI/2,min(PI/2,rot.pitch+(e.clientY-rot.y)*.01));S.view='';draw()});
+const endR=()=>{rot=null;$('cv').style.cursor='grab'};$('cv').addEventListener('pointerup',endR);$('cv').addEventListener('pointercancel',endR);
+let raf=0,prev=0;
+const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.f=(S.f+dt*.06)%1;draw();raf=requestAnimationFrame(tick)};
+$('pt').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;$('pt').textContent='Play';$('pt').setAttribute('aria-pressed','false')}else{prev=0;raf=requestAnimationFrame(tick);$('pt').textContent='Pause';$('pt').setAttribute('aria-pressed','true')}});
+new ResizeObserver(()=>draw()).observe($('cv'));
+buildPrm();draw();
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to '' (use the same code on every page).
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
