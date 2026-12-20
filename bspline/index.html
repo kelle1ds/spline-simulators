@@ -81,27 +81,6 @@
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>A B-spline curve is defined explicitly: every point is a weighted sum of the control points, with the basis functions N<sub>i,p</sub> as the weights. Each N<sub>i,p</sub> is a polynomial of degree p on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the curve above and changes as you drag its points.</p></div></div>
-  <div class="peq">
-    <div class="card">
-      <h3>Explicit definition</h3>
-      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) P<sub>i</sub>,</span> <span class="tm">u<sub>p</sub> ≤ t ≤ u<sub>m − p</sub></span></p>
-      <p class="eq">N<sub>i,0</sub>(t) = <span class="tm">1 if u<sub>i</sub> ≤ t &lt; u<sub>i+1</sub>,</span> <span class="tm">0 otherwise</span></p>
-      <p class="eq">N<sub>i,p</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+p</sub> − u<sub>i</sub></span></span> N<sub>i,p−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+p+1</sub> − t</span><span>u<sub>i+p+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,p−1</sub>(t)</span></p>
-      <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
-      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) y<sub>i</sub></span></p>
-      <div id="pqr" hidden><p>With NURBS weights w<sub>i</sub> the sum is divided by the weighted sum of the basis functions, so each piece is a ratio of two polynomials:</p>
-      <p class="eq">C(t) = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></p></div>
-      <p class="hint" id="pq0"></p>
-    </div>
-    <div class="card">
-      <h3 id="pqh">This curve</h3>
-      <div id="pq"></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="in">
   <div class="hd2">
     <div><h2>Basis functions</h2><p>Each control point P<sub>i</sub> owns one curve N<sub>i,p</sub>, drawn in its colour. Click the graph to move t; drag the knot dots below the axis to reshape every function at once.</p></div>
   </div>
@@ -129,6 +108,27 @@
     <div class="card">
       <div class="steps"><button id="rs">Start over</button><button id="bk">Back</button><button id="nx">Next</button><button id="ps" aria-pressed="false">Play</button><button id="al">Show all</button><span id="stp"></span></div>
       <div id="ex"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>Put the recursion to work: a B-spline curve is defined explicitly as a weighted sum of the control points, with the basis functions N<sub>i,p</sub> from the table above as the weights. Each N<sub>i,p</sub> is a polynomial of degree p on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points.</p></div></div>
+  <div class="peq">
+    <div class="card">
+      <h3>Explicit definition</h3>
+      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) P<sub>i</sub>,</span> <span class="tm">u<sub>p</sub> ≤ t ≤ u<sub>m − p</sub></span></p>
+      <p class="eq">N<sub>i,0</sub>(t) = <span class="tm">1 if u<sub>i</sub> ≤ t &lt; u<sub>i+1</sub>,</span> <span class="tm">0 otherwise</span></p>
+      <p class="eq">N<sub>i,p</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+p</sub> − u<sub>i</sub></span></span> N<sub>i,p−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+p+1</sub> − t</span><span>u<sub>i+p+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,p−1</sub>(t)</span></p>
+      <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
+      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) y<sub>i</sub></span></p>
+      <div id="pqr" hidden><p>With NURBS weights w<sub>i</sub> the sum is divided by the weighted sum of the basis functions, so each piece is a ratio of two polynomials:</p>
+      <p class="eq">C(t) = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></p></div>
+      <p class="hint" id="pq0"></p>
+    </div>
+    <div class="card">
+      <h3 id="pqh">This curve</h3>
+      <div id="pq"></div>
     </div>
   </div>
 </div></section>
@@ -362,7 +362,7 @@ const drawP=()=>{if(!ok()){$('pq').innerHTML='<p class="hint">Add at least two c
   $('pqr').hidden=!S.nurbs;
   const spans=[];for(let j=g.p;j<g.m-g.p;j++)if(g.U[j]<g.U[j+1])spans.push(j);
   $('pqh').textContent=`This curve: degree ${g.p}, ${g.n+1} control points, ${spans.length} piece${spans.length>1?'s':''}`;
-  $('pq0').innerHTML=`For the curve above n = ${g.n} and p = ${g.p}, so the knot vector has n + p + 2 = ${g.m+1} knots, U = [ ${g.U.map(fmt).join(', ')} ], and the curve runs from u${sb(g.p)} = ${fmt(g.a)} to u${sb(g.m-g.p)} = ${fmt(g.b)}. Each piece uses only p + 1 = ${g.p+1} control points.`;
+  $('pq0').innerHTML=`For the simulator's curve n = ${g.n} and p = ${g.p}, so the knot vector has n + p + 2 = ${g.m+1} knots, U = [ ${g.U.map(fmt).join(', ')} ], and the curve runs from u${sb(g.p)} = ${fmt(g.a)} to u${sb(g.m-g.p)} = ${fmt(g.b)}. Each piece uses only p + 1 = ${g.p+1} control points.`;
   const comb=(N,v)=>{const r=Array(g.p+1).fill(0);N.forEach((c,i)=>c.forEach((a,k)=>{if(k<=g.p)r[k]+=a*v[i]}));return r};
   const lo=g.s-g.p,act=Array.from({length:g.p+1},(_,k)=>lo+k).filter(i=>i>=0&&i<=g.n);
   const nT=(i,v)=>`<span class="tm">${rw?f3(w[i])+' · ':''}<b style="color:${PAL[i]}">${f3(v)}</b> ${Nn(i,g.p)}(t)</span>`;
