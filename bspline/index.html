@@ -132,7 +132,7 @@
 </div></section>
 
 <section class="band alt"><div class="in">
-  <div class="hd2"><div><h2>Cox–de Boor recursion, step by step</h2><p>Degree 0 functions switch on one knot span each. Every higher column blends two neighbours from the column to its left. Only the triangle that grows out of the span holding t is ever non-zero; dashed cells are zero because t is outside their support.</p></div></div>
+  <div class="hd2"><div><h2>Cox–de Boor triangle</h2><p>Degree 0 functions switch on one knot span each. Every higher column blends two neighbours from the column to its left. Only the triangle that grows out of the span holding t is ever non-zero; dashed cells are zero because t is outside their support.</p></div></div>
   <div class="cx">
     <div class="tw"><div id="tri"></div></div>
     <div class="card">
@@ -262,7 +262,7 @@
     <article>
       <h3>Cox–de Boor by hand</h3>
       <p><b>Set up:</b> 4 control points, degree 2, clamped uniform knots, so U = [0, 0, 0, 0.5, 1, 1, 1].</p>
-      <p><b>Ask:</b> By hand, find N<sub>0,2</sub>, N<sub>1,2</sub> and N<sub>2,2</sub> at t = 0.25. Then set t = 0.25 and check with Start over and Next in the Cox–de Boor panel.</p>
+      <p><b>Ask:</b> By hand, find N<sub>0,2</sub>, N<sub>1,2</sub> and N<sub>2,2</sub> at t = 0.25. Then set t = 0.25 and check with Start over and Next in the Cox–de Boor triangle panel.</p>
       <details><summary>Answer</summary><p>t lies in span [u<sub>2</sub>, u<sub>3</sub>), so N<sub>2,0</sub> = 1. Degree 1: N<sub>1,1</sub> = 0.5 and N<sub>2,1</sub> = 0.5. Degree 2: N<sub>0,2</sub> = 0.25, N<sub>1,2</sub> = 0.625, N<sub>2,2</sub> = 0.125, which add up to 1. The 0/0 term in N<sub>0,2</sub> counts as 0.</p></details>
     </article>
     <article>
