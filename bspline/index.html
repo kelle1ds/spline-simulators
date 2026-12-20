@@ -82,7 +82,11 @@
 .stk li span{color:var(--mute)}
 .stk li.on b{color:var(--acc)}
 .rt2 .rr{flex-wrap:wrap}
-.rt2 .rr small{flex-basis:100%;color:var(--mute);font:500 12px "Red Hat Mono",monospace}</style>
+.rt2 .rr small{flex-basis:100%;color:var(--mute);font:500 12px "Red Hat Mono",monospace}#rtri{position:relative;display:grid;grid-auto-rows:22px;column-gap:46px;width:max-content}
+#rar{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#rar line{stroke:var(--mute);stroke-width:1.3;opacity:.6}
+#rar line.zr{stroke-dasharray:3 4;opacity:.4}
+#rar line.now{stroke:var(--acc);stroke-width:2.5;opacity:1}</style>
 </head>
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
@@ -222,7 +226,9 @@
       <h3>Call tree</h3>
       <div class="tw"><div id="rt"></div></div>
       <p class="hint">Each box is one call, and it calls the two boxes to its left. Pink outline: waiting on the call stack. Dashed box: t is outside its support, so it returns 0. ↻: the same function was already computed on another branch. Click a box to jump to it.</p>
-    </div>
+      <h3>The same values in the Cox–de Boor triangle</h3>
+      <div class="tw"><div id="rtri"></div></div>
+      <p class="hint">A copy of the Cox–de Boor triangle, following the steps here. Every box in the call tree is one cell; a function the tree computes twice (↻) has only one cell, because the triangle stores each value once. Faded cells are not needed for this function. Click a cell to jump to its call.</p>    </div>
     <div class="card" id="rcard">
       <div class="steps"><button id="rrs">Start over</button><button id="rbk">Back</button><button id="rnx">Next</button><button id="rps" aria-pressed="false">Play</button><button id="ral">Show all</button><span id="rstp"></span></div>
       <pre class="rcode" id="rcode" aria-label="The recursion written as code"></pre>
@@ -634,7 +640,21 @@ const rcEx=(g,tr,A)=>{const U=g.U,t=g.t,R=tr.nodes[0];
     <div class="terms"><div><span>Left call returned ${Nn(i,k-1)}(t)</span><b>${f3(l)}</b></div><div><span>Right call returned ${Nn(i+1,k-1)}(t)</span><b>${f3(r)}</b></div><div class="res"><span>${Nn(i,k)}(t)</span><b>${f3(n.v)}</b></div></div>
     <p>${rcTo(tr,n)}</p>${rcRep(n)}`};
 
-const drawR=()=>{if(!ok()){$('rin').innerHTML='<p class="hint">Add at least two control points.</p>';['rt','rcode','rstk','rex','rci'].forEach(x=>$(x).innerHTML='');$('rg').innerHTML='';$('rstp').textContent='';rcKey='';return}
+// The Cox–de Boor triangle again, following the demonstration: one cell per distinct function in the call tree.
+const drawRX=(g,tr,A)=>{const box=$('rtri'),T=table(g.t,g.U,g.p,g.s),cur=A.cur,need={},kn={},nowK=new Set(),pl=new Set();
+  tr.nodes.forEach(n=>{const key=n.i+','+n.k;need[key]=1;if(known(n,A.st(n),A))kn[key]=1});
+  if(cur){nowK.add(cur.i+','+cur.k);if(/fac|ret/.test(A.ev.t))cur.kids.forEach(q=>pl.add(tr.nodes[q].i+','+tr.nodes[q].k))}
+  else if(!A.all)tr.nodes.forEach(n=>{if(n.k===A.d)nowK.add(n.i+','+n.k)});
+  let h='';for(let k=0;k<=g.p;k++)h+=`<div class="hd" style="grid-column:${k+1}">Degree ${k}</div>`;
+  for(let k=0;k<=g.p;k++)for(let i=0;i<g.m-k;i++){const key=i+','+k;let c=!need[key]?'z':nowK.has(key)?'c now':kn[key]?'c':'pend';if(pl.has(key))c+=' pl';
+    h+=`<button class="cell ${c}" id="q${i}_${k}" data-i="${i}" data-k="${k}" style="grid-column:${k+1};grid-row:${2*i+k+2}/span 2"><span>${Nn(i,k)}</span><b>${!need[key]||kn[key]?f3(T[k][i]):'?'}</b></button>`}
+  box.style.gridTemplateColumns=`repeat(${g.p+1},104px)`;box.innerHTML=h+'<svg id="rar"></svg>';
+  const sv=$('rar');sv.setAttribute('width',box.scrollWidth);sv.setAttribute('height',box.scrollHeight);
+  const R=(i,k)=>{const e=$(`q${i}_${k}`);return e&&{l:e.offsetLeft,r:e.offsetLeft+e.offsetWidth,y:e.offsetTop+e.offsetHeight/2}};
+  let ln='',top='';Object.keys(need).forEach(key=>{const[i,k]=key.split(',').map(Number);if(!k)return;const b=R(i,k);
+    [[i,k-1],[i+1,k-1]].forEach(([a,c])=>{const s=R(a,c);if(!s||!b)return;const on=nowK.has(key)&&(!cur||pl.has(a+','+c)),l=`<line x1="${s.r}" y1="${s.y}" x2="${b.l-2}" y2="${b.y}" class="${on?'now':kn[key]?'':'zr'}"/>`;if(on)top+=l;else ln+=l})});
+  sv.innerHTML=ln+top};
+const drawR=()=>{if(!ok()){$('rin').innerHTML='<p class="hint">Add at least two control points.</p>';['rt','rtri','rcode','rstk','rex','rci'].forEach(x=>$(x).innerHTML='');$('rg').innerHTML='';$('rstp').textContent='';rcKey='';return}
   const g=G(),k0=rcK(g),i0=rcI(g,k0),tr=rcTree(g,i0,k0),A=rcAt(tr,rcSteps(tr)),key=`${g.n}`;
   if(key!==rcKey){rcKey=key;
     $('rci').innerHTML=Array.from({length:g.n+1},(_,i)=>`<button data-i="${i}" style="box-shadow:inset 0 -4px 0 ${PAL[i]}" aria-label="Basis function of P${i}">P${sb(i)}</button>`).join('')}
@@ -643,7 +663,7 @@ const drawR=()=>{if(!ok()){$('rin').innerHTML='<p class="hint">Add at least two 
   const n=A.cur||tr.nodes[0];
   $('rin').innerHTML=(A.ev||A.all?`<p class="eq">N(i = ${n.i}, k = ${n.k}, t = ${fmt(g.t)}, U) &ensp;→&ensp; ${Nn(n.i,n.k)}(${fmt(g.t)})</p>`
     :`<p class="eq">Degree ${A.d}: ${Nn(i0,A.d)}${k0-A.d?` … ${Nn(i0+k0-A.d,A.d)}`:''} at t = ${fmt(g.t)}</p>`)+rcKnots(g,A.ev?n:tr.nodes[0]);
-  drawRG(g,tr,A);drawRT(tr,A);
+  drawRG(g,tr,A);drawRT(tr,A);drawRX(g,tr,A);
   $('rcode').innerHTML=rcCode(A);$('rstk').innerHTML=rcStack(tr,A);$('rex').innerHTML=rcEx(g,tr,A);
   $('rstp').textContent=A.all?`All ${A.L} steps done`:`Step ${A.p+1} of ${A.L}`;
   $('rbk').disabled=!A.all&&A.p===0;$('rnx').disabled=!!A.all;$('ral').disabled=!!A.all};
@@ -889,6 +909,8 @@ $('rps').addEventListener('click',()=>{if(rsp){rStop();return}if(!ok())return;if
 $('rci').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rStop();RC.i=+b.dataset.i;RC.pos=0;drawR()});
 $('rcm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rStop();RC.mode=b.dataset.m;RC.pos=0;drawR()});
 $('rt').addEventListener('click',e=>{const b=e.target.closest('.rn');if(!b||!ok())return;rStop();const{tr,steps}=rInfo(),n=tr.nodes[+b.dataset.n];
+  const q=steps.indexOf(RC.mode==='deg'?n.k:RC.mode==='call'?n.ret:n.call);if(q>=0)rGo(q)});
+$('rtri').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b||!ok())return;rStop();const{tr,steps}=rInfo(),n=tr.nodes.find(q=>q.i===+b.dataset.i&&q.k===+b.dataset.k);if(!n)return;
   const q=steps.indexOf(RC.mode==='deg'?n.k:RC.mode==='call'?n.ret:n.call);if(q>=0)rGo(q)});
 $('t4').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
 
