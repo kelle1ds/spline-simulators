@@ -67,7 +67,7 @@
   <div class="bar">
     <div class="grp"><span class="lab">A: degree</span><div class="row" id="da"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button></div></div>
     <div class="grp"><span class="lab">A: spans along the seam</span><div class="row" id="sa"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
-    <div class="grp"><span class="lab">B: degree</span><div class="row" id="db"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button></div></div>
+    <div class="grp"><span class="lab">B: degree</span><div class="row" id="dgb"><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button></div></div>
     <div class="grp"><span class="lab">B: spans along the seam</span><div class="row" id="sb"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
     <div class="grp"><span class="lab">B: spans across</span><div class="row" id="ub"><button data-s="1">1</button><button data-s="2">2</button><button data-s="3">3</button><button data-s="4">4</button></div></div>
     <div class="grp"><span class="lab">Align B to A</span><div class="row" id="lv"><button data-v="none">None</button><button data-v="G0">G0</button><button data-v="G1">G1</button><button data-v="G2">G2</button><button data-v="G3">G3</button></div></div>
@@ -423,7 +423,7 @@ const HINT={none:'No alignment: B is a separate surface. Drag its first row away
 const fmtE=v=>v<5e-10?'0':v<1e-3?v.toExponential(1):v.toFixed(v<1?4:2);
 const drawUI=()=>{const c=checks(),k=K(),A=S.A,B=S.B;
   const press=(id,key,val)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]==String(val))));
-  press('da','d',S.pA);press('sa','s',S.aV);press('db','d',S.pB);press('sb','s',S.bV);press('ub','s',S.bU);press('mv','v',S.move);press('vw','v',S.view);press('ckind','v',S.ck);press('am','v',S.am);
+  press('da','d',S.pA);press('sa','s',S.aV);press('dgb','d',S.pB);press('sb','s',S.bV);press('ub','s',S.bU);press('mv','v',S.move);press('vw','v',S.view);press('ckind','v',S.ck);press('am','v',S.am);
   document.querySelectorAll('#lv button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.v===S.lv));const off=b.dataset.v==='G3'&&!g3ok();b.disabled=off;b.title=off?'G3 needs B to have degree 3 or more':''});
   const ex=q=>q.dataset.v==='exact';document.querySelectorAll('#am button').forEach(b=>{const off=ex(b)&&!exactOK();b.disabled=off;b.title=off?'Adding spans gives an exact match only when A and B have the same degree':''});
   [['sn','net'],['si','spn'],['ss','seam'],['sec','sec']].forEach(([id,key])=>$(id).setAttribute('aria-pressed',String(S[key])));
@@ -471,7 +471,7 @@ const fixMode=()=>{if(S.lv==='G3'&&!g3ok())S.lv='G2';if(!exactOK())S.am='approx'
 const btn=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;f(b)});
 btn('da',b=>{if(+b.dataset.d===S.pA)return;save();S.pA=+b.dataset.d;S.A=mkA();fixMode();draw()});
 btn('sa',b=>{if(+b.dataset.s===S.aV)return;save();S.aV=+b.dataset.s;S.A=mkA();draw()});
-btn('db',b=>{if(+b.dataset.d===S.pB)return;save();S.pB=+b.dataset.d;S.B=mkB();fixMode();draw()});
+btn('dgb',b=>{if(+b.dataset.d===S.pB)return;save();S.pB=+b.dataset.d;S.B=mkB();fixMode();draw()});
 btn('sb',b=>{if(+b.dataset.s===S.bV&&S.B.V.length===clampK(S.pB,S.bV).length)return;save();S.bV=+b.dataset.s;S.B=mkB();draw()});
 btn('ub',b=>{if(+b.dataset.s===S.bU)return;save();S.bU=+b.dataset.s;S.B=mkB();draw()});
 btn('lv',b=>{save();S.lv=b.dataset.v;draw()});
