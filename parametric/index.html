@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parametric curve simulator</title>
-<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a helix, a conical spiral, a spherical helix, a Viviani curve, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
-<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
+<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a Lissajous curve, a helix, a conical spiral, a spherical helix, a Viviani curve, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, Lissajous curves, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/parametric/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Parametric curve simulator">
-<meta property="og:description" content="Circles, ellipses, sine waves, helices (including a conical spiral and a spherical helix), a Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
+<meta property="og:description" content="Circles, ellipses, sine waves, Lissajous curves, helices (including a conical spiral and a spherical helix), a Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/parametric/">
 <meta property="og:image" content="https://spline-simulator.com/parametric/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -59,7 +59,7 @@
   <h1>Parametric curve simulator</h1>
   <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. The torus is drawn as a single wire: a helix that follows the path of a circle, winding round the surface of a torus. A torus knot is another single curve wound round a torus.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="helix">Helix</button><button data-s="cone">Conical spiral</button><button data-s="sphere">Spherical helix</button><button data-s="viviani">Viviani curve</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
+    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="lissajous">Lissajous curve</button><button data-s="helix">Helix</button><button data-s="cone">Conical spiral</button><button data-s="sphere">Spherical helix</button><button data-s="viviani">Viviani curve</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
     <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div></div>
     <div class="grp"><span class="lab">Show</span><div class="row"><button id="tk" aria-pressed="true">Equal steps in t</button><button id="tg" aria-pressed="true">Tangent vector</button></div></div>
   </div>
@@ -139,6 +139,11 @@
       <details><summary>Answer</summary><p>The distance from the origin is ρ(t) = R + A sin(n × 360 × t), which runs from R − A = 2.1 to R + A = 2.9. At t = 1 the angle n × 360 × t is n whole turns, so with a whole number of waves n, ρ(1) = ρ(0) and the curve is back where it started.</p></details>
     </article>
     <article>
+      <h3>A Lissajous figure</h3>
+      <p><b>Set up:</b> Lissajous curve, A = 2.5, B = 2, a = 3, b = 2, δ = 90°. Then set a = b = 1 and try δ = 90° and δ = 0°.</p>
+      <p><b>Ask:</b> How many times does the curve touch the right-hand edge x = A, and the top edge y = B? What do you get with a = b = 1 at δ = 90°, and at δ = 0°?</p>
+      <details><summary>Answer</summary><p>x = A when sin(3 × 360 × t + 90°) = 1, which happens once in each of the 3 x-cycles: 3 times. y = B once in each of the 2 y-cycles: 2 times. Counting the touches on two edges reads off the ratio a : b = 3 : 2. With a = b = 1 and δ = 90°, x = A cos(360 × t) and y = B sin(360 × t): an ellipse. With δ = 0°, x = A sin(360 × t) and y = B sin(360 × t), so y = (B / A) x: a straight segment, traced back and forth.</p></details>
+    </article>    <article>
       <h3>A spiral on a cone</h3>
       <p><b>Set up:</b> Conical spiral, R = 2.5, H = 3, 6 turns. Look at it in the Top view, then the Front view.</p>
       <p><b>Ask:</b> In the Top view, how far apart are the turns? On what surface does the curve lie, and what is its half-angle?</p>
@@ -255,6 +260,21 @@ wavy:{name:'Wavy circle',view:'top',ang:true,
   num:q=>[`ρ(t) = ${nm(q.R)} + ${nm(q.A)} sin(${rev(q.n)})`,'x(t) = ρ(t) cos(360 × t)','y(t) = ρ(t) sin(360 × t)','z(t) = 0'],
   ev:(t,q,C)=>{const T=n3(t),r=q.R+q.A*sin(TAU*q.n*t),a=dg(360*t);return[`ρ(${T}) = ${nm(q.R)} + ${nm(q.A)} sin(${rev(q.n,T)}) = ${nm(q.R)} + ${nm(q.A)} sin ${dg(360*q.n*t)} = ${n3(r)}`,`x(${T}) = ${n3(r)} cos ${a} = ${n3(C[0])}`,`y(${T}) = ${n3(r)} sin ${a} = ${n3(C[1])}`,`z(${T}) = 0`]},
   fact:(t,q,C,L)=>`<p>In polar coordinates this is simply ρ = R + A sin(n θ). Crests sit ${f3(q.R+q.A)} from the origin and troughs ${f3(q.R-q.A)}.</p><p>A whole number of waves makes the curve close up after one revolution.</p><p>Length measured along the curve: ${f3(L.len)}; the plain circle of radius R is ${f3(TAU*q.R)}.</p>`},
+lissajous:{name:'Lissajous curve',view:'top',ang:true,
+  prm:[['A','Width A',.5,3,.1,2.5],['B','Height B',.5,3,.1,2],['a','x cycles a',1,9,1,3],['b','y cycles b',1,9,1,2],['ph','Phase δ (°)',0,360,15,90]],
+  T:()=>1,
+  P:(t,q)=>[q.A*sin(TAU*q.a*t+q.ph*PI/180),q.B*sin(TAU*q.b*t),0],
+  D:(t,q)=>[TAU*q.a*q.A*cos(TAU*q.a*t+q.ph*PI/180),TAU*q.b*q.B*cos(TAU*q.b*t),0],
+  gen:['x(t) = A sin(a × 360 × t + δ)','y(t) = B sin(b × 360 × t)','z(t) = 0'],dom:'0 ≤ t ≤ 1, &ensp;a and b whole numbers, δ in degrees',
+  dgen:'C′(t) = (2πa A cos(a × 360 × t + δ), &ensp;2πb B cos(b × 360 × t), &ensp;0)',imp:'',
+  about:'Two sine waves at right angles: x swings a times between −A and A while y swings b times between −B and B. It is the figure an oscilloscope draws when two signals drive its two axes. The ratio a : b sets the pattern and the phase δ twists it.',
+  num:q=>[`x(t) = ${nm(q.A)} sin(${rev(q.a)}${q.ph?' + '+nm(q.ph)+'°':''})`,`y(t) = ${nm(q.B)} sin(${rev(q.b)})`,'z(t) = 0'],
+  ev:(t,q,C)=>{const T=n3(t);return[`x(${T}) = ${nm(q.A)} sin(${rev(q.a,T)}${q.ph?' + '+nm(q.ph)+'°':''}) = ${nm(q.A)} sin ${dg(360*q.a*t+q.ph)} = ${n3(C[0])}`,`y(${T}) = ${nm(q.B)} sin(${rev(q.b,T)}) = ${nm(q.B)} sin ${dg(360*q.b*t)} = ${n3(C[1])}`,`z(${T}) = 0`]},
+  fact:(t,q,C,L)=>{const gcd=(x,y)=>y?gcd(y,x%y):x,g=gcd(q.a,q.b);
+    const kind=g>1?`a and b share the factor ${g}, so the curve closes at t = 1/${g} and is then traced ${g} times: it is the ${q.a/g} : ${q.b/g} figure gone over again.`
+      :q.a===1&&q.b===1?`With a = b = 1 the curve is an ellipse${q.ph%180===0?' squashed flat: at δ = '+nm(q.ph)+'° it is a straight segment, traced back and forth':q.ph%180===90&&q.A===q.B?', here a circle':''}.`
+      :`The ratio is a : b = ${q.a} : ${q.b}. Over one run of t, x reaches its extremes ±A ${q.a} times each and y reaches ±B ${q.b} times each.`;
+    return `<p>${kind}</p><p>The speed runs from ${f3(L.smin)} to ${f3(L.smax)}. Length measured along the curve: ${f3(L.len)}.</p>`}},
 helix:{name:'Helix',view:'iso',ang:true,
   prm:[['r','Radius r',.5,3,.1,1.5],['h','Pitch h',.2,3,.1,1],['N','Turns N',1,6,.5,3]],
   T:()=>1,P:(t,q)=>[q.r*cos(TAU*q.N*t),q.r*sin(TAU*q.N*t),q.N*q.h*t],D:(t,q)=>[-TAU*q.N*q.r*sin(TAU*q.N*t),TAU*q.N*q.r*cos(TAU*q.N*t),q.N*q.h],
