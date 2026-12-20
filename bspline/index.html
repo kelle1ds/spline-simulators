@@ -87,20 +87,6 @@
   <svg id="bg" aria-label="Graph of the B-spline basis functions"></svg>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>de Boor algorithm</h2><p>The same point C(t), found geometrically instead of by weights: cut each leg of the active control polygon at a ratio set by the knots, join the new points, and repeat p times. The last point lands exactly on the curve.</p></div></div>
-  <div class="cx">
-    <div>
-      <svg id="db" aria-label="de Boor construction of the curve point"></svg>
-      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
-    </div>
-    <div class="card">
-      <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
-      <div id="dex"></div>
-    </div>
-  </div>
-</div></section>
-
 <section class="band alt"><div class="in">
   <div class="hd2"><div><h2>Cox–de Boor recursion, step by step</h2><p>Degree 0 functions switch on one knot span each. Every higher column blends two neighbours from the column to its left. Only the triangle that grows out of the span holding t is ever non-zero; dashed cells are zero because t is outside their support.</p></div></div>
   <div class="cx">
@@ -134,6 +120,20 @@
 </div></section>
 
 <section class="band"><div class="in">
+  <div class="hd2"><div><h2>de Boor algorithm</h2><p>The same point C(t), found geometrically instead of from the equations above: cut each leg of the active control polygon at a ratio set by the knots, join the new points, and repeat p times. The last point lands exactly on the curve.</p></div></div>
+  <div class="cx">
+    <div>
+      <svg id="db" aria-label="de Boor construction of the curve point"></svg>
+      <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
+    </div>
+    <div class="card">
+      <div class="steps"><button id="drs">Start over</button><button id="dbk">Back</button><button id="dnx">Next</button><button id="dps" aria-pressed="false">Play</button><button id="dal">Show all</button><span id="dstp"></span></div>
+      <div id="dex"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="in">
   <div class="hd2"><div><h2>Knot insertion (Boehm's algorithm)</h2><p>Adding a knot ū adds one control point without changing the curve at all. Only the p points next to ū are replaced, each one a point on an old leg of the control polygon, so the polygon cuts its corners and moves closer to the curve. Insert the same knot until it has multiplicity p to split the curve there, or insert every interior knot that way to turn a B-spline into Bézier pieces.</p></div></div>
   <div class="cx">
     <div>
@@ -148,7 +148,7 @@
   </div>
 </div></section>
 
-<section class="band alt"><div class="in">
+<section class="band"><div class="in">
   <div class="hd2"><div><h2>Degree elevation</h2><p>Raise the degree from p to p + 1 and the curve stays exactly the same: a degree-p polynomial is also a degree-(p + 1) polynomial. To keep the same smoothness, every distinct knot gets one more copy, so the curve needs more control points, and the new control polygon hugs the curve more closely.</p></div></div>
   <div class="cx">
     <div>
@@ -162,7 +162,7 @@
   </div>
 </div></section>
 
-<section class="band" id="instructors"><div class="in">
+<section class="band alt" id="instructors"><div class="in">
   <div class="hd2"><div><h2>For instructors</h2><p>The simulator works as a lecture demo, a 30–40 minute lab, or a check for hand calculations set as homework. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
   <div class="use">
     <div><h3>Lecture demo</h3><p>Project the page, set t with the slider, and step through the Cox–de Boor triangle and the de Boor construction one click at a time while students predict the next value.</p></div>
