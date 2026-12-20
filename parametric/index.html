@@ -33,10 +33,10 @@
 .pr input{min-width:0;height:36px}
 .pr output{font:500 14px "Red Hat Mono",monospace;text-align:right}
 .c3{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.wf{fill:none;stroke:var(--ink);stroke-width:1.3;opacity:.8}
-.wb{fill:none;stroke:var(--mute);stroke-width:1;opacity:.3}
-.iso{fill:none;stroke-width:3.2;stroke-linecap:round}
-.isob{fill:none;stroke-width:2;stroke-dasharray:4 5;opacity:.55}
+.wf{fill:none;stroke:var(--ink);stroke-width:.9;opacity:.45;stroke-linejoin:round}
+
+.iso{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
 .tk{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}
 .tv{stroke-width:2.6;fill:none}
 .gr{stroke:var(--line);stroke-width:1}
@@ -253,7 +253,7 @@ taper:{name:'Tapered helix',view:'iso',ang:true,
   ev:(t,q,C)=>{const k=(q.r1-q.r0)/(TAU*q.N),r=q.r0+k*t,T=n3(t);return[`ρ(${T}) = ${nm(q.r0)}${sgn(k,' · '+T)} = ${n3(r)}`,`x(${T}) = ${n3(r)} cos ${T} = ${n3(C[0])}`,`y(${T}) = ${n3(r)} sin ${T} = ${n3(C[1])}`,`z(${T}) = ${f3(q.h/TAU)} · ${T} = ${n3(C[2])}`]},
   fact:(t,q,C,L)=>`<p>ρ and z both change linearly with t, so the radius changes linearly with height: the curve lies on a ${abs(q.r1-q.r0)<1e-9?'cylinder (equal radii make an ordinary helix)':'cone'}.</p><p>Radius now: ρ = ${f3(sqrt(C[0]**2+C[1]**2))}; height z = ${f3(C[2])}.</p><p>Length measured along the curve: ${f3(L.len)}.</p>`},
 torus:{name:'Torus',view:'iso',ang:true,surf:true,
-  prm:[['R','Major radius R',.5,3,.1,2],['r','Minor radius r',.2,2,.05,.75],['nu','u lines',4,36,1,24],['nv','v lines',3,24,1,12]],
+  prm:[['R','Major radius R',.5,3,.1,2],['r','Minor radius r',.2,2,.05,.75],['nu','u lines',4,72,1,48],['nv','v lines',3,36,1,18]],
   T:()=>TAU,
   S:(u,v,q)=>{const w=q.R+q.r*cos(v);return[w*cos(u),w*sin(u),q.r*sin(v)]},
   Su:(u,v,q)=>{const w=q.R+q.r*cos(v);return[-w*sin(u),w*cos(u),0]},
@@ -306,16 +306,13 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
   const arrow=(p,d,k,c,lab)=>{const a=X(p),b=X(p.map((x,i)=>x+d[i]*k));h+=`<line class="tv" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c==='ink'?'var(--acc)':COL[c]}" marker-end="url(#ah_${c})"/><text class="lbl" x="${b[0]+6}" y="${b[1]-6}" style="fill:${c==='ink'?'var(--acc)':COL[c]}">${lab}</text>`};
   let C,D;
   if(surf){
-    // wireframe: lines of constant u and constant v, split into the half facing the viewer and the half facing away
-    const nrm=(u,w)=>[cos(w)*cos(u),cos(w)*sin(u),sin(w)],face=(u,w)=>{const n=nrm(u,w);return n[0]*V[0]+n[1]*V[1]+n[2]*V[2]>0};
-    let fr='',bk='';
-    const line=(f,N,fn)=>{for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,s=`M${P2(f(a))}L${P2(f(b))}`;if(fn((a+b)/2))fr+=s;else bk+=s}};
-    for(let i=0;i<q.nu;i++){const u=i/q.nu*TAU;line(w=>sh.S(u,w,q),48,w=>face(u,w))}
-    for(let j=0;j<q.nv;j++){const w=j/q.nv*TAU;line(u=>sh.S(u,w,q),96,u=>face(u,w))}
-    h+=`<path class="wb" d="${bk}"/><path class="wf" d="${fr}"/>`;
-    const iso=(f,fn,c)=>{let a='',b='';for(let i=0;i<96;i++){const s=i/96*TAU,e=(i+1)/96*TAU,d=`M${P2(f(s))}L${P2(f(e))}`;if(fn((s+e)/2))a+=d;else b+=d}
-      h+=`<path class="isob" d="${b}" stroke="${COL[c]}"/><path class="iso" d="${a}" stroke="${COL[c]}"/>`};
-    iso(w=>sh.S(t,w,q),w=>face(t,w),'u');iso(u=>sh.S(u,v,q),u=>face(u,v),'v');
+    // see-through wireframe: every line of constant u and of constant v, front and back alike
+    const poly=(f,N)=>{let d='';for(let i=0;i<=N;i++)d+=(i?'L':'M')+P2(f(i/N*TAU));return d+'Z'};
+    let wd='';
+    for(let i=0;i<q.nu;i++){const u=i/q.nu*TAU;wd+=poly(w=>sh.S(u,w,q),48)}
+    for(let j=0;j<q.nv;j++){const w=j/q.nv*TAU;wd+=poly(u=>sh.S(u,w,q),120)}
+    h+=`<path class="wf" d="${wd}"/>`;
+    h+=`<path class="iso" d="${poly(w=>sh.S(t,w,q),96)}" stroke="${COL.u}"/><path class="iso" d="${poly(u=>sh.S(u,v,q),160)}" stroke="${COL.v}"/>`;
     C=sh.S(t,v,q);
     if(S.tg){const k=.3*ext/(q.R+q.r);arrow(C,sh.Su(t,v,q),k,'v','S'+sb('u'));arrow(C,sh.Sv(t,v,q),k,'u','S'+sb('v'))}
   }else{
