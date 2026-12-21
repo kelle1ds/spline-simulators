@@ -92,11 +92,11 @@
   <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/" aria-current="page">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
 </div></nav><header class="band"><div class="in">
   <h1>B-spline equation simulator</h1>
-  <p>The next step after the <a href="../bspline/" style="color:#fff">B-spline simulator</a>: type or drag every knot of the knot vector, watch the curve equation C(t) worked out with real numbers as t moves, and see each basis function and the curve itself written out as a chain of polynomial pieces.</p>
+  <p>The next step after the <a href="../bspline/" style="color:#fff">B-spline simulator</a>: with t running from 0 to 1, type or drag every knot of the knot vector, watch the curve equation C(t) worked out with real numbers as t moves, and see each basis function and the curve itself written out as a chain of polynomial pieces.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Degree p</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button><button data-p="5">5</button></div></div>
+    <div class="grp"><span class="lab">Degree p</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button></div></div>
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
-    <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clampedInt">Clamped, whole numbers</option><option value="clamped01">Clamped, 0 to 1</option><option value="uniformInt">Uniform (unclamped), whole numbers</option><option value="uniform01">Uniform (unclamped), 0 to 1</option><option value="custom">Custom (edited)</option></select></div>
+    <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (edited)</option></select></div>
     <div class="grp"><span class="lab">Write polynomials in</span><div class="row" id="fm"><button data-f="t">Powers of t</button><button data-f="tau">Local τ per span</button></div></div>
     <div class="grp"><span class="lab">Edit</span><div class="row"><button id="rl">Reset layout</button></div></div>
   </div>
@@ -113,7 +113,7 @@
     <p class="hint" id="kvh" style="margin:0 0 10px"></p>
     <div id="ke" class="ke"></div>
     <p id="kmsg" class="hint" role="status"></p>
-    <p class="hint">Type a value and press Enter, or drag the knot dots under the graph below. Knots may repeat but never decrease. Bold boxes mark where the curve starts and ends; pink ones bound the span that holds t.</p>
+    <p class="hint">Type a value (such as 0.25 or 1/3) and press Enter, or drag the knot dots under the graph below. Knots may repeat but never decrease. The bold boxes, where the curve starts and ends, stay fixed at 0 and 1 so that t always runs from 0 to 1; pink ones bound the span that holds t.</p>
     <hr>
     <h3>Smoothness at each knot</h3>
     <ul id="kc" class="kcl"></ul>
@@ -126,6 +126,7 @@
     <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel"></div></div>
   </div>
   <svg id="bg" aria-label="Graph of the B-spline basis functions over the knot vector"></svg>
+  <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="420"><output id="to2">t = 0</output></div>
 </div></section>
 
 <section class="band alt" id="live"><div class="in">
@@ -147,42 +148,42 @@
 </div></section>
 
 <section class="band alt" id="instructors"><div class="in">
-  <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. Whole-number knots keep the arithmetic short, the four live steps show a complete worked evaluation, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
+  <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. The knot vector is normalized so t always runs from 0 to 1, the four live steps show a complete worked evaluation, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
   <div class="use">
-    <div><h3>Lecture demo</h3><p>Start with the whole-number clamped knots, derive one basis function on the board, then reveal it in the piecewise card and drag t through the live equation.</p></div>
+    <div><h3>Lecture demo</h3><p>Start with 4 control points of degree 2, derive one basis function on the board, then reveal it in the piecewise card and drag t through the live equation.</p></div>
     <div><h3>Lab</h3><p>Pairs work through the exercises below, writing each polynomial by hand before checking it in the simulator.</p></div>
     <div><h3>Homework</h3><p>Give each student a different knot vector to type in. Their hand-derived pieces can be checked here, including the derivative values in the join tables.</p></div>
   </div>
   <div class="ex">
     <article>
       <h3>A basis function by hand</h3>
-      <p><b>Set up:</b> 4 control points, degree 2, knot vector "Clamped, whole numbers", so U = [0, 0, 0, 1, 2, 2, 2]. Choose P<sub>1</sub> and Powers of t.</p>
+      <p><b>Set up:</b> 4 control points, degree 2, clamped uniform knots, so U = [0, 0, 0, 0.5, 1, 1, 1]. Choose P<sub>1</sub> and Powers of t.</p>
       <p><b>Ask:</b> Use the Cox–de Boor recursion to write N<sub>1,2</sub>(t) as a piecewise polynomial. Then check it in the left card.</p>
-      <details><summary>Answer</summary><p>On [0, 1): N<sub>1,2</sub> = t(1 − t) + ½ t(2 − t) = 2t − 1.5t². On [1, 2): N<sub>1,2</sub> = ½(2 − t)² = 2 − 2t + 0.5t². Elsewhere it is 0. The first term of the recursion has a 0/0 factor on [0, 1), which counts as 0 inside N<sub>1,1</sub>.</p></details>
+      <details><summary>Answer</summary><p>On [0, 0.5): N<sub>1,2</sub> = 2t(1 − 2t) + t(2 − 2t) = 4t − 6t². On [0.5, 1]: N<sub>1,2</sub> = 2(1 − t)² = 2 − 4t + 2t². Elsewhere it is 0. The first term of the recursion has a 0/0 factor on [0, 0.5), which counts as 0 inside N<sub>1,1</sub>.</p></details>
     </article>
     <article>
       <h3>Do the pieces meet smoothly?</h3>
       <p><b>Set up:</b> the same curve and basis function as the previous exercise.</p>
-      <p><b>Ask:</b> At t = 1, compare the two pieces of N<sub>1,2</sub>: their values, their first derivatives and their second derivatives. What smoothness do you expect, and does the join table agree?</p>
-      <details><summary>Answer</summary><p>Both pieces give 0.5 at t = 1, and both slopes are −1 (2 − 3t and −2 + t). The second derivatives are −3 and 1, so they jump. The knot 1 appears once (r = 1), so the function is C<sup>p − r</sup> = C<sup>1</sup>, which is what the table shows.</p></details>
+      <p><b>Ask:</b> At t = 0.5, compare the two pieces of N<sub>1,2</sub>: their values, their first derivatives and their second derivatives. What smoothness do you expect, and does the join table agree?</p>
+      <details><summary>Answer</summary><p>Both pieces give 0.5 at t = 0.5, and both slopes are −2 (4 − 12t and −4 + 4t). The second derivatives are −12 and 4, so they jump. The knot 0.5 appears once (r = 1), so the function is C<sup>p − r</sup> = C<sup>1</sup>, which is what the table shows.</p></details>
     </article>
     <article>
       <h3>The curve equation by hand</h3>
-      <p><b>Set up:</b> the same curve. Move t to 0.5.</p>
-      <p><b>Ask:</b> Which basis functions are non-zero at t = 0.5, and what are their values? Write C(0.5) as a combination of control points, then compare with steps 2 to 4.</p>
-      <details><summary>Answer</summary><p>t = 0.5 lies in span [u<sub>2</sub>, u<sub>3</sub>) = [0, 1), so s = 2 and only N<sub>0,2</sub>, N<sub>1,2</sub> and N<sub>2,2</sub> survive. On that span they are (1 − t)², 2t − 1.5t² and 0.5t², giving 0.25, 0.625 and 0.125, which add up to 1. So C(0.5) = 0.25 P<sub>0</sub> + 0.625 P<sub>1</sub> + 0.125 P<sub>2</sub>, and P<sub>3</sub> has no effect there.</p></details>
+      <p><b>Set up:</b> the same curve. Move t to 0.25.</p>
+      <p><b>Ask:</b> Which basis functions are non-zero at t = 0.25, and what are their values? Write C(0.25) as a combination of control points, then compare with steps 2 to 4.</p>
+      <details><summary>Answer</summary><p>t = 0.25 lies in span [u<sub>2</sub>, u<sub>3</sub>) = [0, 0.5), so s = 2 and only N<sub>0,2</sub>, N<sub>1,2</sub> and N<sub>2,2</sub> survive. On that span they are (1 − 2t)², 4t − 6t² and 2t², giving 0.25, 0.625 and 0.125, which add up to 1. So C(0.25) = 0.25 P<sub>0</sub> + 0.625 P<sub>1</sub> + 0.125 P<sub>2</sub>, and P<sub>3</sub> has no effect there.</p></details>
     </article>
     <article>
       <h3>Repeat a knot</h3>
-      <p><b>Set up:</b> 6 control points, degree 3, "Clamped, whole numbers", so U = [0, 0, 0, 0, 1, 2, 3, 3, 3, 3].</p>
-      <p><b>Ask:</b> Type 1 into u<sub>5</sub>, so the knot 1 appears twice. How many pieces does the curve have now? What does the curve's join table say at t = 1, and why?</p>
-      <details><summary>Answer</summary><p>U = [0, 0, 0, 0, 1, 1, 3, 3, 3, 3] has only two non-empty spans, [0, 1) and [1, 3], so the curve has two cubic pieces. At t = 1 the knot has multiplicity r = 2, so the curve is C<sup>3 − 2</sup> = C<sup>1</sup>: the point and the first derivative match, but the second derivative (and the third) can jump. The smoothness list in the side panel says the same.</p></details>
+      <p><b>Set up:</b> 6 control points, degree 3, clamped uniform knots, so U = [0, 0, 0, 0, ⅓, ⅔, 1, 1, 1, 1].</p>
+      <p><b>Ask:</b> Type 1/3 into u<sub>5</sub>, so the knot ⅓ appears twice. How many pieces does the curve have now? What does the curve's join table say at t = ⅓, and why?</p>
+      <details><summary>Answer</summary><p>U = [0, 0, 0, 0, ⅓, ⅓, 1, 1, 1, 1] has only two non-empty spans, [0, ⅓) and [⅓, 1], so the curve has two cubic pieces. At t = ⅓ the knot has multiplicity r = 2, so the curve is C<sup>3 − 2</sup> = C<sup>1</sup>: the point and the first derivative match, but the second derivative (and the third) can jump. The smoothness list in the side panel says the same.</p></details>
     </article>
     <article>
       <h3>The local parameter τ</h3>
-      <p><b>Set up:</b> 8 control points, degree 3, "Uniform (unclamped), whole numbers". Choose P<sub>3</sub> and Local τ per span.</p>
+      <p><b>Set up:</b> 8 control points, degree 3, uniform (unclamped) knots. Choose P<sub>3</sub> and Local τ per span.</p>
       <p><b>Ask:</b> Write down the four pieces of N<sub>3,3</sub> in τ. Now choose P<sub>4</sub>. What do you notice, and why does it happen?</p>
-      <details><summary>Answer</summary><p>The pieces are τ³⁄6, (−3τ³ + 3τ² + 3τ + 1)⁄6, (3τ³ − 6τ² + 4)⁄6 and (1 − τ)³⁄6, shown as decimals. N<sub>4,3</sub> has exactly the same four pieces, one span later. With equally spaced knots every basis function is a shifted copy of one function, so in the local parameter all of them use the same four polynomials. In powers of t the coefficients differ, because each piece is shifted.</p></details>
+      <details><summary>Answer</summary><p>The pieces are τ³⁄6, (−3τ³ + 3τ² + 3τ + 1)⁄6, (3τ³ − 6τ² + 4)⁄6 and (1 − τ)³⁄6, shown as decimals. N<sub>4,3</sub> has exactly the same four pieces, one span later. With equally spaced knots every basis function is a shifted copy of one function, so in the local parameter all of them use the same four polynomials. In powers of t the coefficients differ, because each piece is shifted and squeezed into a span of width 0.2.</p></details>
     </article>
     <article>
       <h3>Only p + 1 terms</h3>
@@ -220,7 +221,7 @@
 const{knots,spanD,coxDeBoor:table,f3,layout,grabRadius,nearest}=SplineCore;
 const PAL=SplineCore.PALETTE.slice(0,10);
 const $=id=>document.getElementById(id);
-const S={pts:layout(6),pd:3,p:3,kt:'clampedInt',U:null,f:.42,sel:2,form:'t',view:null};
+const S={pts:layout(6),pd:3,p:3,kt:'clamped',U:null,f:.42,sel:2,form:'t',view:null};
 let note='';
 
 /* ---------- formatting ---------- */
@@ -236,12 +237,15 @@ const sbs=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
 const DER=['','′','″','‴','<sup>(4)</sup>','<sup>(5)</sup>'];
 
 /* ---------- knot vectors ---------- */
-const kFor=(n,p,k)=>{const m=n+p+1;
-  if(k==='clampedInt')return Array.from({length:m+1},(_,j)=>j<=p?0:j>=m-p?m-2*p:j-p);
-  if(k==='uniformInt')return Array.from({length:m+1},(_,j)=>j);
-  return knots(n,p,k==='uniform01'?'uniform':'clamped')};
-const fix=()=>{const n=S.pts.length-1;S.p=Math.min(S.pd,n);const m=n+S.p+1;
-  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clampedInt';note=`The knot vector was reset: ${n+1} control points of degree ${S.p} need n + p + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
+// Normalized: the curve's range [u_p, u_m-p] is always [0, 1], so t runs from 0 to 1.
+// Uniform (unclamped) knots therefore reach below 0 and above 1.
+const kFor=(n,p,k)=>{const m=n+p+1,d=m-2*p;
+  if(k==='uniform')return Array.from({length:m+1},(_,j)=>+((j-p)/d).toFixed(12));
+  return knots(n,p,'clamped')};
+const fix=()=>{if(!['clamped','uniform','custom'].includes(S.kt)){S.kt='clamped';S.U=null}S.pd=Math.min(3,Math.max(1,S.pd));
+  const n=S.pts.length-1;S.p=Math.min(S.pd,n);const m=n+S.p+1;
+  if(S.kt==='custom'&&S.U&&(S.U[S.p]!==0||S.U[m-S.p]!==1))S.U=null;
+  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clamped';note=`The knot vector was reset: ${n+1} control points of degree ${S.p} need n + p + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
   S.sel=Math.max(0,Math.min(S.sel,n))};
 const G=()=>{const n=S.pts.length-1,p=S.p,U=S.U,m=U.length-1,a=U[p],b=U[m-p],t=a+S.f*(b-a);return{n,p,U,m,a,b,t,s:spanD(t,U,p)}};
 const groups=U=>{const r=[];U.forEach((v,j)=>{const l=r[r.length-1];if(l&&l[0]===v)l[1].push(j);else r.push([v,[j]])});return r};
@@ -320,8 +324,8 @@ const drawB=g=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight,U=g.U,p=g.p
 let keKey='';
 const drawK=g=>{const box=$('ke'),key=g.U.length+'';
   if(key!==keKey){keKey=key;box.innerHTML=g.U.map((_,j)=>`<label><span>${un(j)}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-j="${j}" aria-label="Knot u ${j}"></label>`).join('')}
-  box.querySelectorAll('label').forEach((lb,j)=>{lb.className=(j===g.p||j===g.m-g.p?'dm ':'')+(j===g.s||j===g.s+1?'sp':'');const inp=lb.querySelector('input');if(document.activeElement!==inp)inp.value=String(+g.U[j].toFixed(4))});
-  $('kvh').innerHTML=`${g.n+1} control points of degree ${g.p} need n + p + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The curve runs from ${un(g.p)} = ${nf(g.a)} to ${un(g.m-g.p)} = ${nf(g.b)}.`;
+  box.querySelectorAll('label').forEach((lb,j)=>{const fx=j===g.p||j===g.m-g.p;lb.className=(fx?'dm ':'')+(j===g.s||j===g.s+1?'sp':'');const inp=lb.querySelector('input');inp.readOnly=fx;inp.title=fx?'Fixed, so that t runs from 0 to 1':'';if(document.activeElement!==inp)inp.value=String(+g.U[j].toFixed(4))});
+  $('kvh').innerHTML=`${g.n+1} control points of degree ${g.p} need n + p + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The knot vector is normalized: the curve runs from ${un(g.p)} = 0 to ${un(g.m-g.p)} = 1, so t always goes from 0 to 1.`;
   $('kt').value=S.kt;
   let h='';groups(g.U).forEach(([v,js])=>{const r=js.length;let what;
     if(v<g.a||v>g.b)what='outside the curve';
@@ -403,7 +407,7 @@ const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('
   $('fm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.form)));
   if(selKey!==g.n+''){selKey=g.n+'';$('sel').innerHTML=S.pts.map((_,i)=>`<button data-i="${i}" style="box-shadow:inset 0 -4px 0 ${PAL[i]}">P${sb(i)}</button>`).join('')}
   $('sel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===S.sel)));
-  $('t').value=Math.round(S.f*1000);$('to').textContent=`t = ${nf(g.t)}`};
+  ['','2'].forEach(k=>{if(document.activeElement!==$('t'+k))$('t'+k).value=Math.round(S.f*1000);$('to'+k).textContent=`t = ${nf(g.t)}`})};
 const draw=()=>{fix();const g=G();if(note){setMsg(note);note=''}
   drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawBF(g);drawCP(g)};
 
@@ -414,10 +418,11 @@ $('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').valu
 $('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
 $('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
 $('sel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()});
-$('t').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
+['t','t2'].forEach(id=>$(id).addEventListener('input',e=>{S.f=e.target.value/1000;draw()}));
 $('ke').addEventListener('change',e=>{const inp=e.target.closest('input');if(!inp)return;const j=+inp.dataset.j,U=S.U,m=U.length-1,p=S.p;
-  const v=parseFloat(inp.value.replace('−','-').replace(',','.'));
-  if(!isFinite(v)){setMsg(`u${sb(j)} needs a number.`);inp.value=String(+U[j].toFixed(4));return}
+  if(j===p||j===m-p){inp.value=String(U[j]);setMsg(`${un(j)} is fixed at ${U[j]}, so that t runs from 0 to 1.`);return}
+  const str=inp.value.trim().replace(/−/g,'-').replace(',','.'),fq=str.match(/^(-?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/),v=fq?+fq[1]/+fq[2]:/^-?\d*\.?\d+$/.test(str)?+str:NaN;
+  if(!isFinite(v)){setMsg(`${un(j)} needs a number, such as 0.25 or 1/3.`);inp.value=String(+U[j].toFixed(4));return}
   const lo=j>0?U[j-1]:-Infinity,hi=j<m?U[j+1]:Infinity,w=Math.min(hi,Math.max(lo,v));
   const T=U.slice();T[j]=w;if(!(T[p]<T[m-p])){setMsg(`That would leave the curve no range at all (${un(p)} = ${un(m-p)}), so the change was undone.`);inp.value=String(+U[j].toFixed(4));return}
   setMsg(w!==v?`Knots can't decrease, so ${un(j)} was set to ${nf(w)}, the nearest allowed value.`:'');
@@ -442,13 +447,14 @@ $('cv').addEventListener('pointerup',cvUp);$('cv').addEventListener('pointercanc
 /* graph: drag knots or move t */
 let gd=null;
 const niceStep=r=>{const c=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1];return c.find(s=>s>=r/100)||1};
+const fixedJ=j=>j===S.p||j===S.U.length-1-S.p;
 const bgX=e=>e.clientX-$('bg').getBoundingClientRect().left,bgY=e=>e.clientY-$('bg').getBoundingClientRect().top;
 const setTx=x=>{const g=G(),u=bgM.inv(x);S.f=Math.max(0,Math.min(1,(u-g.a)/(g.b-g.a)));draw()};
 const dragKnot=x=>{const U=S.U,m=U.length-1,p=S.p,j=gd.j,st=niceStep(gd.u1-gd.u0);let v=bgM.inv(x);
   const lo=j>0?U[j-1]:gd.u0,hi=j<m?U[j+1]:gd.u1;v=Math.round(v/st)*st;
   if(Math.abs(v-lo)<2*st)v=lo;if(Math.abs(v-hi)<2*st)v=hi;v=Math.min(hi,Math.max(lo,+v.toFixed(6)));
   const T=U.slice();T[j]=v;if(!(T[p]<T[m-p])||T[j]===U[j])return;S.U=T;S.kt='custom';setMsg('');draw()};
-$('bg').addEventListener('pointerdown',e=>{if(!bgM)return;const x=bgX(e),y=bgY(e),k=nearest(bgM.dots.map(d=>[d.x,d.y]),x,y,grabRadius(e));
+$('bg').addEventListener('pointerdown',e=>{if(!bgM)return;const x=bgX(e),y=bgY(e),k=nearest(bgM.dots.map(d=>fixedJ(d.j)?[-1e6,-1e6]:[d.x,d.y]),x,y,grabRadius(e));
   $('bg').setPointerCapture(e.pointerId);e.preventDefault();stopPlay();
   if(k>=0){const U=S.U;gd={kind:'k',j:bgM.dots[k].j,u0:U[0],u1:U[U.length-1]};S.view=[gd.u0,gd.u1]}else{gd={kind:'t'};setTx(x)}});
 $('bg').addEventListener('pointermove',e=>{if(!gd)return;const x=bgX(e);if(gd.kind==='t')setTx(x);else dragKnot(x)});
