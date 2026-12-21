@@ -31,13 +31,13 @@
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="./" aria-current="page"><img src="assets/favicon.svg" alt="">Spline and Surface Simulators</a>
-  <div class="lk"><a href="parametric/">Parametric</a><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a><a href="alignment/">Alignment</a></div>
+  <div class="lk"><a href="parametric/">Parametric</a><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="bspline-equations/">B-spline equations</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a><a href="alignment/">Alignment</a></div>
 </div></nav>
 
 <header class="band hero"><div class="in">
   <h1>See how splines are built</h1>
   <p>Free interactive simulators for students of computer graphics, CAD and numerical analysis. Drag the control points, then step through the algorithm behind every curve, one calculation at a time.</p>
-  <div class="row"><a class="btn" href="parametric/">Start with parametric curves</a><a class="btn ghost" href="bezier/">Go to Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a><a class="btn ghost" href="alignment/">Go to alignment</a></div>
+  <div class="row"><a class="btn" href="parametric/">Start with parametric curves</a><a class="btn ghost" href="bezier/">Go to Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="bspline-equations/">Go to B-spline equations</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a><a class="btn ghost" href="alignment/">Go to alignment</a></div>
 </div></header>
 
 <section class="band"><div class="in">
@@ -60,8 +60,13 @@
         <p>Knot vectors, basis functions, the Cox–de Boor recursion, the de Boor algorithm, knot insertion, degree elevation, local control and a first look at NURBS weights.</p>
         <span class="go">Open the B-spline simulator →</span></div>
     </a>
-    <a class="sim" href="nurbs/">
-      <img src="nurbs/og-image.png?v=2" alt="A NURBS circle with weighted control points" width="1200" height="630">
+    <a class="sim" href="bspline-equations/">
+      <img src="bspline-equations/og-image.png?v=1" alt="A B-spline curve with its control points" width="1200" height="630">
+      <div class="bd"><span class="st">Go deeper · ready</span><h3>B-spline equations</h3>
+        <p>An editable knot vector, the curve equation C(t) evaluated live in four steps, and every basis function and the curve written out as piecewise polynomials, with the smoothness checked at each knot.</p>
+        <span class="go">Open the B-spline equation simulator →</span></div>
+    </a>
+    <a class="sim" href="nurbs/">      <img src="nurbs/og-image.png?v=2" alt="A NURBS circle with weighted control points" width="1200" height="630">
       <div class="bd"><span class="st">Then · ready</span><h3>NURBS</h3>
         <p>Weighted control points, rational basis functions, homogeneous coordinates in 3D, conic sections from a single weight, exact circles, the rational de Boor algorithm and knot insertion.</p>
         <span class="go">Open the NURBS simulator →</span></div>
