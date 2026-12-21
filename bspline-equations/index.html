@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B-spline equation simulator</title>
+<meta name="claude:search" content="An advanced B-spline equation simulator: drag control points, type or drag every knot of the knot vector, and watch the curve equation C(t) evaluated live in four steps (find the span, keep the p + 1 non-zero terms, evaluate each basis polynomial, add the weighted points). Every basis function and the curve itself are written out as piecewise polynomials, in powers of t or in a local parameter on each span, with tables that check where the pieces meet and how many derivatives match at each knot. Includes classroom exercises with answers.">
+<meta name="description" content="Free advanced B-spline equation simulator: edit the knot vector by typing or dragging, watch C(t) = Σ N(t)P evaluated step by step with real numbers, and see every basis function and the curve written out as piecewise polynomials, with the smoothness checked at each knot.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/bspline-equations/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="B-spline equation simulator">
+<meta property="og:description" content="Edit the knot vector, watch the B-spline curve equation evaluated live, and see every basis function as a piecewise polynomial. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/bspline-equations/">
+<meta property="og:image" content="https://spline-simulator.com/bspline-equations/og-image.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A B-spline curve with coloured control points and the curve point C(t) highlighted">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="B-spline equation simulator">
+<meta name="twitter:description" content="Live B-spline curve equation, an editable knot vector and piecewise polynomials, step by step.">
+<meta name="twitter:image" content="https://spline-simulator.com/bspline-equations/og-image.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2">
+<style>
+#bg{height:360px}
+.ke{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-bottom:4px}
+.ke label{display:grid;gap:1px;font-size:12px;color:var(--mute)}
+.ke input{width:100%;font:500 14px "Red Hat Mono",monospace;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:0 6px;background:var(--bg);color:var(--ink)}
+.ke .dm span{color:var(--ink);font-weight:700}
+.ke .dm input{border:2px solid var(--ink)}
+.ke .sp input{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.ke .sp span{color:var(--acc);font-weight:700}
+#kmsg:empty{display:none}
+#kmsg{color:var(--acc)}
+.kcl{list-style:none;margin:0;padding:0;font-size:15px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));column-gap:18px}
+.kcl li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:5px 0}
+.kcl li span{color:var(--mute)}
+.kcl b{font:500 14px "Red Hat Mono",monospace;white-space:nowrap}
+.hd2 .grp .lab{color:var(--mute)}
+#sel button{padding:0 12px}
+#fm button{padding:0 14px}
+.leq,.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
+.leq .card,.peq .card{position:static}
+.leq h3 .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;margin-right:8px;vertical-align:middle}
+.leq .eq,.peq .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
+.eq .tm{white-space:nowrap;display:inline-block}
+.peq h4,.leq h4{margin:16px 0 4px;font-size:15px}
+.pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}
+.pc.on{border-left-color:var(--acc)}
+.pc .eq{margin:0;line-height:2}
+.pc small{color:var(--mute);margin-left:6px}
+.sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
+.sg small{font-size:11px}.sg b{font-size:22px;font-weight:400}
+.ks{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;margin:4px 0}
+.kc,.kt{flex:none;display:grid;text-align:center;min-width:42px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);line-height:1.25}
+.kc small,.kt small{font-size:12px;color:var(--mute)}
+.kc b,.kt b{font:500 14px "Red Hat Mono",monospace}
+.kc.rd{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.kc.od{opacity:.5}
+.kt{border:0;background:transparent;color:var(--acc);min-width:38px}
+.kt small{color:var(--acc);font-weight:700}
+.val{font:500 15px "Red Hat Mono",monospace}
+.pwz{display:flex;gap:10px;align-items:center;overflow-x:auto;padding:4px 0 8px}
+.pwz>span{flex:none;white-space:nowrap;font-size:17px}
+.cases{flex:none;display:grid;grid-template-columns:auto auto;gap:4px 22px;border-left:2px solid var(--ink);border-radius:14px 0 0 14px;padding:6px 0 6px 14px;align-items:baseline;font-size:16px}
+.cases span{white-space:nowrap}
+.cases .on{color:var(--acc);font-weight:700}
+.cases .cd{color:var(--mute);font-size:15px}
+.cases .on.cd{color:var(--acc)}
+.tw2{overflow-x:auto}
+.jt{border-collapse:collapse;font-size:14px;margin:4px 0 6px;min-width:100%}
+.jt th,.jt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.jt th{font-weight:700;color:var(--mute)}
+.jt td{font:500 13px "Red Hat Mono",monospace}
+.jt .jp{color:var(--acc);font-weight:700}
+.jt td.lb{font:700 14px "Red Hat Text",system-ui,sans-serif}
+.cvsel{fill:none;stroke-width:16;stroke-linecap:round;opacity:.22}
+.ring{fill:none;stroke:var(--acc);stroke-width:2.5}
+.bsel{stroke-width:3.6}
+.boff{opacity:.42}
+.tk{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/" aria-current="page">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
+</div></nav><header class="band"><div class="in">
+  <h1>B-spline equation simulator</h1>
+  <p>The next step after the <a href="../bspline/" style="color:#fff">B-spline simulator</a>: type or drag every knot of the knot vector, watch the curve equation C(t) worked out with real numbers as t moves, and see each basis function and the curve itself written out as a chain of polynomial pieces.</p>
+  <div class="bar">
+    <div class="grp"><span class="lab">Degree p</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button><button data-p="5">5</button></div></div>
+    <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
+    <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clampedInt">Clamped, whole numbers</option><option value="clamped01">Clamped, 0 to 1</option><option value="uniformInt">Uniform (unclamped), whole numbers</option><option value="uniform01">Uniform (unclamped), 0 to 1</option><option value="custom">Custom (edited)</option></select></div>
+    <div class="grp"><span class="lab">Write polynomials in</span><div class="row" id="fm"><button data-f="t">Powers of t</button><button data-f="tau">Local τ per span</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="rl">Reset layout</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <svg id="cv" aria-label="Control points and B-spline curve"></svg>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="420"><output id="to">t = 0</output></div>
+    <p class="hint">Drag a control point to reshape the curve; tap one to pick its basis function for the panels below. The pink piece is the polynomial piece that holds t, the hollow dots are where pieces meet, and the coloured band is the part of the curve the chosen point can move.</p>
+  </div>
+  <div class="side">
+    <h3>Knot vector U</h3>
+    <p class="hint" id="kvh" style="margin:0 0 10px"></p>
+    <div id="ke" class="ke"></div>
+    <p id="kmsg" class="hint" role="status"></p>
+    <p class="hint">Type a value and press Enter, or drag the knot dots under the graph below. Knots may repeat but never decrease. Bold boxes mark where the curve starts and ends; pink ones bound the span that holds t.</p>
+    <hr>
+    <h3>Smoothness at each knot</h3>
+    <ul id="kc" class="kcl"></ul>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2">
+    <div><h2>Basis functions and the knot vector</h2><p>Every control point P<sub>i</sub> owns one basis function N<sub>i,p</sub>, drawn in its colour; the chosen one is drawn bold, with dashed lines where its pieces meet. Click or drag in the graph to move t. Drag a knot dot sideways to change that knot; drop it onto a neighbour to repeat a knot.</p></div>
+    <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel"></div></div>
+  </div>
+  <svg id="bg" aria-label="Graph of the B-spline basis functions over the knot vector"></svg>
+</div></section>
+
+<section class="band alt" id="live"><div class="in">
+  <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,p</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only p + 1 of them can be non-zero. These four steps evaluate the curve exactly the way a program does, with the numbers of the curve above. Move t, drag a point or change a knot and every number updates.</p></div></div>
+  <div class="leq">
+    <div class="card" id="l1"></div>
+    <div class="card" id="l2"></div>
+    <div class="card" id="l3"></div>
+    <div class="card" id="l4"></div>
+  </div>
+</div></section>
+
+<section class="band" id="pieces"><div class="in">
+  <div class="hd2"><div><h2>Piecewise polynomials</h2><p>Between two neighbouring knots every basis function is an ordinary polynomial of degree p, so a B-spline is a chain of polynomial pieces. The left card writes out the chosen basis function piece by piece; the right card does the same for the curve's x(t) and y(t). The tables check how smoothly the pieces meet: a knot repeated r times keeps the value and the first p − r derivatives equal on both sides.</p></div></div>
+  <div class="peq">
+    <div class="card"><h3 id="bfh"></h3><div id="bf"></div></div>
+    <div class="card"><h3 id="cph"></h3><div id="cp"></div></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. Whole-number knots keep the arithmetic short, the four live steps show a complete worked evaluation, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
+  <div class="use">
+    <div><h3>Lecture demo</h3><p>Start with the whole-number clamped knots, derive one basis function on the board, then reveal it in the piecewise card and drag t through the live equation.</p></div>
+    <div><h3>Lab</h3><p>Pairs work through the exercises below, writing each polynomial by hand before checking it in the simulator.</p></div>
+    <div><h3>Homework</h3><p>Give each student a different knot vector to type in. Their hand-derived pieces can be checked here, including the derivative values in the join tables.</p></div>
+  </div>
+  <div class="ex">
+    <article>
+      <h3>A basis function by hand</h3>
+      <p><b>Set up:</b> 4 control points, degree 2, knot vector "Clamped, whole numbers", so U = [0, 0, 0, 1, 2, 2, 2]. Choose P<sub>1</sub> and Powers of t.</p>
+      <p><b>Ask:</b> Use the Cox–de Boor recursion to write N<sub>1,2</sub>(t) as a piecewise polynomial. Then check it in the left card.</p>
+      <details><summary>Answer</summary><p>On [0, 1): N<sub>1,2</sub> = t(1 − t) + ½ t(2 − t) = 2t − 1.5t². On [1, 2): N<sub>1,2</sub> = ½(2 − t)² = 2 − 2t + 0.5t². Elsewhere it is 0. The first term of the recursion has a 0/0 factor on [0, 1), which counts as 0 inside N<sub>1,1</sub>.</p></details>
+    </article>
+    <article>
+      <h3>Do the pieces meet smoothly?</h3>
+      <p><b>Set up:</b> the same curve and basis function as the previous exercise.</p>
+      <p><b>Ask:</b> At t = 1, compare the two pieces of N<sub>1,2</sub>: their values, their first derivatives and their second derivatives. What smoothness do you expect, and does the join table agree?</p>
+      <details><summary>Answer</summary><p>Both pieces give 0.5 at t = 1, and both slopes are −1 (2 − 3t and −2 + t). The second derivatives are −3 and 1, so they jump. The knot 1 appears once (r = 1), so the function is C<sup>p − r</sup> = C<sup>1</sup>, which is what the table shows.</p></details>
+    </article>
+    <article>
+      <h3>The curve equation by hand</h3>
+      <p><b>Set up:</b> the same curve. Move t to 0.5.</p>
+      <p><b>Ask:</b> Which basis functions are non-zero at t = 0.5, and what are their values? Write C(0.5) as a combination of control points, then compare with steps 2 to 4.</p>
+      <details><summary>Answer</summary><p>t = 0.5 lies in span [u<sub>2</sub>, u<sub>3</sub>) = [0, 1), so s = 2 and only N<sub>0,2</sub>, N<sub>1,2</sub> and N<sub>2,2</sub> survive. On that span they are (1 − t)², 2t − 1.5t² and 0.5t², giving 0.25, 0.625 and 0.125, which add up to 1. So C(0.5) = 0.25 P<sub>0</sub> + 0.625 P<sub>1</sub> + 0.125 P<sub>2</sub>, and P<sub>3</sub> has no effect there.</p></details>
+    </article>
+    <article>
+      <h3>Repeat a knot</h3>
+      <p><b>Set up:</b> 6 control points, degree 3, "Clamped, whole numbers", so U = [0, 0, 0, 0, 1, 2, 3, 3, 3, 3].</p>
+      <p><b>Ask:</b> Type 1 into u<sub>5</sub>, so the knot 1 appears twice. How many pieces does the curve have now? What does the curve's join table say at t = 1, and why?</p>
+      <details><summary>Answer</summary><p>U = [0, 0, 0, 0, 1, 1, 3, 3, 3, 3] has only two non-empty spans, [0, 1) and [1, 3], so the curve has two cubic pieces. At t = 1 the knot has multiplicity r = 2, so the curve is C<sup>3 − 2</sup> = C<sup>1</sup>: the point and the first derivative match, but the second derivative (and the third) can jump. The smoothness list in the side panel says the same.</p></details>
+    </article>
+    <article>
+      <h3>The local parameter τ</h3>
+      <p><b>Set up:</b> 8 control points, degree 3, "Uniform (unclamped), whole numbers". Choose P<sub>3</sub> and Local τ per span.</p>
+      <p><b>Ask:</b> Write down the four pieces of N<sub>3,3</sub> in τ. Now choose P<sub>4</sub>. What do you notice, and why does it happen?</p>
+      <details><summary>Answer</summary><p>The pieces are τ³⁄6, (−3τ³ + 3τ² + 3τ + 1)⁄6, (3τ³ − 6τ² + 4)⁄6 and (1 − τ)³⁄6, shown as decimals. N<sub>4,3</sub> has exactly the same four pieces, one span later. With equally spaced knots every basis function is a shifted copy of one function, so in the local parameter all of them use the same four polynomials. In powers of t the coefficients differ, because each piece is shifted.</p></details>
+    </article>
+    <article>
+      <h3>Only p + 1 terms</h3>
+      <p><b>Set up:</b> 10 control points, degree 2, any knot vector.</p>
+      <p><b>Ask:</b> How many terms does the full sum C(t) = Σ N<sub>i,2</sub>(t) P<sub>i</sub> have, and how many survive in step 2? What does this mean for a program that evaluates the curve?</p>
+      <details><summary>Answer</summary><p>The full sum has n + 1 = 10 terms, but only p + 1 = 3 survive, because each N<sub>i,p</sub> is zero outside [u<sub>i</sub>, u<sub>i+p+1</sub>). A program finds the span first and evaluates just those p + 1 basis functions, so the cost depends on the degree, not on the number of control points. This is also why moving one control point changes only part of the curve.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>Piecewise polynomials</h3><p>On each non-empty knot span [u<sub>j</sub>, u<sub>j+1</sub>) every N<sub>i,p</sub> is a single polynomial of degree p. The knots are exactly where one piece hands over to the next.</p></div>
+  <div><h3>Local parameter</h3><p>Writing each piece in τ = (t − u<sub>j</sub>) ⁄ (u<sub>j+1</sub> − u<sub>j</sub>), which runs from 0 to 1 across the span, gives short, comparable formulas, and it is how a span is handed to the Bézier form.</p></div>
+  <div><h3>Smoothness</h3><p>Across a knot of multiplicity r the pieces agree in value and in the first p − r derivatives. Simple knots give C<sup>p−1</sup>; a knot repeated p times allows a corner.</p></div>
+  <div><h3>Only p + 1 terms</h3><p>At any t, at most p + 1 basis functions are non-zero, and they add up to 1. Evaluating a B-spline means finding the span, then summing just those terms.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The methods in this simulator are described in the following sources.</p>
+  <ul>
+    <li>Cox, M. G. (1972). The numerical evaluation of B-splines. <i>Journal of the Institute of Mathematics and Its Applications, 10</i>(2), 134–149. <a href="https://doi.org/10.1093/imamat/10.2.134">https://doi.org/10.1093/imamat/10.2.134</a></li>
+    <li>de Boor, C. (1972). On calculating with B-splines. <i>Journal of Approximation Theory, 6</i>(1), 50–62. <a href="https://doi.org/10.1016/0021-9045(72)90080-9">https://doi.org/10.1016/0021-9045(72)90080-9</a></li>
+    <li>de Boor, C. (2001). <i>A practical guide to splines</i> (Rev. ed., Applied Mathematical Sciences, Vol. 27). Springer.</li>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann.</li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+    <li>Schoenberg, I. J. (1946). Contributions to the problem of approximation of equidistant data by analytic functions: Part A. On the problem of smoothing or graduation. A first class of analytic approximation formulae. <i>Quarterly of Applied Mathematics, 4</i>(1), 45–99. <a href="https://doi.org/10.1090/qam/15914">https://doi.org/10.1090/qam/15914</a></li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+  <p class="cr ai" style="margin-top:.4em;border:0;padding-top:0">The code and text for this site were generated by Claude, an AI model made by Anthropic, under David Kelley's direction.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=2"></script>
+<script>
+{
+const{knots,spanD,coxDeBoor:table,f3,layout,grabRadius,nearest}=SplineCore;
+const PAL=SplineCore.PALETTE.slice(0,10);
+const $=id=>document.getElementById(id);
+const S={pts:layout(6),pd:3,p:3,kt:'clampedInt',U:null,f:.42,sel:2,form:'t',view:null};
+let note='';
+
+/* ---------- formatting ---------- */
+const nf=v=>{const s=String(+(+v).toFixed(3));return s==='-0'?'0':s.replace('-','−')};
+const sb=s=>`<sub>${s}</sub>`;
+const Nn=(i,k)=>`N${sb(i+','+k)}`;
+const un=j=>`u${sb(j)}`;
+const Pn=i=>`P${sb(i)}`;
+const cl=(i,h)=>`<span style="color:${PAL[i]};font-weight:700">${h}</span>`;
+const sg=(a,b)=>`<span class="sg"><small>${a}</small><b>Σ</b><small>${b}</small></span>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const sbs=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
+const DER=['','′','″','‴','<sup>(4)</sup>','<sup>(5)</sup>'];
+
+/* ---------- knot vectors ---------- */
+const kFor=(n,p,k)=>{const m=n+p+1;
+  if(k==='clampedInt')return Array.from({length:m+1},(_,j)=>j<=p?0:j>=m-p?m-2*p:j-p);
+  if(k==='uniformInt')return Array.from({length:m+1},(_,j)=>j);
+  return knots(n,p,k==='uniform01'?'uniform':'clamped')};
+const fix=()=>{const n=S.pts.length-1;S.p=Math.min(S.pd,n);const m=n+S.p+1;
+  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clampedInt';note=`The knot vector was reset: ${n+1} control points of degree ${S.p} need n + p + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
+  S.sel=Math.max(0,Math.min(S.sel,n))};
+const G=()=>{const n=S.pts.length-1,p=S.p,U=S.U,m=U.length-1,a=U[p],b=U[m-p],t=a+S.f*(b-a);return{n,p,U,m,a,b,t,s:spanD(t,U,p)}};
+const groups=U=>{const r=[];U.forEach((v,j)=>{const l=r[r.length-1];if(l&&l[0]===v)l[1].push(j);else r.push([v,[j]])});return r};
+const mult=(U,v)=>U.filter(u=>u===v).length;
+
+/* ---------- polynomials (coefficient arrays, index = power) ---------- */
+const lin=(P,c0,c1)=>{const r=Array(P.length+1).fill(0);P.forEach((c,k)=>{r[k]+=c0*c;r[k+1]+=c1*c});return r};
+const padd=(a,b)=>{const r=Array(Math.max(a.length,b.length)).fill(0);a.forEach((c,k)=>r[k]+=c);b.forEach((c,k)=>r[k]+=c);return r};
+// All basis functions N_i,p on knot span j, as polynomials in t (Cox–de Boor run on polynomials).
+const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i===j?1:0]);
+  for(let k=1;k<=p;k++){const M=[];for(let i=0;i<m-k;i++){const a=U[i+k]-U[i],b=U[i+k+1]-U[i+1];
+      M.push(padd(a?lin(N[i],-U[i]/a,1/a):[0],b?lin(N[i+1],U[i+k+1]/b,-1/b):[0]))}N=M}
+  return N};
+const pev=(c,x)=>c.reduceRight((s,v)=>s*x+v,0);
+const pder=c=>c.length>1?c.slice(1).map((v,k)=>v*(k+1)):[0];
+const pderK=(c,k)=>{for(let q=0;q<k;q++)c=pder(c);return c};
+const toLocal=(c,a,h)=>{let r=[0];for(let k=c.length-1;k>=0;k--){r=lin(r,a,h);r[0]+=c[k]}return r};
+const comb=(N,v)=>{let r=[0];N.forEach((c,i)=>{if(v[i])r=padd(r,c.map(x=>x*v[i]))});return r};
+const polyH=(a,v)=>{let h='';a.forEach((c,j)=>{if(Math.abs(c)<5e-4)return;const neg=c<0,A=Math.abs(c),co=j>0&&Math.abs(A-1)<5e-4?'':nf(A);
+  h+=(h?(neg?' − ':' + '):(neg?'−':''))+`<span class="tm">${co}${j===0?'':(co?' ':'')+v+(j>1?`<sup>${j}</sup>`:'')}</span>`});return h||'0'};
+const disp=(c,a,b)=>S.form==='tau'?polyH(toLocal(c,a,b-a),'τ'):polyH(c,'t');
+const spans=g=>{const r=[];for(let j=0;j<g.m;j++)if(g.U[j]<g.U[j+1])r.push(j);return r};
+const pieceCache={};
+const PN=(g,j)=>{const k=g.U.join(',')+'|'+g.p+'|'+j;return pieceCache[k]||(pieceCache[k]=polyN(g.U,g.p,j))};
+const coords=()=>[S.pts.map(q=>q[0]),S.pts.map(q=>1-q[1])];
+const curveAt=(g,t,s)=>{const N=table(t,g.U,g.p,s)[g.p];let x=0,y=0;S.pts.forEach((q,i)=>{x+=N[i]*q[0];y+=N[i]*q[1]});return[x,y]};
+
+/* ---------- curve view ---------- */
+const PD=30;
+let cvM=null;
+const drawC=g=>{const sv=$('cv'),W=sv.clientWidth,H=sv.clientHeight,X=x=>PD+x*(W-2*PD),Y=y=>PD+y*(H-2*PD),P=S.pts;cvM={X,Y};let h='';
+  const path=(t0,t1,j)=>{let d='';for(let q=0;q<=48;q++){const t=t0+(t1-t0)*q/48,r=curveAt(g,t,j);d+=(q?'L':'M')+X(r[0]).toFixed(1)+' '+Y(r[1]).toFixed(1)}return d};
+  const i=S.sel,lo=Math.max(g.a,g.U[i]),hi=Math.min(g.b,g.U[i+g.p+1]);
+  for(let j=g.p;j<g.m-g.p;j++){if(!(g.U[j]<g.U[j+1]))continue;const a=Math.max(lo,g.U[j]),b=Math.min(hi,g.U[j+1]);if(a<b)h+=`<path class="cvsel" stroke="${PAL[i]}" d="${path(a,b,j)}"/>`}
+  h+=`<polyline class="poly" points="${P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}"/>`;
+  for(let j=g.p;j<g.m-g.p;j++){if(g.U[j]<g.U[j+1])h+=`<path class="cur${j===g.s?' on':''}" d="${path(g.U[j],g.U[j+1],j)}"/>`}
+  groups(g.U).forEach(([v])=>{if(v>g.a&&v<g.b){const r=curveAt(g,v,spanD(v,g.U,g.p));h+=`<circle class="kd" cx="${X(r[0])}" cy="${Y(r[1])}" r="4.5"/>`}});
+  const c=curveAt(g,g.t,g.s),N=table(g.t,g.U,g.p,g.s)[g.p];
+  N.forEach((w,k)=>{if(w>1e-6&&k<P.length)h+=`<line x1="${X(c[0])}" y1="${Y(c[1])}" x2="${X(P[k][0])}" y2="${Y(P[k][1])}" stroke="${PAL[k]}" stroke-width="${(1+3*w).toFixed(2)}" opacity=".6"/>`});
+  P.forEach((q,k)=>{h+=`${k===S.sel?`<circle class="ring" cx="${X(q[0])}" cy="${Y(q[1])}" r="15"/>`:''}<circle class="cp" cx="${X(q[0])}" cy="${Y(q[1])}" r="9" fill="${PAL[k]}"/><text class="lbl" x="${X(q[0])+14}" y="${Y(q[1])-12}">P${sbs(k)}</text>`});
+  h+=`<circle class="ct" cx="${X(c[0])}" cy="${Y(c[1])}" r="8"/><text class="lbl" x="${X(c[0])+13}" y="${Y(c[1])+20}" style="fill:var(--acc)">C(t)</text>`;
+  sv.innerHTML=h};
+
+/* ---------- basis graph ---------- */
+let bgM=null;
+const drawB=g=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight,U=g.U,p=g.p,[u0,u1]=S.view||[U[0],U[g.m]];
+  const mx=Math.max(...groups(U).map(x=>x[1].length)),ax=Hh-46,L=44,R=W-16,T0=22,B=ax-14-11*(mx-1)-10,
+    X=u=>L+(u-u0)/(u1-u0)*(R-L),Y=v=>B-v*(B-T0);
+  let h='';
+  if(g.a>u0)h+=`<rect class="out" x="${L}" y="${T0}" width="${X(g.a)-L}" height="${B-T0}"/>`;
+  if(g.b<u1)h+=`<rect class="out" x="${X(g.b)}" y="${T0}" width="${R-X(g.b)}" height="${B-T0}"/>`;
+  if(g.a>u0&&X(g.a)-L>90)h+=`<text class="ax" x="${L+6}" y="${T0+14}">outside the curve</text>`;
+  [0,.5,1].forEach(v=>{h+=`<line class="gl" x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
+  const i0=S.sel;
+  for(let v of groups(U).map(x=>x[0]))if(v>U[i0]&&v<U[i0+p+1])h+=`<line class="tk" x1="${X(v)}" x2="${X(v)}" y1="${T0}" y2="${B}"/>`;
+  const smp=[];for(let j=0;j<g.m;j++){if(!(U[j]<U[j+1]))continue;for(let q=0;q<=40;q++){const u=U[j]+(U[j+1]-U[j])*q/40;smp.push([u,table(u,U,p,j)[p]])}}
+  const order=[...Array(g.n+1).keys()].filter(i=>i!==i0).concat([i0]);
+  order.forEach(i=>{const a=U[i],b=U[i+p+1],pts=smp.filter(s=>s[0]>=a&&s[0]<=b);if(pts.length<2||!(a<b))return;
+    const col=PAL[i],on=i===i0;let d='',m=0,mu=a;
+    pts.forEach((s,q)=>{const v=s[1][i];d+=(q?'L':'M')+X(s[0]).toFixed(1)+' '+Y(v).toFixed(1);if(v>m){m=v;mu=s[0]}});
+    h+=`<g class="${on?'':'boff'}">${on?`<path d="${d}L${X(pts[pts.length-1][0]).toFixed(1)} ${Y(0)}L${X(pts[0][0]).toFixed(1)} ${Y(0)}Z" fill="${col}" opacity=".14"/>`:''}<path class="${on?'bsel':''}" d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    if(m>.05)h+=`<text x="${Math.max(L+22,Math.min(R-22,X(mu)))}" y="${Math.max(14,Y(m)-7)}" text-anchor="middle" font-size="13" font-weight="700" style="fill:${col}">N${sbs(i+','+p)}</text>`;
+    h+='</g>'});
+  const Tt=table(g.t,U,p,g.s)[p],xt=X(g.t);
+  h+=`<line class="tl" x1="${xt}" x2="${xt}" y1="${T0-8}" y2="${ax}"/>`;
+  Tt.forEach((v,i)=>{if(v>1e-6&&i<=g.n)h+=`<circle cx="${xt}" cy="${Y(v)}" r="5" fill="${PAL[i]}" stroke="var(--bg)" stroke-width="2"/>`});
+  h+=`<text x="${Math.min(xt+6,R-70)}" y="${T0-6}" font-size="13" font-weight="700" style="fill:var(--acc)">t = ${nf(g.t)}</text>`;
+  h+=`<line class="axl" x1="${L}" x2="${R}" y1="${ax}" y2="${ax}"/><line class="asp" x1="${X(U[g.s])}" x2="${X(U[g.s+1])}" y1="${ax}" y2="${ax}"/><text class="ax" x="${L-8}" y="${ax+4}" text-anchor="end">u</text>`;
+  const dots=[];let last=-1e9;
+  groups(U).forEach(([v,js])=>{js.forEach((j,r)=>{const y=ax-r*11;dots.push({j,x:X(v),y});h+=`<circle class="kn" cx="${X(v)}" cy="${y}" r="5"/>`});
+    if(X(v)-last>=40){h+=`<text class="ax" x="${X(v)}" y="${ax+20}" text-anchor="middle">${nf(v)}</text><text class="ax" x="${X(v)}" y="${ax+36}" text-anchor="middle">u${sbs(js.length>1?js[0]+'–'+js[js.length-1]:js[0])}</text>`;last=X(v)}});
+  bgM={L,R,u0,u1,X,dots,inv:x=>u0+(x-L)/(R-L)*(u1-u0)};
+  sv.innerHTML=h};
+
+/* ---------- knot editor and smoothness list ---------- */
+let keKey='';
+const drawK=g=>{const box=$('ke'),key=g.U.length+'';
+  if(key!==keKey){keKey=key;box.innerHTML=g.U.map((_,j)=>`<label><span>${un(j)}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-j="${j}" aria-label="Knot u ${j}"></label>`).join('')}
+  box.querySelectorAll('label').forEach((lb,j)=>{lb.className=(j===g.p||j===g.m-g.p?'dm ':'')+(j===g.s||j===g.s+1?'sp':'');const inp=lb.querySelector('input');if(document.activeElement!==inp)inp.value=String(+g.U[j].toFixed(4))});
+  $('kvh').innerHTML=`${g.n+1} control points of degree ${g.p} need n + p + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The curve runs from ${un(g.p)} = ${nf(g.a)} to ${un(g.m-g.p)} = ${nf(g.b)}.`;
+  $('kt').value=S.kt;
+  let h='';groups(g.U).forEach(([v,js])=>{const r=js.length;let what;
+    if(v<g.a||v>g.b)what='outside the curve';
+    else if(v===g.a||v===g.b)what=v===g.a?'start of the curve':'end of the curve';
+    else if(r<=g.p)what=`C<sup>${g.p-r}</sup>${g.p-r===0?': a corner is possible':g.p-r===1?': curvature can jump':''}`;
+    else what=r===g.p+1?'a break: the curve can split':'too many: a basis function vanishes';
+    h+=`<li><b>${nf(v)}${r>1?` ×${r}`:''}</b><span>${what}</span></li>`});
+  $('kc').innerHTML=h};
+const setMsg=m=>{$('kmsg').innerHTML=m};
+
+/* ---------- live equation ---------- */
+const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];for(let i=s-p;i<=s;i++)if(i>=0&&i<=g.n)act.push(i);
+  const N=PN(g,s),val=i=>pev(N[i],t),tau=(t-U[s])/(U[s+1]-U[s]);
+  let ks='';U.forEach((u,j)=>{if(j===s+1)ks+=`<div class="kt"><small>t</small><b>${nf(t)}</b></div>`;ks+=`<div class="kc${j===s||j===s+1?' rd':''}${j<p||j>g.m-p?' od':''}"><small>${un(j)}</small><b>${nf(u)}</b></div>`});
+  $('l1').innerHTML=`<h3><span class="no">1</span>Find the span that holds t</h3>
+    <p>Look along the knot vector for the non-empty span with ${un('j')} ≤ t &lt; ${un('j+1')}:</p>
+    <div class="ks">${ks}</div>
+    <p>t = ${nf(t)} lies in [${un(s)}, ${un(s+1)}) = [${nf(U[s])}, ${nf(U[s+1])}), so the span index is <b>s = ${s}</b>.</p>
+    <p class="hint" style="margin:0">Spans of zero length, where a knot repeats, are skipped. At the very end of the curve, t = ${un(g.m-p)}, the last span is used.</p>`;
+  const full=`C(t) = <span class="tm">${sg('n',`i = 0`)} ${Nn('i',p)}(t) P${sb('i')}</span>`;
+  $('l2').innerHTML=`<h3><span class="no">2</span>Keep the p + 1 terms that can be non-zero</h3>
+    <p class="eq">${full} <span class="tm">= ${sg(s,`i = ${s-p}`)} ${Nn('i',p)}(t) P${sb('i')}</span></p>
+    <p>Each ${Nn('i',p)} is zero outside [${un('i')}, ${un('i+p+1')}), so on span ${s} only i = s − p … s = ${s-p} … ${s} can contribute:</p>
+    <p class="eq">C(t) = ${act.map(i=>`<span class="tm">${cl(i,Nn(i,p))}(t) ${cl(i,Pn(i))}</span>`).join(' + ')}</p>
+    <p class="hint" style="margin:0">${g.n+1>act.length?`The other ${g.n+1-act.length} control point${g.n+1-act.length>1?'s have':' has'} no effect at this t: that is local control.`:'Here every control point contributes, because there are only p + 1 of them.'}</p>`;
+  let h3=`<h3><span class="no">3</span>Evaluate each basis polynomial at t</h3><p>On this span each surviving ${Nn('i',p)} is one polynomial, found by running the Cox–de Boor recursion on polynomials instead of numbers.</p>`;
+  if(S.form==='tau')h3+=`<p class="eq">τ = ${fr(`t − ${un(s)}`,`${un(s+1)} − ${un(s)}`)} = ${fr(`${nf(t)} − ${nf(U[s])}`,`${nf(U[s+1])} − ${nf(U[s])}`)} = <b>${nf(tau)}</b></p>`;
+  act.forEach(i=>{h3+=`<p class="eq"><span class="tm">${cl(i,Nn(i,p))}(t) =</span> ${disp(N[i],U[s],U[s+1])} <span class="tm">= <b class="val">${f3(val(i))}</b></span></p>`});
+  const sum=act.reduce((a,i)=>a+val(i),0);
+  h3+=`<p class="hint" style="margin:0">Check: ${act.map(i=>f3(val(i))).join(' + ')} = ${f3(sum)}. The basis values always add up to 1 (partition of unity).</p>`;
+  $('l3').innerHTML=h3;
+  const C=curveAt(g,t,s),row=(v,nm)=>`<p class="eq">${nm}(t) = ${act.map(i=>`<span class="tm">${f3(val(i))} × ${cl(i,nf(v[i]))}</span>`).join(' + ')} <span class="tm">= <b class="val">${f3(nm==='x'?C[0]:1-C[1])}</b></span></p>`;
+  $('l4').innerHTML=`<h3><span class="no">4</span>Add up the weighted control points</h3>
+    <p>With ${Pn('i')} = (x${sb('i')}, y${sb('i')}), each coordinate is the same weighted sum:</p>
+    <div class="terms">${act.map(i=>`<div><span>${cl(i,Pn(i))}</span><b>(${f3(xs[i])}, ${f3(ys[i])})</b></div>`).join('')}</div>
+    ${row(xs,'x')}${row(ys,'y')}
+    <div class="terms"><div class="res"><span>C(${nf(t)}) = (x(t), y(t))</span><b>(${f3(C[0])}, ${f3(1-C[1])})</b></div></div>
+    <p class="hint" style="margin:0">Coordinates run from 0 to 1 across the canvas, with y measured upward.</p>`};
+
+/* ---------- piecewise polynomials ---------- */
+const jumpRow=(lab,r,p,cells)=>`<tr><td class="lb">${lab}</td><td>${r}</td><td>${r<=p?`C<sup>${p-r}</sup>`:'break'}</td>${cells}</tr>`;
+const drawBF=g=>{const U=g.U,p=g.p,i=S.sel,a=U[i],b=U[i+p+1],sp=[];for(let j=i;j<=i+p;j++)if(U[j]<U[j+1])sp.push(j);
+  $('bfh').innerHTML=`${cl(i,Nn(i,p))}, the basis function of ${cl(i,Pn(i))}`;
+  let h=`<p>Its support is [${un(i)}, ${un(i+p+1)}) = [${nf(a)}, ${nf(b)}): p + 1 = ${p+1} knot spans, of which ${sp.length} ${sp.length===1?'is':'are'} non-empty, so it has ${sp.length} polynomial piece${sp.length===1?'':'s'}.</p>`;
+  if(!sp.length){$('bf').innerHTML=h+'<p>All its spans have zero length, so this basis function is zero everywhere.</p>';return}
+  const end=j=>U[j+1]===g.b&&U[j+1]===U[g.m]?'≤':'&lt;';
+  h+=`<div class="pwz"><span>${Nn(i,p)}(t) =</span><div class="cases">`;
+  sp.forEach(j=>{const on=j===g.s?' on':'';h+=`<span class="${on}">${disp(PN(g,j)[i],U[j],U[j+1])}</span><span class="cd${on}">if ${nf(U[j])} ≤ t ${end(j)} ${nf(U[j+1])}</span>`});
+  h+=`<span>0</span><span class="cd">otherwise</span></div></div>`;
+  if(S.form==='tau')h+=`<p class="hint">τ is measured across each piece: τ = (t − ${un('j')}) ⁄ (${un('j+1')} − ${un('j')}) runs from 0 to 1 on [${un('j')}, ${un('j+1')}).</p>`;
+  const bk=groups(U).filter(([v])=>v>a&&v<b);
+  if(bk.length){h+=`<h4>Where the pieces meet</h4><div class="tw2"><table class="jt"><tr><th>Knot</th><th>r</th><th>Smooth</th>${Array.from({length:p+1},(_,k)=>`<th>N${DER[k]}</th>`).join('')}</tr>`;
+    bk.forEach(([v,js])=>{const r=js.length,jl=sp.filter(j=>U[j+1]===v).pop(),jr=sp.find(j=>U[j]===v);let cells='';
+      for(let k=0;k<=p;k++){const L=pev(pderK(PN(g,jl)[i],k),v),R=pev(pderK(PN(g,jr)[i],k),v);cells+=Math.abs(L-R)<1e-6*(1+Math.abs(L))?`<td>✓ ${nf(L)}</td>`:`<td class="jp">${nf(L)} → ${nf(R)}</td>`}
+      h+=jumpRow(nf(v),r,p,cells)});
+    h+=`</table></div><p class="hint" style="margin:0">Each column compares the left piece with the right piece at the knot: ✓ means they agree; a pink pair means a jump. With multiplicity r the first p − r derivatives must agree; the rest may jump.</p>`}
+  $('bf').innerHTML=h};
+const drawCP=g=>{const U=g.U,p=g.p,[xs,ys]=coords(),sp=spans(g).filter(j=>j>=p&&j<g.m-p);
+  $('cph').innerHTML=`The curve C(t): ${sp.length} polynomial piece${sp.length===1?'':'s'}`;
+  let h=`<p>Multiply each piece of the basis functions by the control points and add. Each piece of x(t) and y(t) is a polynomial of degree at most ${p}.</p>`;
+  const end=j=>j===sp[sp.length-1]?'≤':'&lt;';
+  sp.forEach(j=>{const N=PN(g,j),Xp=comb(N,xs),Yp=comb(N,ys);
+    h+=`<div class="pc${j===g.s?' on':''}"><b>${nf(U[j])} ≤ t ${end(j)} ${nf(U[j+1])}</b><small>span ${j}: ${Pn(j-p)} to ${Pn(j)}</small><p class="eq">x(t) = ${disp(Xp,U[j],U[j+1])}</p><p class="eq">y(t) = ${disp(Yp,U[j],U[j+1])}</p></div>`});
+  const bk=groups(U).filter(([v])=>v>g.a&&v<g.b);
+  if(bk.length){h+=`<h4>Where the curve's pieces meet</h4><div class="tw2"><table class="jt"><tr><th>Knot</th><th>r</th><th>Smooth</th>${Array.from({length:p+1},(_,k)=>`<th>C${DER[k]}</th>`).join('')}</tr>`;
+    bk.forEach(([v,js])=>{const r=js.length,jl=sp.filter(j=>U[j+1]===v).pop(),jr=sp.find(j=>U[j]===v);let cells='';
+      const NL=PN(g,jl),NR=PN(g,jr),XL=comb(NL,xs),YL=comb(NL,ys),XR=comb(NR,xs),YR=comb(NR,ys);
+      for(let k=0;k<=p;k++){const dx=pev(pderK(XL,k),v)-pev(pderK(XR,k),v),dy=pev(pderK(YL,k),v)-pev(pderK(YR,k),v),sc=1+Math.hypot(pev(pderK(XL,k),v),pev(pderK(YL,k),v)),d=Math.hypot(dx,dy);
+        cells+=d<1e-6*sc?'<td>✓</td>':`<td class="jp">jump ${nf(d)}</td>`}
+      h+=jumpRow(nf(v),r,p,cells)});
+    h+=`</table></div><p class="hint" style="margin:0">✓ means the left and right pieces give the same point (C), tangent vector (C′) and so on at the knot; a jump gives the size of the difference. A jump can vanish by chance when the control points line up.</p>`}
+  else h+=`<p class="hint" style="margin:0">There are no knots inside the curve's range, so the whole curve is a single polynomial: a Bézier curve.</p>`;
+  $('cp').innerHTML=h};
+
+/* ---------- UI ---------- */
+let selKey='';
+const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.p===S.p));b.disabled=+b.dataset.p>g.n});
+  $('np').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===g.n+1)));
+  $('fm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.form)));
+  if(selKey!==g.n+''){selKey=g.n+'';$('sel').innerHTML=S.pts.map((_,i)=>`<button data-i="${i}" style="box-shadow:inset 0 -4px 0 ${PAL[i]}">P${sb(i)}</button>`).join('')}
+  $('sel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===S.sel)));
+  $('t').value=Math.round(S.f*1000);$('to').textContent=`t = ${nf(g.t)}`};
+const draw=()=>{fix();const g=G();if(note){setMsg(note);note=''}
+  drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawBF(g);drawCP(g)};
+
+/* ---------- events ---------- */
+$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=+b.dataset.p;if(keep==='custom')S.U=null;draw()});
+$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;draw()});
+$('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;setMsg('');draw()});
+$('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
+$('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
+$('sel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()});
+$('t').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
+$('ke').addEventListener('change',e=>{const inp=e.target.closest('input');if(!inp)return;const j=+inp.dataset.j,U=S.U,m=U.length-1,p=S.p;
+  const v=parseFloat(inp.value.replace('−','-').replace(',','.'));
+  if(!isFinite(v)){setMsg(`u${sb(j)} needs a number.`);inp.value=String(+U[j].toFixed(4));return}
+  const lo=j>0?U[j-1]:-Infinity,hi=j<m?U[j+1]:Infinity,w=Math.min(hi,Math.max(lo,v));
+  const T=U.slice();T[j]=w;if(!(T[p]<T[m-p])){setMsg(`That would leave the curve no range at all (${un(p)} = ${un(m-p)}), so the change was undone.`);inp.value=String(+U[j].toFixed(4));return}
+  setMsg(w!==v?`Knots can't decrease, so ${un(j)} was set to ${nf(w)}, the nearest allowed value.`:'');
+  S.U=T;S.kt='custom';draw()});
+
+/* t animation */
+let raf=0,prev=0;
+const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.f=(S.f+dt*.08)%1;draw();raf=requestAnimationFrame(tick)};
+const stopPlay=()=>{if(raf){cancelAnimationFrame(raf);raf=0;$('pt').textContent='Play';$('pt').setAttribute('aria-pressed','false')}};
+$('pt').addEventListener('click',()=>{if(raf)stopPlay();else{prev=0;raf=requestAnimationFrame(tick);$('pt').textContent='Pause';$('pt').setAttribute('aria-pressed','true')}});
+
+/* dragging control points */
+let pd=null;
+const cvXY=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+$('cv').addEventListener('pointerdown',e=>{if(!cvM)return;const[x,y]=cvXY(e),k=nearest(S.pts.map(q=>[cvM.X(q[0]),cvM.Y(q[1])]),x,y,grabRadius(e));if(k<0)return;
+  pd={k,x,y,moved:false};$('cv').setPointerCapture(e.pointerId);e.preventDefault()});
+$('cv').addEventListener('pointermove',e=>{if(!pd)return;const[x,y]=cvXY(e);if(!pd.moved&&Math.hypot(x-pd.x,y-pd.y)<4)return;pd.moved=true;
+  const sv=$('cv'),W=sv.clientWidth,H=sv.clientHeight;S.pts[pd.k]=[Math.max(0,Math.min(1,(x-PD)/(W-2*PD))),Math.max(0,Math.min(1,(y-PD)/(H-2*PD)))];draw()});
+const cvUp=()=>{if(pd&&!pd.moved){S.sel=pd.k;draw()}pd=null};
+$('cv').addEventListener('pointerup',cvUp);$('cv').addEventListener('pointercancel',()=>{pd=null});
+
+/* graph: drag knots or move t */
+let gd=null;
+const niceStep=r=>{const c=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1];return c.find(s=>s>=r/100)||1};
+const bgX=e=>e.clientX-$('bg').getBoundingClientRect().left,bgY=e=>e.clientY-$('bg').getBoundingClientRect().top;
+const setTx=x=>{const g=G(),u=bgM.inv(x);S.f=Math.max(0,Math.min(1,(u-g.a)/(g.b-g.a)));draw()};
+const dragKnot=x=>{const U=S.U,m=U.length-1,p=S.p,j=gd.j,st=niceStep(gd.u1-gd.u0);let v=bgM.inv(x);
+  const lo=j>0?U[j-1]:gd.u0,hi=j<m?U[j+1]:gd.u1;v=Math.round(v/st)*st;
+  if(Math.abs(v-lo)<2*st)v=lo;if(Math.abs(v-hi)<2*st)v=hi;v=Math.min(hi,Math.max(lo,+v.toFixed(6)));
+  const T=U.slice();T[j]=v;if(!(T[p]<T[m-p])||T[j]===U[j])return;S.U=T;S.kt='custom';setMsg('');draw()};
+$('bg').addEventListener('pointerdown',e=>{if(!bgM)return;const x=bgX(e),y=bgY(e),k=nearest(bgM.dots.map(d=>[d.x,d.y]),x,y,grabRadius(e));
+  $('bg').setPointerCapture(e.pointerId);e.preventDefault();stopPlay();
+  if(k>=0){const U=S.U;gd={kind:'k',j:bgM.dots[k].j,u0:U[0],u1:U[U.length-1]};S.view=[gd.u0,gd.u1]}else{gd={kind:'t'};setTx(x)}});
+$('bg').addEventListener('pointermove',e=>{if(!gd)return;const x=bgX(e);if(gd.kind==='t')setTx(x);else dragKnot(x)});
+const bgUp=()=>{if(gd&&gd.kind==='k'){S.view=null;draw()}gd=null};
+$('bg').addEventListener('pointerup',bgUp);$('bg').addEventListener('pointercancel',bgUp);
+
+const ro=new ResizeObserver(()=>draw());
+ro.observe($('cv'));ro.observe($('bg'));
+window.claude?.hot?.snapshot?.(()=>({pts:S.pts,pd:S.pd,kt:S.kt,U:S.U,f:S.f,sel:S.sel,form:S.form}));
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to ''.
+  It never runs on claude.ai, which blocks outside scripts anyway.
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
