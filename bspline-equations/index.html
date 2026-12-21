@@ -385,11 +385,22 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];for(let i=
     <p>A support covers span s exactly when i ≤ s ≤ i + p, that is, when s − p ≤ i ≤ s. Here that is i = ${s-p} to ${s}: always p + 1 = ${act.length} points in a row. Every other term is 0 × P${sb('i')} and drops out, so the sum shrinks to</p>
     <p class="eq">C(t) = <span class="tm">${sg(s,`i = ${s-p}`)} ${Nn('i',p)}(t) P${sb('i')}</span> <span class="tm">=</span> ${act.map(i=>`<span class="tm">${cl(i,Nn(i,p))}(t) ${cl(i,Pn(i))}</span>`).join(' + ')}</p>
     <p class="hint" style="margin:0">${off>0?`The other ${off} control point${off>1?'s have':' has'} no effect on the curve at this t. That is local control: moving one point changes only the part of the curve where its basis function is non-zero (the coloured band on the canvas). It is also why a program only ever evaluates p + 1 basis functions, however many control points there are.`:'Here every control point is kept, because the curve has only p + 1 of them. Add more control points to see the others drop out.'}</p>`;
-  let h3=`<h3><span class="no">3</span>Evaluate each basis polynomial at t</h3><p>On this span each surviving ${Nn('i',p)} is one polynomial, found by running the Cox–de Boor recursion on polynomials instead of numbers.</p>`;
-  if(S.form==='tau')h3+=`<p class="eq">τ = ${fr(`t − ${un(s)}`,`${un(s+1)} − ${un(s)}`)} = ${fr(`${nf(t)} − ${nf(U[s])}`,`${nf(U[s+1])} − ${nf(U[s])}`)} = <b>${nf(tau)}</b></p>`;
-  act.forEach(i=>{h3+=`<p class="eq"><span class="tm">${cl(i,Nn(i,p))}(t) =</span> ${disp(N[i],U[s],U[s+1])} <span class="tm">= <b class="val">${f3(val(i))}</b></span></p>`});
+  const tauF=S.form==='tau',vn=tauF?'τ':'t',xv=tauF?tau:t,sp=`[${nf(U[s])}, ${nf(U[s+1])})`;
+  const pw2=(x,k)=>k===0?'':k===1?` × ${nf(x)}`:` × ${nf(x)}<sup>${k}</sup>`;
+  const subst=c=>{const ts=c.map((a,k)=>[a,k]).filter(([a])=>Math.abs(a)>=5e-4);if(!ts.length)return'';
+    const sg2=(a,first)=>first?(a<0?'−':''):(a<0?' − ':' + ');
+    const l1=ts.map(([a,k],q)=>`${sg2(a,!q)}<span class="tm">${k&&Math.abs(Math.abs(a)-1)<5e-4?nf(xv)+(k>1?`<sup>${k}</sup>`:''):nf(Math.abs(a))+pw2(xv,k)}</span>`).join('');
+    const l2=ts.map(([a,k],q)=>{const v=a*xv**k;return`${sg2(v,!q)}<span class="tm">${nf(Math.abs(v))}</span>`}).join('');
+    return ts.length>1||ts[0][1]>0?`<p class="eq">= ${l1}</p>${ts.length>1?`<p class="eq">= ${l2}</p>`:''}`:''};
+  let h3=`<h3><span class="no">3</span>Evaluate each basis polynomial at t</h3>
+    <p><b>Why each one is a polynomial.</b> Inside span ${s}, the recursion only ever multiplies by the factors ${fr(`t − ${un('i')}`,`${un('i+k')} − ${un('i')}`)} and ${fr(`${un('i+k+1')} − t`,`${un('i+k+1')} − ${un('i+1')}`)}, which are straight lines in t, and it starts from constants: ${Nn(s,0)} = 1 and every other degree-0 function is 0. Multiplying by a line and adding, p = ${p} time${p>1?'s':''}, gives a polynomial of degree ${p}. It holds only on this span, ${sp}; in the next span the same function has a different polynomial (see Piecewise polynomials below).</p>`;
+  if(tauF)h3+=`<p><b>Local parameter.</b> The polynomials are written in τ, which runs from 0 to 1 across this span:</p><p class="eq">τ = ${fr(`t − ${un(s)}`,`${un(s+1)} − ${un(s)}`)} = ${fr(`${nf(t)} − ${nf(U[s])}`,`${nf(U[s+1])} − ${nf(U[s])}`)} = <b>${nf(tau)}</b></p>`;
+  h3+=`<p><b>Plug in ${vn} = ${nf(xv)}.</b> Substitute term by term, then add:</p>`;
+  act.forEach(i=>{const c=tauF?toLocal(N[i],U[s],U[s+1]-U[s]):N[i];
+    h3+=`<div class="pc"><p class="eq"><span class="tm">${cl(i,Nn(i,p))}(t) =</span> ${polyH(c,vn)}</p>${subst(c)}<p class="eq">= <b class="val">${f3(val(i))}</b></p></div>`});
   const sum=act.reduce((a,i)=>a+val(i),0);
-  h3+=`<p class="hint" style="margin:0">Check: ${act.map(i=>f3(val(i))).join(' + ')} = ${f3(sum)}. The basis values always add up to 1 (partition of unity).</p>`;
+  h3+=`<p><b>Check.</b> ${act.map(i=>f3(val(i))).join(' + ')} = <b>${f3(sum)}</b>. The kept basis values always add up to 1 (partition of unity), so they act as shares of one whole: C(t) will be a weighted average of the kept points and stays inside their convex hull.</p>
+    <p class="hint" style="margin:0">Intermediate numbers are rounded to three decimals, so the rounded terms may differ from the result in the last digit. The call tree above gives the same values: choose a point there to see its basis function built call by call.</p>`;
   $('l3').innerHTML=h3;
   const C=curveAt(g,t,s),row=(v,nm)=>`<p class="eq">${nm}(t) = ${act.map(i=>`<span class="tm">${f3(val(i))} × ${cl(i,nf(v[i]))}</span>`).join(' + ')} <span class="tm">= <b class="val">${f3(nm==='x'?C[0]:1-C[1])}</b></span></p>`;
   $('l4').innerHTML=`<h3><span class="no">4</span>Add up the weighted control points</h3>
