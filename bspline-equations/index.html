@@ -78,6 +78,8 @@
 .jt th{font-weight:700;color:var(--mute)}
 .jt td{font:500 13px "Red Hat Mono",monospace}
 .jt .jp{color:var(--acc);font-weight:700}
+.jt.st td{font:15px "Red Hat Text",system-ui,sans-serif}
+.jt.st tr.off td{opacity:.5}
 .jt td.lb{font:700 14px "Red Hat Text",system-ui,sans-serif}
 .cvsel{fill:none;stroke-width:16;stroke-linecap:round;opacity:.22}
 .ring{fill:none;stroke:var(--acc);stroke-width:2.5}
@@ -372,11 +374,17 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];for(let i=
     <p>t = ${nf(t)} lies in [${un(s)}, ${un(s+1)}) = [${nf(U[s])}, ${nf(U[s+1])}), so the span index is <b>s = ${s}</b>.</p>
     <p class="hint" style="margin:0">Spans of zero length, where a knot repeats, are skipped. At the very end of the curve, t = ${un(g.m-p)}, the last span is used.</p>`;
   const full=`C(t) = <span class="tm">${sg('n',`i = 0`)} ${Nn('i',p)}(t) P${sb('i')}</span>`;
+  const rows=S.pts.map((_,i)=>{const on=act.includes(i),a=U[i],b=U[i+p+1];
+    return `<tr class="${on?'':'off'}"><td>${cl(i,Pn(i))}</td><td>[${un(i)}, ${un(i+p+1)}) = [${nf(a)}, ${nf(b)})</td><td>${on?'<b>yes, keep</b>':`no, so ${Nn(i,p)}(t) = 0`}</td></tr>`}).join('');
+  const off=g.n+1-act.length;
   $('l2').innerHTML=`<h3><span class="no">2</span>Keep the p + 1 terms that can be non-zero</h3>
-    <p class="eq">${full} <span class="tm">= ${sg(s,`i = ${s-p}`)} ${Nn('i',p)}(t) P${sb('i')}</span></p>
-    <p>Each ${Nn('i',p)} is zero outside [${un('i')}, ${un('i+p+1')}), so on span ${s} only i = s − p … s = ${s-p} … ${s} can contribute:</p>
-    <p class="eq">C(t) = ${act.map(i=>`<span class="tm">${cl(i,Nn(i,p))}(t) ${cl(i,Pn(i))}</span>`).join(' + ')}</p>
-    <p class="hint" style="margin:0">${g.n+1>act.length?`The other ${g.n+1-act.length} control point${g.n+1-act.length>1?'s have':' has'} no effect at this t: that is local control.`:'Here every control point contributes, because there are only p + 1 of them.'}</p>`;
+    <p>The full definition has one term for every control point:</p>
+    <p class="eq">${full}</p>
+    <p>But each basis function ${Nn('i',p)} is zero everywhere except on its own <b>support</b>: the p + 1 = ${p+1} knot spans from ${un('i')} to ${un('i+p+1')}. So for each control point, ask whether its support contains t = ${nf(t)}, which sits in span ${s}:</p>
+    <div class="tw2"><table class="jt st"><tr><th>Point</th><th>Support of its N${sb('i,'+p)}</th><th>Contains t?</th></tr>${rows}</table></div>
+    <p>A support covers span s exactly when i ≤ s ≤ i + p, that is, when s − p ≤ i ≤ s. Here that is i = ${s-p} to ${s}: always p + 1 = ${act.length} points in a row. Every other term is 0 × P${sb('i')} and drops out, so the sum shrinks to</p>
+    <p class="eq">C(t) = <span class="tm">${sg(s,`i = ${s-p}`)} ${Nn('i',p)}(t) P${sb('i')}</span> <span class="tm">=</span> ${act.map(i=>`<span class="tm">${cl(i,Nn(i,p))}(t) ${cl(i,Pn(i))}</span>`).join(' + ')}</p>
+    <p class="hint" style="margin:0">${off>0?`The other ${off} control point${off>1?'s have':' has'} no effect on the curve at this t. That is local control: moving one point changes only the part of the curve where its basis function is non-zero (the coloured band on the canvas). It is also why a program only ever evaluates p + 1 basis functions, however many control points there are.`:'Here every control point is kept, because the curve has only p + 1 of them. Add more control points to see the others drop out.'}</p>`;
   let h3=`<h3><span class="no">3</span>Evaluate each basis polynomial at t</h3><p>On this span each surviving ${Nn('i',p)} is one polynomial, found by running the Cox–de Boor recursion on polynomials instead of numbers.</p>`;
   if(S.form==='tau')h3+=`<p class="eq">τ = ${fr(`t − ${un(s)}`,`${un(s+1)} − ${un(s)}`)} = ${fr(`${nf(t)} − ${nf(U[s])}`,`${nf(U[s+1])} − ${nf(U[s])}`)} = <b>${nf(tau)}</b></p>`;
   act.forEach(i=>{h3+=`<p class="eq"><span class="tm">${cl(i,Nn(i,p))}(t) =</span> ${disp(N[i],U[s],U[s+1])} <span class="tm">= <b class="val">${f3(val(i))}</b></span></p>`});
