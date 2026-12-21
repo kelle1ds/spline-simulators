@@ -387,15 +387,19 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];for(let i=
     <p class="hint" style="margin:0">${off>0?`The other ${off} control point${off>1?'s have':' has'} no effect on the curve at this t. That is local control: moving one point changes only the part of the curve where its basis function is non-zero (the coloured band on the canvas). It is also why a program only ever evaluates p + 1 basis functions, however many control points there are.`:'Here every control point is kept, because the curve has only p + 1 of them. Add more control points to see the others drop out.'}</p>`;
   // Step 3: derive the basis polynomials on span s, degree by degree, from N_s,0 = 1.
   let h3=`<h3><span class="no">3</span>Evaluate each basis polynomial at t</h3>
-    <p>Run the Cox–de Boor recursion on span ${s}, [${nf(U[s])}, ${nf(U[s+1])}), keeping t as a variable. Start from ${Nn(s,0)}(t) = 1 (every other degree-0 function is 0 here), then build each degree from the one below:</p>`;
+    <p>Run the Cox–de Boor recursion on span ${s}, [${nf(U[s])}, ${nf(U[s+1])}${t<U[s+1]?')':']'}, keeping t as a variable, and build each degree from the one below. The arrow gives each value at t = ${nf(t)}.</p>
+    <h4>Degree 0</h4>
+    <p class="eq"><span class="tm">${Nn(s,0)}(t) = 1</span> <span class="tm">because ${nf(U[s])} ≤ t ${t<U[s+1]?'&lt;':'≤'} ${nf(U[s+1])}</span> <span class="tm">→ <b class="val">1</b></span></p>
+    <p class="hint" style="margin:-4px 0 0">Every other degree-0 function is 0 on this span, so it drops out of the rows below.</p>`;
+  const T3=table(t,U,p,s);
   for(let k=1;k<=p;k++){h3+=`<h4>Degree ${k}</h4>`;
     for(let i=s-k;i<=s;i++){const tm=[];
       if(i>=s-k+1)tm.push(`<span class="tm">${fr(`t − ${nf(U[i])}`,nf(U[i+k]-U[i]))} ${Nn(i,k-1)}(t)</span>`);
       if(i+1<=s)tm.push(`<span class="tm">${fr(`${nf(U[i+k+1])} − t`,nf(U[i+k+1]-U[i+1]))} ${Nn(i+1,k-1)}(t)</span>`);
       const last=k===p,nm=last?cl(i,Nn(i,k)):Nn(i,k);
-      h3+=`<p class="eq"><span class="tm">${nm}(t) =</span> ${tm.join(' + ')} <span class="tm">= ${polyH(PNk(g,k,s)[i],'t')}</span>${last?` <span class="tm">→ <b class="val">${f3(val(i))}</b></span>`:''}</p>`}}
+      h3+=`<p class="eq"><span class="tm">${nm}(t) =</span> ${tm.join(' + ')} <span class="tm">= ${polyH(PNk(g,k,s)[i],'t')}</span> <span class="tm">→ <b class="val">${f3(T3[k][i])}</b></span></p>`}}
   const sum=act.reduce((a,i)=>a+val(i),0);
-  h3+=`<p class="hint" style="margin:0">The last row, evaluated at t = ${nf(t)}, gives the weights: ${act.map(i=>f3(val(i))).join(' + ')} = ${f3(sum)}. They always add up to 1.</p>`;
+  h3+=`<p class="hint" style="margin:0">The degree ${p} values are the weights used in step 4: ${act.map(i=>f3(val(i))).join(' + ')} = ${f3(sum)}. They always add up to 1.</p>`;
   $('l3').innerHTML=h3;
   const C=curveAt(g,t,s),row=(v,nm)=>`<p class="eq">${nm}(t) = ${act.map(i=>`<span class="tm">${f3(val(i))} × ${cl(i,nf(v[i]))}</span>`).join(' + ')} <span class="tm">= <b class="val">${f3(nm==='x'?C[0]:1-C[1])}</b></span></p>`;
   $('l4').innerHTML=`<h3><span class="no">4</span>Add up the weighted control points</h3>
