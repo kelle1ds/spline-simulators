@@ -42,6 +42,7 @@
 .kcl li span{color:var(--mute)}
 .kcl b{font:500 14px "Red Hat Mono",monospace;white-space:nowrap}
 .hd2 .grp .lab{color:var(--mute)}
+#live .note{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--accent,#e0245e);background:rgba(127,127,127,.07);border-radius:0 8px 8px 0;font-size:15px}
 #sel button{padding:0 12px}
 #fm button{padding:0 14px}
 .leq,.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
@@ -160,7 +161,8 @@
 </div></section>
 
 <section class="band" id="live"><div class="in">
-  <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,p</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only p + 1 of them can be non-zero. These four steps evaluate the curve exactly the way a program does, with the numbers of the curve above. Move t, drag a point or change a knot and every number updates.</p></div></div>
+  <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,p</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only p + 1 of them can be non-zero. These four steps evaluate the curve exactly the way a program does, with the numbers of the curve above. Move t, drag a point or change a knot and every number updates.</p>
+    <p class="note"><b>Notation.</b> Lowercase <b>p</b> is the <b>degree</b> of the curve (1, 2 or 3), as in N<sub>i,p</sub> and “p + 1 terms”. Uppercase <b>P</b><sub>i</sub> is a <b>control point</b>. They are different things: here p = <span id="pnote">3</span>, and the curve has <span id="nnote">6</span> control points, P<sub>0</sub> to P<sub id="lnote">5</sub>. Other letters: <b>n</b> + 1 is the number of control points, <b>s</b> is the knot span that contains t, and <b>u</b><sub>j</sub> is a knot.</p></div></div>
   <div class="leq">
     <div class="card" id="l1"></div>
     <div class="card" id="l2"></div>
@@ -378,7 +380,7 @@ const miniTree=g=>{const p=g.p,s=g.s,T=table(g.t,g.U,p,s),BW=90,BH=24,CW=122,RH=
   return `<div class="mt"><svg width="${W}" height="${H}" role="img" aria-label="Call tree of the basis functions on span ${s}">${hd}<g class="ml">${ln}</g>${bx}</svg></div>`};
 
 /* ---------- live equation ---------- */
-const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];for(let i=s-p;i<=s;i++)if(i>=0&&i<=g.n)act.push(i);
+const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote').textContent=p;$('nnote').textContent=g.n+1;$('lnote').textContent=g.n;for(let i=s-p;i<=s;i++)if(i>=0&&i<=g.n)act.push(i);
   const N=PN(g,s),val=i=>pev(N[i],t),tau=(t-U[s])/(U[s+1]-U[s]);
   let ks='';U.forEach((u,j)=>{if(j===s+1)ks+=`<div class="kt"><small>t</small><b>${nf(t)}</b></div>`;ks+=`<div class="kc${j===s||j===s+1?' rd':''}${j<p||j>g.m-p?' od':''}"><small>${un(j)}</small><b>${nf(u)}</b></div>`});
   $('l1').innerHTML=`<h3><span class="no">1</span>Find the span that holds t</h3>
