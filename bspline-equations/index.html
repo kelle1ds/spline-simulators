@@ -88,6 +88,8 @@
 .tk{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4}
 #sel2 button{padding:0 12px}
 .mt{overflow-x:auto;margin:6px 0 4px}
+.dp{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:4px 0 12px}
+.dp .eq{margin:4px 0}
 .mt svg{display:block}
 .mt .ml line{stroke:var(--mute);stroke-width:1.3}
 #rt{position:relative;margin-top:4px}
@@ -414,6 +416,7 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];for(let i=
       const last=k===p,nm=last?cl(i,Nn(i,k)):Nn(i,k);
       h3+=`<p class="eq"><span class="tm">${nm}(t) =</span> ${tm.join(' + ')} <span class="tm">= ${polyH(PNk(g,k,s)[i],'t')}</span> <span class="tm">→ <b class="val">${f3(T3[k][i])}</b></span></p>`}}
   const sum=act.reduce((a,i)=>a+val(i),0);
+  h3+=`<h4>Derived polynomials on span ${s}, [${nf(U[s])}, ${nf(U[s+1])}${t<U[s+1]?')':']'}</h4><div class="dp">${act.map(i=>`<p class="eq"><span class="tm">${cl(i,Nn(i,p))}(t) =</span> <span class="tm">${polyH(PNk(g,p,s)[i],'t')}</span></p>`).join('')}</div>`;
   h3+=`<p class="hint" style="margin:0">The degree ${p} values are the weights used in step 4: ${act.map(i=>f3(val(i))).join(' + ')} = ${f3(sum)}. They always add up to 1.</p>`;
   $('l3').innerHTML=h3;
   const C=curveAt(g,t,s),row=(v,nm)=>`<p class="eq">${nm}(t) = ${act.map(i=>`<span class="tm">${f3(val(i))} × ${cl(i,nf(v[i]))}</span>`).join(' + ')} <span class="tm">= <b class="val">${f3(nm==='x'?C[0]:1-C[1])}</b></span></p>`;
