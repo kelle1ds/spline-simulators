@@ -322,7 +322,7 @@
       <h3>How many new points?</h3>
       <p><b>Set up:</b> 6 control points, degree 2, clamped uniform knots.</p>
       <p><b>Ask:</b> Before pressing Raise degree, predict the new knot vector, the number of control points, and the smoothness at each interior knot.</p>
-      <details><summary>Answer</summary><p>U = [0, 0, 0, 0.25, 0.5, 0.75, 1, 1, 1] becomes [0, 0, 0, 0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1, 1, 1, 1]: 14 knots, so 14 − 3 − 1 = 10 control points, one more for each of the 4 polynomial pieces. Each interior knot was simple at degree 2 (C<sup>1</sup>) and is double at degree 3, which is still C<sup>3−2</sup> = C<sup>1</sup>.</p></details>
+      <details><summary>Answer</summary><p>U = [0, 0, 0, 0.25, 0.5, 0.75, 1, 1, 1] becomes [0, 0, 0, 0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1, 1, 1, 1]: 14 knots. Since knots = (n + 1) + p + 1, the curve now has n + 1 = 14 − 3 − 1 = 10 control points, one more for each of the 4 polynomial pieces. Each interior knot was simple at degree 2 (C<sup>1</sup>) and is double at degree 3, which is still C<sup>3−2</sup> = C<sup>1</sup>.</p></details>
     </article>
   </div>
 </div></section>
@@ -444,7 +444,7 @@ const drawP=()=>{if(!ok()){$('pq').innerHTML='<p class="hint">Add at least two c
   $('pqr').hidden=!S.nurbs;
   const spans=[];for(let j=g.p;j<g.m-g.p;j++)if(g.U[j]<g.U[j+1])spans.push(j);
   $('pqh').textContent=`This curve: degree ${g.p}, ${g.n+1} control points, ${spans.length} piece${spans.length>1?'s':''}`;
-  $('pq0').innerHTML=`For the simulator's curve n = ${g.n} and p = ${g.p}, so the knot vector has n + p + 2 = ${g.m+1} knots, U = [ ${g.U.map(fmt).join(', ')} ], and the curve runs from u${sb(g.p)} = ${fmt(g.a)} to u${sb(g.m-g.p)} = ${fmt(g.b)}. Each piece uses only p + 1 = ${g.p+1} control points.`;
+  $('pq0').innerHTML=`For the simulator's curve n = ${g.n} and p = ${g.p}, so the knot vector has (n + 1) + p + 1 = n + p + 2 = ${g.m+1} knots, U = [ ${g.U.map(fmt).join(', ')} ], and the curve runs from u${sb(g.p)} = ${fmt(g.a)} to u${sb(g.m-g.p)} = ${fmt(g.b)}. Each piece uses only p + 1 = ${g.p+1} control points.`;
   const comb=(N,v)=>{const r=Array(g.p+1).fill(0);N.forEach((c,i)=>c.forEach((a,k)=>{if(k<=g.p)r[k]+=a*v[i]}));return r};
   const lo=g.s-g.p,act=Array.from({length:g.p+1},(_,k)=>lo+k).filter(i=>i>=0&&i<=g.n);
   const nT=(i,v)=>`<span class="tm">${rw?f3(w[i])+' · ':''}<b style="color:${PAL[i]}">${f3(v)}</b> ${Nn(i,g.p)}(t)</span>`;
@@ -476,7 +476,7 @@ const drawW=()=>{if(!ok()){$('wl').innerHTML='<p class="hint">No curve yet.</p>'
   $('sum').textContent=f3(N.reduce((a,b)=>a+b,0));
   $('kv').innerHTML='U = [ '+g.U.map((u,j)=>`<span class="${j===g.s||j===g.s+1?'hi':''}">${fmt(u)}</span>`).join(', ')+' ]';
   const lo=Math.max(0,g.s-g.p);
-  $('sp').innerHTML=`${g.n+1} points + degree ${g.p} + 1 = ${g.m+1} knots. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}) = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}), so only ${Nn(lo,g.p)} … ${Nn(g.s,g.p)} can be non-zero: P${sb(lo)}–P${sb(g.s)} shape this piece.`};
+  $('sp').innerHTML=`(n + 1) + p + 1 = n + p + 2 = ${g.m+1} knots for n + 1 = ${g.n+1} control points of degree p = ${g.p}. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}) = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}), so only ${Nn(lo,g.p)} … ${Nn(g.s,g.p)} can be non-zero: P${sb(lo)}–P${sb(g.s)} shape this piece.`};
 
 /* ---------- Cox–de Boor triangle ---------- */
 const stepInfo=g=>{const sq=seqOf(g),L=sq.length,st=S.step==null?L:Math.max(0,Math.min(S.step,L));return{sq,L,st}};
