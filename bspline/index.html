@@ -91,7 +91,7 @@
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
-  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/" aria-current="page">B-spline</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/" aria-current="page">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
 </div></nav><header class="band"><div class="in">
   <h1>B-spline simulator</h1>
   <p>Choose 2 to 10 control points, drag them into shape, and pick a degree from 1 to 4. The basis functions decide how hard each point pulls on the curve at every parameter value t, and the Cox–de Boor recursion is how they are computed.</p>
@@ -147,7 +147,7 @@
 </div></section>
 
 <section class="band alt" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>Put the recursion to work: a B-spline curve is defined explicitly as a weighted sum of the control points, with the basis functions N<sub>i,p</sub> from the table above as the weights. Each N<sub>i,p</sub> is a polynomial of degree p on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points.</p></div></div>
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>Put the recursion to work: a B-spline curve is defined explicitly as a weighted sum of the control points, with the basis functions N<sub>i,p</sub> from the table above as the weights. Each N<sub>i,p</sub> is a polynomial of degree p on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points. To go further, with a knot vector you can type in, the curve equation worked out live and every basis function written piece by piece, open the <a href="../bspline-equations/">B-spline equation simulator</a>.</p></div></div>
   <div class="peq">
     <div class="card">
       <h3>Explicit definition</h3>
