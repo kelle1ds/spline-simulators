@@ -144,24 +144,24 @@
   <div class="tr"><button id="pt2" aria-pressed="false">Play</button><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
 </div></section>
 
-<section class="band alt" id="live"><div class="in">
+<section class="band alt" id="tree"><div class="in">
+  <div class="hd2">
+    <div><h2>Where the basis values come from: the call tree</h2><p>Every basis value used in the Live curve equation below is computed by the Cox–de Boor recursion. A call for degree k makes two calls of degree k − 1, and so on down to degree 0, which only checks whether t lies in a knot span. The tree shows every call for the chosen control point's basis function at the current t, with the factors a and b on its branches. Click any call to see how it is worked out. To step through the calls one at a time, use the <a href="../bspline/#recursion">step-by-step demonstration</a> on the B-spline page.</p></div>
+    <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel2"></div></div>
+  </div>
+  <div class="cx">
+    <div class="tw"><div id="rt"></div></div>
+    <div class="card" id="rex"></div>
+  </div>
+</div></section>
+
+<section class="band" id="live"><div class="in">
   <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,p</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only p + 1 of them can be non-zero. These four steps evaluate the curve exactly the way a program does, with the numbers of the curve above. Move t, drag a point or change a knot and every number updates.</p></div></div>
   <div class="leq">
     <div class="card" id="l1"></div>
     <div class="card" id="l2"></div>
     <div class="card" id="l3"></div>
     <div class="card" id="l4"></div>
-  </div>
-</div></section>
-
-<section class="band" id="tree"><div class="in">
-  <div class="hd2">
-    <div><h2>Where the basis values come from: the call tree</h2><p>Every value in step 3 is computed by the Cox–de Boor recursion. A call for degree k makes two calls of degree k − 1, and so on down to degree 0, which only checks whether t lies in a knot span. The tree shows every call for the chosen control point's basis function at the current t, with the factors a and b on its branches. Click any call to see how it is worked out. To step through the calls one at a time, use the <a href="../bspline/#recursion">step-by-step demonstration</a> on the B-spline page.</p></div>
-    <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel2"></div></div>
-  </div>
-  <div class="cx">
-    <div class="tw"><div id="rt"></div></div>
-    <div class="card" id="rex"></div>
   </div>
 </div></section>
 
@@ -476,9 +476,9 @@ const draw=()=>{fix();const g=G();if(note){setMsg(note);note=''}
   drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawT(g);drawBF(g);drawCP(g)};
 
 /* ---------- events ---------- */
-$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=+b.dataset.p;if(keep==='custom')S.U=null;draw()});
-$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;draw()});
-$('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;setMsg('');draw()});
+$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=+b.dataset.p;if(keep==='custom')S.U=null;S.f=0;draw()});
+$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;S.f=0;draw()});
+$('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;S.f=0;setMsg('');draw()});
 $('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
 $('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
 ['sel','sel2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()}));
@@ -491,7 +491,7 @@ $('ke').addEventListener('change',e=>{const inp=e.target.closest('input');if(!in
   const lo=j>0?U[j-1]:-Infinity,hi=j<m?U[j+1]:Infinity,w=Math.min(hi,Math.max(lo,v));
   const T=U.slice();T[j]=w;if(!(T[p]<T[m-p])){setMsg(`That would leave the curve no range at all (${un(p)} = ${un(m-p)}), so the change was undone.`);inp.value=String(+U[j].toFixed(4));return}
   setMsg(w!==v?`Knots can't decrease, so ${un(j)} was set to ${nf(w)}, the nearest allowed value.`:'');
-  S.U=T;S.kt='custom';draw()});
+  S.U=T;S.kt='custom';S.f=0;draw()});
 
 /* t animation */
 let raf=0,prev=0;
@@ -519,7 +519,7 @@ const setTx=x=>{const g=G(),u=bgM.inv(x);S.f=Math.max(0,Math.min(1,(u-g.a)/(g.b-
 const dragKnot=x=>{const U=S.U,m=U.length-1,p=S.p,j=gd.j,st=niceStep(gd.u1-gd.u0);let v=bgM.inv(x);
   const lo=j>0?U[j-1]:gd.u0,hi=j<m?U[j+1]:gd.u1;v=Math.round(v/st)*st;
   if(Math.abs(v-lo)<2*st)v=lo;if(Math.abs(v-hi)<2*st)v=hi;v=Math.min(hi,Math.max(lo,+v.toFixed(6)));
-  const T=U.slice();T[j]=v;if(!(T[p]<T[m-p])||T[j]===U[j])return;S.U=T;S.kt='custom';setMsg('');draw()};
+  const T=U.slice();T[j]=v;if(!(T[p]<T[m-p])||T[j]===U[j])return;S.U=T;S.kt='custom';S.f=0;setMsg('');draw()};
 $('bg').addEventListener('pointerdown',e=>{if(!bgM)return;const x=bgX(e),y=bgY(e),k=nearest(bgM.dots.map(d=>fixedJ(d.j)?[-1e6,-1e6]:[d.x,d.y]),x,y,grabRadius(e));
   $('bg').setPointerCapture(e.pointerId);e.preventDefault();stopPlay();
   if(k>=0){const U=S.U;gd={kind:'k',j:bgM.dots[k].j,u0:U[0],u1:U[U.length-1]};S.view=[gd.u0,gd.u1]}else{gd={kind:'t'};setTx(x)}});
