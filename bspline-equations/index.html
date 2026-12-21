@@ -277,7 +277,7 @@ const kFor=(n,p,k)=>{const m=n+p+1,d=m-2*p;
 const fix=()=>{if(!['clamped','uniform','custom'].includes(S.kt)){S.kt='clamped';S.U=null}S.pd=Math.min(3,Math.max(1,S.pd));
   const n=S.pts.length-1;S.p=Math.min(S.pd,n);const m=n+S.p+1;
   if(S.kt==='custom'&&S.U&&(S.U[S.p]!==0||S.U[m-S.p]!==1))S.U=null;
-  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clamped';note=`The knot vector was reset: ${n+1} control points of degree ${S.p} need n + p + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
+  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clamped';note=`The knot vector was reset: n + 1 = ${n+1} control points of degree p = ${S.p} need (n + 1) + p + 1 = n + p + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
   S.sel=Math.max(0,Math.min(S.sel,n))};
 const G=()=>{const n=S.pts.length-1,p=S.p,U=S.U,m=U.length-1,a=U[p],b=U[m-p],t=a+S.f*(b-a);return{n,p,U,m,a,b,t,s:spanD(t,U,p)}};
 const groups=U=>{const r=[];U.forEach((v,j)=>{const l=r[r.length-1];if(l&&l[0]===v)l[1].push(j);else r.push([v,[j]])});return r};
@@ -357,7 +357,7 @@ let keKey='';
 const drawK=g=>{const box=$('ke'),key=g.U.length+'';
   if(key!==keKey){keKey=key;box.innerHTML=g.U.map((_,j)=>`<label><span>${un(j)}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-j="${j}" aria-label="Knot u ${j}"></label>`).join('')}
   box.querySelectorAll('label').forEach((lb,j)=>{const fx=j===g.p||j===g.m-g.p;lb.className=(fx?'dm ':'')+(j===g.s||j===g.s+1?'sp':'');const inp=lb.querySelector('input');inp.readOnly=fx;inp.title=fx?'Fixed, so that t runs from 0 to 1':'';if(document.activeElement!==inp)inp.value=String(+g.U[j].toFixed(4))});
-  $('kvh').innerHTML=`${g.n+1} control points of degree ${g.p} need n + p + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The knot vector is normalized: the curve runs from ${un(g.p)} = 0 to ${un(g.m-g.p)} = 1, so t always goes from 0 to 1.`;
+  $('kvh').innerHTML=`n + 1 = ${g.n+1} control points of degree p = ${g.p} need (n + 1) + p + 1 = n + p + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The knot vector is normalized: the curve runs from ${un(g.p)} = 0 to ${un(g.m-g.p)} = 1, so t always goes from 0 to 1.`;
   $('kt').value=S.kt;
   let h='';groups(g.U).forEach(([v,js])=>{const r=js.length;let what;
     if(v<g.a||v>g.b)what='outside the curve';
