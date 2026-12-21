@@ -84,6 +84,21 @@
 .bsel{stroke-width:3.6}
 .boff{opacity:.42}
 .tk{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4}
+#sel2 button{padding:0 12px}
+#rt{position:relative;margin-top:4px}
+#rt svg{position:absolute;left:0;top:0;overflow:visible}
+#rt line{stroke:var(--mute);stroke-width:1.3;opacity:.7}
+#rt line.on{stroke:var(--acc);stroke-width:2.5;opacity:1}
+#rt .rl text{font-size:11px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.rh{position:absolute;top:0;font:700 13px "Red Hat Display",system-ui,sans-serif;color:var(--mute);padding-left:4px}
+.rn{position:absolute;width:96px;height:28px;min-height:0;min-width:0;padding:0 8px;display:flex;justify-content:space-between;align-items:center;gap:4px;border-radius:8px;font-size:13px;background:var(--bg);border:1px solid var(--ink)}
+.rn b{font:500 13px "Red Hat Mono",monospace}
+.rn i{font-style:normal;color:var(--mute);margin-right:2px}
+.rn.zs{border-style:dashed;opacity:.6}
+.rn.kid{outline:2px solid var(--acc);outline-offset:1px;opacity:1}
+.rn.now{background:var(--acc);border-color:var(--acc);color:#fff;opacity:1}
+.rn.now i{color:#fff}
+#rex .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -105,7 +120,7 @@
 <section class="band"><div class="in main">
   <div>
     <svg id="cv" aria-label="Control points and B-spline curve"></svg>
-    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="420"><output id="to">t = 0</output></div>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
     <p class="hint">Drag a control point to reshape the curve; tap one to pick its basis function for the panels below. The pink piece is the polynomial piece that holds t, the hollow dots are where pieces meet, and the coloured band is the part of the curve the chosen point can move.</p>
   </div>
   <div class="side">
@@ -126,7 +141,7 @@
     <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel"></div></div>
   </div>
   <svg id="bg" aria-label="Graph of the B-spline basis functions over the knot vector"></svg>
-  <div class="tr"><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="420"><output id="to2">t = 0</output></div>
+  <div class="tr"><button id="pt2" aria-pressed="false">Play</button><label for="t2" class="hint" style="margin:0">Parameter</label><input id="t2" type="range" min="0" max="1000" value="0"><output id="to2">t = 0</output></div>
 </div></section>
 
 <section class="band alt" id="live"><div class="in">
@@ -139,7 +154,18 @@
   </div>
 </div></section>
 
-<section class="band" id="pieces"><div class="in">
+<section class="band" id="tree"><div class="in">
+  <div class="hd2">
+    <div><h2>Where the basis values come from: the call tree</h2><p>Every value in step 3 is computed by the Cox–de Boor recursion. A call for degree k makes two calls of degree k − 1, and so on down to degree 0, which only checks whether t lies in a knot span. The tree shows every call for the chosen control point's basis function at the current t, with the factors a and b on its branches. Click any call to see how it is worked out. To step through the calls one at a time, use the <a href="../bspline/#recursion">step-by-step demonstration</a> on the B-spline page.</p></div>
+    <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel2"></div></div>
+  </div>
+  <div class="cx">
+    <div class="tw"><div id="rt"></div></div>
+    <div class="card" id="rex"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="pieces"><div class="in">
   <div class="hd2"><div><h2>Piecewise polynomials</h2><p>Between two neighbouring knots every basis function is an ordinary polynomial of degree p, so a B-spline is a chain of polynomial pieces. The left card writes out the chosen basis function piece by piece; the right card does the same for the curve's x(t) and y(t). The tables check how smoothly the pieces meet: a knot repeated r times keeps the value and the first p − r derivatives equal on both sides.</p></div></div>
   <div class="peq">
     <div class="card"><h3 id="bfh"></h3><div id="bf"></div></div>
@@ -147,7 +173,7 @@
   </div>
 </div></section>
 
-<section class="band alt" id="instructors"><div class="in">
+<section class="band" id="instructors"><div class="in">
   <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. The knot vector is normalized so t always runs from 0 to 1, the four live steps show a complete worked evaluation, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
   <div class="use">
     <div><h3>Lecture demo</h3><p>Start with 4 control points of degree 2, derive one basis function on the board, then reveal it in the piecewise card and drag t through the live equation.</p></div>
@@ -221,7 +247,7 @@
 const{knots,spanD,coxDeBoor:table,f3,layout,grabRadius,nearest}=SplineCore;
 const PAL=SplineCore.PALETTE.slice(0,10);
 const $=id=>document.getElementById(id);
-const S={pts:layout(6),pd:3,p:3,kt:'clamped',U:null,f:.42,sel:2,form:'t',view:null};
+const S={pts:layout(6),pd:3,p:3,kt:'clamped',U:null,f:0,sel:2,form:'t',view:null};
 let note='';
 
 /* ---------- formatting ---------- */
@@ -400,16 +426,54 @@ const drawCP=g=>{const U=g.U,p=g.p,[xs,ys]=coords(),sp=spans(g).filter(j=>j>=p&&
   else h+=`<p class="hint" style="margin:0">There are no knots inside the curve's range, so the whole curve is a single polynomial: a Bézier curve.</p>`;
   $('cp').innerHTML=h};
 
+/* ---------- call tree ---------- */
+const TR={n:0,key:''};
+const mkTree=(g,i0,k0)=>{const T=table(g.t,g.U,g.p,g.s),U=g.U,t=g.t,nodes=[],seen=new Set();let leaf=0;
+  const rec=(i,k,par,side)=>{const d1=U[i+k]-U[i],d2=U[i+k+1]-U[i+1];
+    const nd={id:nodes.length,i,k,par,side,kids:[],rep:seen.has(i+','+k),v:T[k][i],in:g.s>=i&&g.s<=i+k,d1,d2,a:k&&d1?(t-U[i])/d1:0,b:k&&d2?(U[i+k+1]-t)/d2:0};nodes.push(nd);
+    if(k===0)nd.y=leaf++;else{nd.kids=[rec(i,k-1,nd.id,'L'),rec(i+1,k-1,nd.id,'R')];nd.y=(nodes[nd.kids[0]].y+nodes[nd.kids[1]].y)/2}
+    seen.add(i+','+k);return nd.id};
+  rec(i0,k0,-1,'');return{nodes,leaves:leaf}};
+const PNk=(g,k,j)=>{const key=g.U.join(',')+'|'+k+'|'+j;return pieceCache[key]||(pieceCache[key]=polyN(g.U,k,j))};
+const RBW=96,RBH=28,RCW=172,RRH=36,RTH=26;
+const drawT=g=>{const key=g.U.join()+'|'+g.p+'|'+S.sel;if(key!==TR.key){TR.key=key;TR.n=0}
+  const tr=mkTree(g,S.sel,g.p),k0=g.p,W=k0*RCW+RBW+4,Hh=RTH+tr.leaves*RRH,X=n=>n.k*RCW,Y=n=>RTH+n.y*RRH,cur=tr.nodes[Math.min(TR.n,tr.nodes.length-1)];
+  let ln='',lb='',bx='';
+  for(let d=0;d<=k0;d++)bx+=`<div class="rh" style="left:${d*RCW}px">Degree ${d}</div>`;
+  tr.nodes.forEach(n=>{if(n.par>=0){const P=tr.nodes[n.par],x1=X(n)+RBW,y1=Y(n)+RBH/2,x2=X(P),y2=Y(P)+RBH/2,L=n.side==='L';
+      ln+=`<line class="${P===cur?'on':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+      lb+=`<text x="${(x1+x2)/2}" y="${(y1+y2)/2+(L?-5:13)}" text-anchor="middle">${L?'a':'b'} = ${f3(L?P.a:P.b)}</text>`}
+    bx+=`<button class="rn${n===cur?' now':''}${cur.kids.includes(n.id)?' kid':''}${n.in?'':' zs'}" data-n="${n.id}" style="left:${X(n)}px;top:${Y(n)}px" aria-label="N ${n.i},${n.k} = ${f3(n.v)}"><span>${n.rep?'<i title="Already computed on another branch">↻</i>':''}${Nn(n.i,n.k)}</span><b>${f3(n.v)}</b></button>`});
+  const box=$('rt');box.style.width=W+'px';box.style.height=Hh+'px';
+  box.innerHTML=`<svg width="${W}" height="${Hh}" aria-hidden="true">${ln}<g class="rl">${lb}</g></svg>`+bx;
+  const U=g.U,t=g.t,i=cur.i,k=cur.k;
+  let h=`<h3>${Nn(i,k)}(t) at t = ${nf(t)}</h3><p class="hint" style="margin:0 0 8px">${tr.nodes.length} call${tr.nodes.length>1?'s':''} in this tree. ${cur.par<0?'This is the top call.':`Called by ${Nn(tr.nodes[cur.par].i,tr.nodes[cur.par].k)} for its ${cur.side==='L'?'left (a)':'right (b)'} term.`}</p>`;
+  if(k===0){const end=cur.v===1&&!(U[i]<=t&&t<U[i+1]);
+    h+=`<p class="eq">${Nn(i,0)}(t) = <span class="tm">1 if ${un(i)} ≤ t &lt; ${un(i+1)},</span> <span class="tm">0 otherwise</span></p>`;
+    h+=`<p>[${un(i)}, ${un(i+1)}) = [${nf(U[i])}, ${nf(U[i+1])}) ${U[i]===U[i+1]?'has zero length, so it can never hold t':cur.v?'holds':'does not hold'}${U[i]===U[i+1]?'':` t = ${nf(t)}`}, so ${Nn(i,0)}(t) = <b>${cur.v}</b>.</p>`;
+    if(end)h+=`<p class="hint">At the very end of the curve, t = ${nf(t)}, the last span counts as holding t.</p>`}
+  else{const vL=tr.nodes[cur.kids[0]].v,vR=tr.nodes[cur.kids[1]].v,z='<span class="z0">the bottom is 0, so it counts as 0</span>';
+    h+=`<p class="eq">${Nn(i,k)}(t) = <span class="tm">a · ${Nn(i,k-1)}(t)</span> + <span class="tm">b · ${Nn(i+1,k-1)}(t)</span></p>`;
+    h+=`<p class="eq">a = ${fr(`t − ${un(i)}`,`${un(i+k)} − ${un(i)}`)} = ${cur.d1?`${fr(`${nf(t)} − ${nf(U[i])}`,`${nf(U[i+k])} − ${nf(U[i])}`)} = <b>${f3(cur.a)}</b>`:z}</p>`;
+    h+=`<p class="eq">b = ${fr(`${un(i+k+1)} − t`,`${un(i+k+1)} − ${un(i+1)}`)} = ${cur.d2?`${fr(`${nf(U[i+k+1])} − ${nf(t)}`,`${nf(U[i+k+1])} − ${nf(U[i+1])}`)} = <b>${f3(cur.b)}</b>`:z}</p>`;
+    h+=`<p class="eq">${Nn(i,k)}(t) = <span class="tm">${f3(cur.a)} × ${f3(vL)}</span> + <span class="tm">${f3(cur.b)} × ${f3(vR)}</span> <span class="tm">= <b class="val">${f3(cur.v)}</b></span></p>`}
+  h+=`<p style="margin-top:12px">On the span [${un(g.s)}, ${un(g.s+1)}) that holds t, the same recursion run on polynomials instead of numbers gives</p><p class="eq">${Nn(i,k)}(t) = ${disp(PNk(g,k,g.s)[i],U[g.s],U[g.s+1])}</p>`;
+  if(cur.par<0)h+=`<p class="hint" style="margin:0">${cur.v||cur.in?`This is the value of ${Pn(i)}'s basis function used in step 3.`:`${Pn(i)} is not one of the p + 1 points that act at this t, so its basis value is 0 and it drops out in step 2.`}</p>`;
+  if(cur.rep)h+=`<p class="hint" style="margin:0">↻ ${Nn(i,k)} was already computed on another branch. Plain recursion works it out again; the Cox–de Boor triangle stores it once.</p>`;
+  if(!cur.in)h+=`<p class="hint" style="margin:0">Dashed calls are zero: t lies outside their support [${un('i')}, ${un('i+k+1')}).</p>`;
+  $('rex').innerHTML=h};
+
 /* ---------- UI ---------- */
 let selKey='';
 const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.p===S.p));b.disabled=+b.dataset.p>g.n});
   $('np').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===g.n+1)));
   $('fm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.form)));
-  if(selKey!==g.n+''){selKey=g.n+'';$('sel').innerHTML=S.pts.map((_,i)=>`<button data-i="${i}" style="box-shadow:inset 0 -4px 0 ${PAL[i]}">P${sb(i)}</button>`).join('')}
-  $('sel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===S.sel)));
+  const rebuild=selKey!==g.n+'';selKey=g.n+'';
+  ['sel','sel2'].forEach(id=>{if(rebuild)$(id).innerHTML=S.pts.map((_,i)=>`<button data-i="${i}" style="box-shadow:inset 0 -4px 0 ${PAL[i]}">P${sb(i)}</button>`).join('');
+    $(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===S.sel)))});
   ['','2'].forEach(k=>{if(document.activeElement!==$('t'+k))$('t'+k).value=Math.round(S.f*1000);$('to'+k).textContent=`t = ${nf(g.t)}`})};
 const draw=()=>{fix();const g=G();if(note){setMsg(note);note=''}
-  drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawBF(g);drawCP(g)};
+  drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawT(g);drawBF(g);drawCP(g)};
 
 /* ---------- events ---------- */
 $('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=+b.dataset.p;if(keep==='custom')S.U=null;draw()});
@@ -417,7 +481,8 @@ $('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 $('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;setMsg('');draw()});
 $('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
 $('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
-$('sel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()});
+['sel','sel2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()}));
+$('rt').addEventListener('click',e=>{const b=e.target.closest('.rn');if(!b)return;TR.n=+b.dataset.n;draw()});
 ['t','t2'].forEach(id=>$(id).addEventListener('input',e=>{S.f=e.target.value/1000;draw()}));
 $('ke').addEventListener('change',e=>{const inp=e.target.closest('input');if(!inp)return;const j=+inp.dataset.j,U=S.U,m=U.length-1,p=S.p;
   if(j===p||j===m-p){inp.value=String(U[j]);setMsg(`${un(j)} is fixed at ${U[j]}, so that t runs from 0 to 1.`);return}
@@ -431,8 +496,9 @@ $('ke').addEventListener('change',e=>{const inp=e.target.closest('input');if(!in
 /* t animation */
 let raf=0,prev=0;
 const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.f=(S.f+dt*.08)%1;draw();raf=requestAnimationFrame(tick)};
-const stopPlay=()=>{if(raf){cancelAnimationFrame(raf);raf=0;$('pt').textContent='Play';$('pt').setAttribute('aria-pressed','false')}};
-$('pt').addEventListener('click',()=>{if(raf)stopPlay();else{prev=0;raf=requestAnimationFrame(tick);$('pt').textContent='Pause';$('pt').setAttribute('aria-pressed','true')}});
+const plBtn=on=>['pt','pt2'].forEach(id=>{$(id).textContent=on?'Pause':'Play';$(id).setAttribute('aria-pressed',String(on))});
+const stopPlay=()=>{if(raf){cancelAnimationFrame(raf);raf=0;plBtn(false)}};
+['pt','pt2'].forEach(id=>$(id).addEventListener('click',()=>{if(raf)stopPlay();else{prev=0;raf=requestAnimationFrame(tick);plBtn(true)}}));
 
 /* dragging control points */
 let pd=null;
@@ -464,7 +530,7 @@ $('bg').addEventListener('pointerup',bgUp);$('bg').addEventListener('pointercanc
 const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));
 window.claude?.hot?.snapshot?.(()=>({pts:S.pts,pd:S.pd,kt:S.kt,U:S.U,f:S.f,sel:S.sel,form:S.form}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);draw()};
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);S.f=0;draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
