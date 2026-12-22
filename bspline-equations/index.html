@@ -89,6 +89,8 @@
 .tk{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 4}
 #sel2 button{padding:0 12px}
 .mt{overflow-x:auto;margin:6px 0 4px}.mt svg{display:block}
+.ref{border-left:3px solid var(--line,#ccd);padding:2px 0 2px 12px;margin:6px 0 10px;overflow-x:auto}
+.ref .eq{margin:4px 0}
 .mt .ml line{stroke:var(--mute);stroke-width:1.3}
 #rt{position:relative;margin-top:4px}
 #rt svg{position:absolute;left:0;top:0;overflow:visible}
@@ -404,6 +406,8 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
   let h3=`<h3><span class="no">3</span>Evaluate each basis polynomial at t</h3>
     <p>First find the knot span that contains t: span ${s} = [${un(s)}, ${un(s+1)}${t<U[s+1]?')':']'} = [${nf(U[s])}, ${nf(U[s+1])}${t<U[s+1]?')':']'}.${(()=>{const e=[];for(let j=0;j<s;j++)if(U[j+1]-U[j]<1e-12)e.push(j);return e.length?` (Span${e.length>1?'s':''} ${e.length>1?e.slice(0,-1).join(', ')+' and '+e[e.length-1]:e[0]} ${e.length>1?'are':'is'} empty, because ${e.length>1?'their':'its'} two knots are equal, so t can never fall in ${e.length>1?'them':'it'}.)`:''})()} Then run the Cox–de Boor recursion on that span, keeping t as a variable, and build each degree from the one below. The arrow gives each value at t = ${nf(t)}.</p>
     ${miniTree(g)}
+    <div class="ref"><p class="eq"><span class="tm">N${sb('i,0')}(t) = 1 if ${un('i')} ≤ t &lt; ${un('i+1')}, otherwise 0</span></p>
+    <p class="eq">N${sb('i,k')}(t) = <span class="tm">${fr(`t − ${un('i')}`,`${un('i+k')} − ${un('i')}`)} N${sb('i,k−1')}(t)</span> + <span class="tm">${fr(`${un('i+k+1')} − t`,`${un('i+k+1')} − ${un('i+1')}`)} N${sb('i+1,k−1')}(t)</span></p></div>
     <h4>Degree 0</h4>
     <p class="eq"><span class="tm">${Nn(s,0)}(t) = 1</span> <span class="tm">because ${nf(U[s])} ≤ t ${t<U[s+1]?'&lt;':'≤'} ${nf(U[s+1])}</span> <span class="tm">→ <b class="val">1</b></span></p>
     <p class="hint" style="margin:-4px 0 0">Every other degree-0 function is 0 on this span, so it drops out of the rows below.</p>`;
@@ -416,14 +420,6 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
       h3+=`<p class="eq"><span class="tm">${nm}(t) =</span> ${tm.join(' + ')} <span class="tm">= ${polyH(PNk(g,k,s)[i],'t')}</span> <span class="tm">→ <b class="val">${f3(T3[k][i])}</b></span></p>`}}
   const sum=act.reduce((a,i)=>a+val(i),0);
   h3+=`<p class="hint" style="margin:0">The degree ${p} values are the weights used in step 4: ${act.map(i=>f3(val(i))).join(' + ')} = ${f3(sum)}. They always add up to 1.</p>`;
-  // Full explicit function on this span: substitute the derived polynomials into C(t) and collect powers of t.
-  const NP=act.map(i=>PNk(g,p,s)[i]),comb=v=>NP.reduce((a,c,q)=>padd(a,c.map(x=>x*v[act[q]])),[0]),sp3=`[${nf(U[s])}, ${nf(U[s+1])}${t<U[s+1]?')':']'}`;
-  h3+=`<h4>Full explicit function on span ${s}, ${sp3}</h4>
-    <p class="eq">C(t) = ${act.map((i,q)=>`<span class="tm">(${polyH(NP[q],'t')}) ${cl(i,Pn(i))}</span>`).join(' + ')}</p>
-    <p>With ${act.map(i=>`${cl(i,Pn(i))} = (${f3(xs[i])}, ${f3(ys[i])})`).join(', ')}, collecting powers of t gives</p>
-    <p class="eq"><span class="tm">x(t) =</span> ${polyH(comb(xs),'t')}</p>
-    <p class="eq"><span class="tm">y(t) =</span> ${polyH(comb(ys),'t')}</p>
-    <p class="hint" style="margin:0">This is the whole curve between ${un(s)} and ${un(s+1)} as one polynomial of degree ${p}. Move t into another span and a different polynomial takes over.</p>`;
   $('l3').innerHTML=h3;
   const C=curveAt(g,t,s),row=(v,nm)=>`<p class="eq">${nm}(t) = ${act.map(i=>`<span class="tm">${f3(val(i))} × ${cl(i,nf(v[i]))}</span>`).join(' + ')} <span class="tm">= <b class="val">${f3(nm==='x'?C[0]:1-C[1])}</b></span></p>`;
   $('l4').innerHTML=`<h3><span class="no">4</span>Add up the weighted control points</h3>
