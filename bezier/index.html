@@ -301,9 +301,9 @@ const MAXN=8,XR=10,YR=6;
 const $=id=>document.getElementById(id);
 const lay=n=>layout(n).map(([x,y])=>[+(x*XR).toFixed(2),+((1-y)*YR).toFixed(2)]);
 const ones=n=>Array(n).fill(1);
-const S={pts:lay(4),w:ones(4),rat:false,f:0,hull:false,split:false,snap:false,step:null,db:null};
+const S={pts:lay(4),w:ones(4),rat:false,shape:null,f:0,hull:false,split:false,snap:false,step:null,db:null};
 const H=[];
-const save=()=>{H.push(JSON.stringify({pts:S.pts,w:S.w,rat:S.rat}));if(H.length>80)H.shift()};
+const save=()=>{H.push(JSON.stringify({pts:S.pts,w:S.w,rat:S.rat,shape:S.shape}));if(H.length>80)H.shift()};
 const sb=s=>`<sub>${s}</sub>`;
 const Bn=(i,k)=>`B${sb(i+','+k)}`;
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
@@ -513,6 +513,8 @@ const drawUI=()=>{const n=deg();
   document.querySelectorAll('#np button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===S.pts.length)));
   $('hl').setAttribute('aria-pressed',String(S.hull));$('sl').setAttribute('aria-pressed',String(S.split));$('sn').setAttribute('aria-pressed',String(S.snap));$('rt').setAttribute('aria-pressed',String(S.rat));
   $('cg').hidden=!S.rat;
+  // The chosen conic example stays pressed in both rows (top bar and the Rational Bézier section) until another example, a new point count, Reset layout or Rational off.
+  document.querySelectorAll('.shp').forEach(b=>{if(b.dataset.s!=='one')b.setAttribute('aria-pressed',String(S.rat&&b.dataset.s===S.shape))});
   $('el').disabled=S.pts.length>=MAXN;$('el').title=S.pts.length>=MAXN?'This simulator allows at most 8 control points':'';
   $('t').value=$('t2').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent='t = '+fmt(T())};
 const draw=()=>{drawUI();drawC();drawW();drawP();drawB();drawD();drawX();drawR()};
@@ -543,17 +545,17 @@ $('bg').addEventListener('pointerup',()=>scrub=false);$('bg').addEventListener('
 const reset=()=>{S.step=null;S.db=null};
 const SHAPES={par:[[[1,1],[5,5.5],[9,1]],[1,1,1]],ell:[[[1,1],[5,5.5],[9,1]],[1,.5,1]],hyp:[[[1,1],[5,5.5],[9,1]],[1,2.5,1]],
   qc:[[[7,1],[7,5],[3,5]],[1,+Math.SQRT1_2.toFixed(4),1]],sc:[[[7.5,1],[7.5,6],[2.5,6],[2.5,1]],[1,1/3,1/3,1]]};
-$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save();S.pts=lay(+b.dataset.n);S.w=ones(+b.dataset.n);reset();draw()});
-$('rl').addEventListener('click',()=>{save();S.pts=lay(S.pts.length);reset();draw()});
+$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save();S.pts=lay(+b.dataset.n);S.w=ones(+b.dataset.n);S.shape=null;reset();draw()});
+$('rl').addEventListener('click',()=>{save();S.pts=lay(S.pts.length);S.shape=null;reset();draw()});
 $('el').addEventListener('click',()=>{if(S.pts.length>=MAXN)return;save();const r=relev(S.pts,W());S.pts=r.pts;S.w=S.rat?r.w:ones(r.pts.length);reset();draw()});
 $('hl').addEventListener('click',()=>{S.hull=!S.hull;draw()});
 $('sl').addEventListener('click',()=>{S.split=!S.split;draw()});
 $('sn').addEventListener('click',()=>{S.snap=!S.snap;if(S.snap){save();S.pts=S.pts.map(q=>fit(q[0],q[1]))}draw()});
-const togRat=()=>{save();S.rat=!S.rat;reset();draw()};
+const togRat=()=>{save();S.rat=!S.rat;if(!S.rat)S.shape=null;reset();draw()};
 $('rt').addEventListener('click',togRat);$('rt2').addEventListener('click',togRat);
 document.addEventListener('click',e=>{const b=e.target.closest('.shp');if(!b)return;save();const s=b.dataset.s;
-  if(s==='one')S.w=ones(S.pts.length);else{const[p,w]=SHAPES[s];S.pts=p.map(q=>q.slice());S.w=w.slice()}
-  S.rat=true;reset();draw();if(b.dataset.go)$('cv').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'})});
+  if(s==='one'){S.w=ones(S.pts.length);S.shape=null}else{const[p,w]=SHAPES[s];S.pts=p.map(q=>q.slice());S.w=w.slice();S.shape=s}
+  S.rat=true;reset();draw()});
 const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));reset();draw()};
 $('un').addEventListener('click',undo);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
@@ -589,7 +591,7 @@ $('tri').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)re
 
 const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));ro.observe($('db'));
-window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,rat:S.rat,f:S.f,hull:S.hull,split:S.split,snap:S.snap,step:S.step,db:S.db}));
+window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,rat:S.rat,shape:S.shape,f:S.f,hull:S.hull,split:S.split,snap:S.snap,step:S.step,db:S.db}));
 // Accept only world-coordinate snapshots (with weights), not ones saved by the older 0-to-1 canvas.
 const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=MAXN&&Array.isArray(d.w)&&d.w.length===d.pts.length)Object.assign(S,d);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
