@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bézier curve simulator</title>
-<meta name="claude:search" content="An interactive Bézier curve simulator: choose 2 to 6 control points and drag them, and watch the curve, its Bernstein basis polynomials and the weight of each point at a parameter t. An animated de Casteljau construction finds the curve point by repeated interpolation, and a step-by-step Bernstein recursion triangle shows how each basis value is built. Includes splitting a curve, degree elevation, the convex hull, classroom exercises and an APA reference list.">
-<meta name="description" content="Free interactive Bézier curve simulator for students: drag control points and watch the Bernstein polynomials, the de Casteljau algorithm and the Bernstein recursion step by step. Includes splitting, degree elevation, the convex hull and classroom exercises.">
+<meta name="claude:search" content="An interactive Bézier and rational Bézier curve simulator: choose 2 to 8 control points and drag them on an x–y grid, and watch the curve, its Bernstein basis polynomials and the weight of each point at a parameter t. An animated de Casteljau construction finds the curve point by repeated interpolation, and a step-by-step Bernstein recursion triangle shows how each basis value is built. A Rational option gives each point a weight, with conic examples: parabola, ellipse, hyperbola, an exact quarter circle and a semicircle. Includes splitting a curve, degree elevation, the convex hull, classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive Bézier curve simulator for students: drag up to 8 control points on an x–y grid and watch the Bernstein polynomials, the de Casteljau algorithm and the Bernstein recursion step by step. A Rational option adds weights, exact circles and conic sections.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/bezier/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bézier curve simulator">
-<meta property="og:description" content="Drag control points and watch Bernstein polynomials, the de Casteljau algorithm and the Bernstein recursion work step by step. Free, with classroom exercises.">
+<meta property="og:description" content="Drag control points on an x–y grid and watch Bernstein polynomials, the de Casteljau algorithm and the Bernstein recursion work step by step, with rational weights and conic sections. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/bezier/">
 <meta property="og:image" content="https://spline-simulator.com/bezier/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="A Bézier curve with coloured control points and the de Casteljau construction">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bézier curve simulator">
-<meta name="twitter:description" content="Interactive Bernstein polynomials, de Casteljau algorithm and Bernstein recursion, step by step.">
+<meta name="twitter:description" content="Interactive Bernstein polynomials, de Casteljau algorithm, Bernstein recursion and rational Bézier curves, step by step.">
 <meta name="twitter:image" content="https://spline-simulator.com/bezier/og-image.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +28,21 @@
 <link rel="stylesheet" href="../assets/style.css?v=2">
 <style>
 #bg{height:280px}
+#cv{height:clamp(340px,58vh,560px)}
+@media(max-width:700px){#cv,#db{height:auto;aspect-ratio:1.45}}
+.grp[hidden]{display:none}
+.gmn{stroke:var(--line);stroke-width:1;opacity:.6}
+.gmj{stroke:var(--line);stroke-width:1.4}
+.axl{stroke:var(--mute);stroke-width:1.8}
+.ahp{fill:var(--mute)}
+.axn{font:italic 700 15px "Red Hat Text",system-ui,sans-serif;fill:var(--mute)}
+.wl{font:500 11px "Red Hat Mono",ui-monospace,monospace;fill:var(--mute)}
+.rd{font:500 12px "Red Hat Mono",ui-monospace,monospace;fill:var(--mute)}
+.comp{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:7 6}
+.ws{grid-template-columns:12px 36px minmax(0,1fr) 70px}
+.ws input[type=number]{width:70px;height:34px;font:500 14px "Red Hat Mono",ui-monospace,monospace;text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 6px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.rbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .hullp{fill:var(--line);opacity:.55;stroke:var(--mute);stroke-width:1}
 .half{fill:none;stroke-width:3;stroke-linejoin:round}
 .hp{stroke:var(--bg);stroke-width:2}
@@ -37,7 +52,7 @@
 .pas .r span{min-width:26px;text-align:center;padding:2px 0;border-radius:6px;color:var(--mute)}
 .pas .r.on{background:var(--line)}
 .pas .r.on span{color:var(--ink);font-weight:700}
-.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
 .peq .card{position:static}
 .peq .eq{white-space:normal;line-height:2.2;overflow:visible}
 .peq .eq .tm{white-space:nowrap;display:inline-block}
@@ -45,47 +60,49 @@
 .sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
 .sg small{font-size:11px}.sg b{font-size:22px;font-weight:400}
 .peq .num{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:15px}
-
 </style>
 </head>
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
-  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/" aria-current="page">Bézier</a><a href="../rational-bezier/">Rational Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/" aria-current="page">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
 </div></nav>
 <header class="band"><div class="in">
   <h1>Bézier curve simulator</h1>
-  <p>Choose 2 to 6 control points and drag them into shape. A Bézier curve with k + 1 points has degree k; its Bernstein polynomials decide how hard each point pulls on the curve at every parameter value t, and de Casteljau's algorithm finds the same point by repeated straight-line interpolation.</p>
+  <p>Choose 2 to 8 control points and drag them on the x–y grid. A Bézier curve with k + 1 points has degree k; its Bernstein polynomials decide how hard each point pulls on the curve at every parameter value t, and de Casteljau's algorithm finds the same point by repeated straight-line interpolation. Turn on <b>Rational</b> to give each point a weight and try the conic examples.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div></div>
-    <div class="grp"><span class="lab">Show</span><div class="row"><button id="hl" aria-pressed="false">Convex hull</button><button id="sl" aria-pressed="false">Split at t</button></div></div>
+    <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button></div></div>
+    <div class="grp"><span class="lab">Show</span><div class="row"><button id="hl" aria-pressed="false">Convex hull</button><button id="sl" aria-pressed="false">Split at t</button><button id="sn" aria-pressed="false">Snap to grid</button></div></div>
+    <div class="grp"><span class="lab">Weights</span><div class="row"><button id="rt" aria-pressed="false">Rational</button></div></div>
+    <div class="grp" id="cg" hidden><span class="lab">Conic examples</span><div class="row"><button class="shp" data-s="par">Parabola</button><button class="shp" data-s="ell">Ellipse</button><button class="shp" data-s="hyp">Hyperbola</button><button class="shp" data-s="qc">Quarter circle</button><button class="shp" data-s="sc">Semicircle</button><button class="shp" data-s="one">All weights 1</button></div></div>
     <div class="grp"><span class="lab">Edit</span><div class="row"><button id="el">Raise degree</button><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
   </div>
 </div></header>
 
 <section class="band"><div class="in main">
   <div>
-    <svg id="cv" aria-label="Control points and Bézier curve"></svg>
+    <svg id="cv" aria-label="Control points and Bézier curve on an x–y grid"></svg>
     <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
-    <p class="hint">Drag any point to reshape the curve. Raise degree adds a point without changing the curve; Split at t cuts it into two Bézier curves at the pink point.</p>
+    <p class="hint" id="cvh"></p>
   </div>
   <div class="side">
-    <h3>Weights at t</h3>
+    <h3 id="wh">Weights at t</h3>
     <div id="wl"></div>
-    <div class="sum"><span>Sum of all B<sub>i,k</sub>(t)</span><code id="sum">1.000</code></div>
+    <div class="sum"><span id="suml">Sum of all B<sub>i,k</sub>(t)</span><code id="sum">1.000</code></div>
+    <div id="rw" hidden><hr><h3>Point weights w<sub>i</sub></h3><div id="wsl"></div><div id="scn"></div></div>
     <div id="sp" hidden><hr><h3>Split at t</h3><p id="spx" class="hint"></p></div>
   </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>A Bézier curve is defined explicitly: every point is a weighted sum of the control points, with the Bernstein polynomials as the weights. Writing that sum out for each coordinate gives the curve's two parametric equations, x(t) and y(t). The second box shows the equations of the curve above and change as you drag its points.</p></div></div>
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>A Bézier curve is defined explicitly: every point is a weighted sum of the control points, with the Bernstein polynomials as the weights. Writing that sum out for each coordinate gives the curve's two parametric equations, x(t) and y(t). The second box shows the equations of the curve above and changes as you drag its points.</p></div></div>
   <div class="peq">
     <div class="card">
       <h3>Explicit definition</h3>
       <p class="eq">C(t) = <span class="tm"><span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> B<sub>i,k</sub>(t) P<sub>i</sub>,</span> <span class="tm">0 ≤ t ≤ 1</span></p>
       <p class="eq">B<sub>i,k</sub>(t) = <span class="fr"><span>k!</span><span>i! (k − i)!</span></span> t<sup>i</sup> (1 − t)<sup>k − i</sup></p>
       <p class="hint" style="margin:10px 0 2px">B<sub>i,k</sub> are the Bernstein polynomials. Their coefficient <span class="fr"><span>k!</span><span>i! (k − i)!</span></span> is row k of Pascal's triangle:</p>
-      <div id="pas" class="pas" role="img" aria-label="Pascal's triangle, degrees 0 to 6"></div>
+      <div id="pas" class="pas" role="img" aria-label="Pascal's triangle, degrees 0 to 7"></div>
       <p id="dg" class="hint"></p>
       <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
       <p class="eq"><span class="tm">x(t) = <span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> B<sub>i,k</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> B<sub>i,k</sub>(t) y<sub>i</sub></span></p>
@@ -100,13 +117,13 @@
 
 <section class="band" style="padding-top:0"><div class="in">
   <div class="hd2">
-    <div><h2>Bernstein basis polynomials</h2><p>Each control point P<sub>i</sub> owns one polynomial B<sub>i,k</sub>, drawn in its colour; it peaks at t = i / k. Every one of them is positive for 0 &lt; t &lt; 1, so every point pulls on every part of the curve. Click the graph to move t.</p></div>
+    <div><h2>Bernstein basis polynomials</h2><p>Each control point P<sub>i</sub> owns one polynomial B<sub>i,k</sub>, drawn in its colour; it peaks at t = i / k. Every one of them is positive for 0 &lt; t &lt; 1, so every point pulls on every part of the curve. With Rational on and uneven weights, the solid curves are the rational weights R<sub>i,k</sub>(t) and the dashed ones the Bernstein polynomials. Click the graph to move t.</p></div>
   </div>
   <svg id="bg" aria-label="Graph of the Bernstein basis polynomials"></svg>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>de Casteljau algorithm</h2><p>The same point C(t), found geometrically: cut every leg of the control polygon at the fraction t, join the new points, and repeat k times. Unlike de Boor's algorithm for B-splines, every cut uses the same ratio t, and all k + 1 points take part.</p></div></div>
+  <div class="hd2"><div><h2>de Casteljau algorithm</h2><p>The same point C(t), found geometrically: cut every leg of the control polygon at the fraction t, join the new points, and repeat k times. Unlike de Boor's algorithm for B-splines, every cut uses the same ratio t, and all k + 1 points take part. With Rational on, each new point also carries a weight, and the cut moves toward the heavier end.</p></div></div>
   <div class="cx">
     <div>
       <svg id="db" aria-label="de Casteljau construction of the curve point"></svg>
@@ -130,12 +147,36 @@
   </div>
 </div></section>
 
-<section class="band" id="instructors"><div class="in">
-  <div class="hd2"><div><h2>For instructors</h2><p>Bézier curves are the natural first lesson before B-splines: one polynomial piece, one simple algorithm. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
+<section class="band" id="rational"><div class="in">
+  <div class="hd2"><div><h2>Rational Bézier curves</h2><p>A rational Bézier curve gives every control point a weight w<sub>i</sub>. A heavier point pulls the curve toward itself, and the right weights draw shapes no ordinary Bézier curve can: exact circular arcs, ellipses and hyperbolas. Turn on Rational at the top of the page, or press one of the examples below; the simulator, the graphs, the de Casteljau panel and the cards here all switch to the weighted curve.</p></div></div>
+  <div class="rbar"><button id="rt2" aria-pressed="false">Rational</button><button class="shp" data-s="par" data-go="1">Parabola</button><button class="shp" data-s="ell" data-go="1">Ellipse</button><button class="shp" data-s="hyp" data-go="1">Hyperbola</button><button class="shp" data-s="qc" data-go="1">Quarter circle</button><button class="shp" data-s="sc" data-go="1">Semicircle</button></div>
+  <div class="peq">
+    <div class="card">
+      <h3>Rational definition</h3>
+      <p class="eq">C(t) = <span class="fr"><span><span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> B<sub>i,k</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>k</small><b>Σ</b><small>j = 0</small></span> w<sub>j</sub> B<sub>j,k</sub>(t)</span></span> = <span class="tm"><span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> R<sub>i,k</sub>(t) P<sub>i</sub></span></p>
+      <p class="eq">R<sub>i,k</sub>(t) = <span class="fr"><span>w<sub>i</sub> B<sub>i,k</sub>(t)</span><span>Σ<sub>j</sub> w<sub>j</sub> B<sub>j,k</sub>(t)</span></span></p>
+      <p>With the denominator written w(t) = Σ w<sub>j</sub> B<sub>j,k</sub>(t), each coordinate is a quotient of two polynomials:</p>
+      <p class="eq"><span class="tm">x(t) = <span class="fr"><span>Σ w<sub>i</sub> B<sub>i,k</sub>(t) x<sub>i</sub></span><span>w(t)</span></span></span>&ensp; <span class="tm">y(t) = <span class="fr"><span>Σ w<sub>i</sub> B<sub>i,k</sub>(t) y<sub>i</sub></span><span>w(t)</span></span></span></p>
+      <p class="hint">With every weight equal to 1, w(t) = Σ B<sub>j,k</sub>(t) = 1 and the curve is the ordinary Bézier curve. The ends stay at P<sub>0</sub> and P<sub>k</sub> whatever the weights, only the ratios between the weights matter, and with positive weights the curve still stays inside the convex hull.</p>
+    </div>
+    <div class="card">
+      <h3 id="rqh">This curve</h3>
+      <div id="rq"></div>
+    </div>
+    <div class="card">
+      <h3>Conic sections</h3>
+      <p>A rational quadratic (3 control points) is always a conic section. Its type is set by one number, ρ = w<sub>1</sub>² / (w<sub>0</sub> w<sub>2</sub>): below 1 the curve is an arc of an ellipse, exactly 1 gives a parabola, and above 1 a hyperbola. A middle weight of cos 45° ≈ 0.707 with a square corner gives an exact quarter circle.</p>
+      <div id="rc"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Bézier curves are the natural first lesson before B-splines: one polynomial piece, one simple algorithm. The rational exercises at the end add one new idea, the weights, before the NURBS simulator. Each exercise says how to set the simulator up; answers are hidden until a student opens them.</p></div></div>
   <div class="use">
     <div><h3>Lecture demo</h3><p>Animate de Casteljau one cut at a time while students sketch the next level on paper, then show the same point from the Bernstein weights.</p></div>
-    <div><h3>Lab</h3><p>Pairs work through the exercises below, writing a prediction before they touch the simulator and explaining any mismatch.</p></div>
-    <div><h3>Bridge to B-splines</h3><p>Finish with the last exercise, which shows that a Bézier curve is a B-spline with no interior knots, then move on to the B-spline simulator.</p></div>
+    <div><h3>Lab</h3><p>Pairs work through the exercises below, writing a prediction before they touch the simulator and explaining any mismatch. The grid makes it easy to read off coordinates and check them by hand.</p></div>
+    <div><h3>Bridge to B-splines and NURBS</h3><p>Show that a Bézier curve is a B-spline with no interior knots, and that the rational weights here are the same weights a NURBS uses, then move on to the B-spline and NURBS simulators.</p></div>
   </div>
   <div class="ex">
     <article>
@@ -153,7 +194,7 @@
     <article>
       <h3>de Casteljau at the midpoint</h3>
       <p><b>Set up:</b> 3 control points (degree 2), t = 0.5.</p>
-      <p><b>Ask:</b> Step through the de Casteljau panel. Write C(0.5) in terms of P<sub>0</sub>, P<sub>1</sub> and P<sub>2</sub>.</p>
+      <p><b>Ask:</b> Step through the de Casteljau panel. Write C(0.5) in terms of P<sub>0</sub>, P<sub>1</sub> and P<sub>2</sub>, then check it against the grid coordinates.</p>
       <details><summary>Answer</summary><p>Level 1 gives the midpoints of both legs; level 2 is the midpoint of those. So C(0.5) = (P<sub>0</sub> + 2P<sub>1</sub> + P<sub>2</sub>) / 4, the same as the Bernstein weights 0.25, 0.5, 0.25.</p></details>
     </article>
     <article>
@@ -164,7 +205,7 @@
     </article>
     <article>
       <h3>Raising the degree</h3>
-      <p><b>Set up:</b> 4 control points. Press Raise degree twice, up to the limit of 6 points.</p>
+      <p><b>Set up:</b> 4 control points. Press Raise degree four times, up to the limit of 8 points.</p>
       <p><b>Ask:</b> Does the curve change? Where do the new control points go, and what happens to the control polygon?</p>
       <details><summary>Answer</summary><p>The curve is identical. Each new point Q<sub>i</sub> = (i / (k+1)) P<sub>i−1</sub> + (1 − i / (k+1)) P<sub>i</sub> lies on an old leg, so the polygon cuts corners and moves closer to the curve with every elevation.</p></details>
     </article>
@@ -186,14 +227,50 @@
       <p><b>Ask:</b> Compare the weights at the same t in both simulators. Why do they agree?</p>
       <details><summary>Answer</summary><p>With 4 points and degree 3 the clamped knot vector is [0, 0, 0, 0, 1, 1, 1, 1]: no interior knots. On a single span the B-spline basis functions are exactly the Bernstein polynomials, so the weights agree to every decimal.</p></details>
     </article>
+    <article>
+      <h3>Rational: one heavy point</h3>
+      <p><b>Set up:</b> 4 control points, turn on Rational. Raise w<sub>2</sub> to 5, then to 10; then lower it to 0.1.</p>
+      <p><b>Ask:</b> Which way does the curve move each time? What would happen as w<sub>2</sub> grew without limit?</p>
+      <details><summary>Answer</summary><p>A larger w<sub>2</sub> pulls the curve toward P<sub>2</sub>; a smaller one lets it go. As w<sub>2</sub> → ∞, R<sub>2,3</sub>(t) → 1 for every 0 &lt; t &lt; 1 and the curve passes through P<sub>2</sub>. The ends never move, because R<sub>0,k</sub>(0) = 1 and R<sub>k,k</sub>(1) = 1 whatever the weights.</p></details>
+    </article>
+    <article>
+      <h3>Rational: only the ratios matter</h3>
+      <p><b>Set up:</b> 3 control points, Rational on, weights 1, 2, 1. Then type weights 2, 4, 2.</p>
+      <p><b>Ask:</b> Does the curve change? Does the point C(t) at a fixed t change?</p>
+      <details><summary>Answer</summary><p>Neither changes. Multiplying every weight by the same number multiplies the numerator and the denominator by it, so R<sub>i,k</sub>(t) is unchanged. That is why the end weights are usually set to 1.</p></details>
+    </article>
+    <article>
+      <h3>Rational: an exact quarter circle</h3>
+      <p><b>Set up:</b> press Quarter circle. The points are (7, 1), (7, 5) and (3, 5), with weights 1, 0.707, 1.</p>
+      <p><b>Ask:</b> Read C(0.5) from the Rational Bézier curves box. How far is it from the centre (3, 1)? Try a few other values of t.</p>
+      <details><summary>Answer</summary><p>C(0.5) = (5.828, 3.828), which is 4 units from (3, 1): (2.828² + 2.828²)<sup>½</sup> = 4. Every point is exactly 4 from the centre, because the middle weight is cos 45°, half the arc's angle. The point does not move at constant speed, though: t = 0.5 is the middle of the arc only because the arc is symmetric.</p></details>
+    </article>
+    <article>
+      <h3>Rational: ellipse, parabola or hyperbola</h3>
+      <p><b>Set up:</b> press Parabola, then move w<sub>1</sub> from 0.3 up to 3 and watch the conic type in the side panel.</p>
+      <p><b>Ask:</b> At what value does the curve change type? Which value gives the ordinary Bézier curve?</p>
+      <details><summary>Answer</summary><p>With w<sub>0</sub> = w<sub>2</sub> = 1 the type depends on ρ = w<sub>1</sub>²: below 1 an ellipse, exactly 1 a parabola, above 1 a hyperbola. w<sub>1</sub> = 1 is the parabola, which is the ordinary quadratic Bézier curve. A polynomial curve can never be an exact circle or ellipse.</p></details>
+    </article>
+    <article>
+      <h3>Rational: a semicircle in one piece</h3>
+      <p><b>Set up:</b> press Semicircle (4 control points, weights 1, ⅓, ⅓, 1).</p>
+      <p><b>Ask:</b> Check that C(0.5) is the top of the circle centred at (5, 1) with radius 2.5. Can a rational quadratic draw the same half circle?</p>
+      <details><summary>Answer</summary><p>C(0.5) = (5, 3.5), straight above the centre. A rational quadratic would need its middle point at infinity, with weight 0, because the tangents at the two ends are parallel; raising the degree to 3 removes that problem. In practice, circles are usually built from quadratic arcs of 90° or 120° each.</p></details>
+    </article>
+    <article>
+      <h3>Rational: where the cut lands</h3>
+      <p><b>Set up:</b> 3 control points, Rational on, weights 1, 3, 1, t = 0.5. Step through the de Casteljau panel.</p>
+      <p><b>Ask:</b> On the first leg, how far along is the first cut? Compare it with t.</p>
+      <details><summary>Answer</summary><p>The new weight is w<sub>0</sub><sup>1</sup> = 0.5 × 1 + 0.5 × 3 = 2, and the cut sits t w<sub>1</sub> / w<sub>0</sub><sup>1</sup> = 0.5 × 3 / 2 = 0.75 of the way along the leg, toward the heavier point. With equal weights the fraction would be exactly t.</p></details>
+    </article>
   </div>
 </div></section>
 
 <footer class="band"><div class="in notes">
-  <div><h3>Ends are fixed</h3><p>The curve starts at P<sub>0</sub> and ends at P<sub>k</sub>, leaving and arriving along the first and last legs of the control polygon.</p></div>
+  <div><h3>Ends are fixed</h3><p>The curve starts at P<sub>0</sub> and ends at P<sub>k</sub>, leaving and arriving along the first and last legs of the control polygon, with or without weights.</p></div>
   <div><h3>Global control</h3><p>Every Bernstein polynomial is positive inside the curve, so moving any point moves the whole curve. This is the main reason B-splines were adopted for long curves.</p></div>
-  <div><h3>Convex hull</h3><p>The weights are never negative and add up to 1, so the curve always stays inside the convex hull of its control points.</p></div>
-  <div><h3>Degree follows the points</h3><p>k + 1 control points give degree k. More points mean a higher-degree polynomial, not more pieces; B-splines keep the degree low by joining pieces.</p></div>
+  <div><h3>Convex hull</h3><p>The weights are never negative and add up to 1, so the curve always stays inside the convex hull of its control points; with positive rational weights this still holds.</p></div>
+  <div><h3>Exact conics</h3><p>Weights let one rational quadratic draw an exact circular arc, ellipse or hyperbola, which no polynomial curve can manage.</p></div>
 </div>
 <div class="in refs" id="references">
   <h2>References</h2>
@@ -202,10 +279,14 @@
     <li>Bernstein, S. (1912). Démonstration du théorème de Weierstrass fondée sur le calcul des probabilités. <i>Communications de la Société Mathématique de Kharkow, 2e série, 13</i>(1), 1–2.</li>
     <li>Bézier, P. (1968). <i>How Renault uses numerical control for car body design and tooling</i> (SAE Technical Paper 680010). SAE International. <a href="https://doi.org/10.4271/680010">https://doi.org/10.4271/680010</a></li>
     <li>Bézier, P. (1986). <i>The mathematical basis of the UNISURF CAD system</i>. Butterworths. <a href="https://doi.org/10.1016/C2013-0-01005-5">https://doi.org/10.1016/C2013-0-01005-5</a></li>
+    <li>Farin, G. (1983). Algorithms for rational Bézier curves. <i>Computer-Aided Design, 15</i>(2), 73–77. <a href="https://doi.org/10.1016/0010-4485(83)90171-9">https://doi.org/10.1016/0010-4485(83)90171-9</a></li>
     <li>Farin, G. (2002a). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann. <a href="https://doi.org/10.1016/B978-1-55860-737-8.X5000-5">https://doi.org/10.1016/B978-1-55860-737-8.X5000-5</a></li>
     <li>Farin, G. (2002b). A history of curves and surfaces in CAGD. In G. Farin, J. Hoschek, &amp; M.-S. Kim (Eds.), <i>Handbook of computer aided geometric design</i> (pp. 1–21). Elsevier. <a href="https://doi.org/10.1016/B978-044451104-1/50002-2">https://doi.org/10.1016/B978-044451104-1/50002-2</a></li>
     <li>Farouki, R. T. (2012). The Bernstein polynomial basis: A centennial retrospective. <i>Computer Aided Geometric Design, 29</i>(6), 379–419. <a href="https://doi.org/10.1016/j.cagd.2012.03.001">https://doi.org/10.1016/j.cagd.2012.03.001</a></li>
+    <li>Piegl, L. (1991). On NURBS: A survey. <i>IEEE Computer Graphics and Applications, 11</i>(1), 55–71. <a href="https://doi.org/10.1109/38.67702">https://doi.org/10.1109/38.67702</a></li>
+    <li>Piegl, L., &amp; Tiller, W. (1987). Curve and surface constructions using rational B-splines. <i>Computer-Aided Design, 19</i>(9), 485–498. <a href="https://doi.org/10.1016/0010-4485(87)90234-X">https://doi.org/10.1016/0010-4485(87)90234-X</a></li>
     <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+    <li>Tiller, W. (1983). Rational B-splines for curve and surface representation. <i>IEEE Computer Graphics and Applications, 3</i>(6), 61–69. <a href="https://doi.org/10.1109/MCG.1983.263244">https://doi.org/10.1109/MCG.1983.263244</a></li>
   </ul>
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
   <p class="cr ai" style="margin-top:.4em;border:0;padding-top:0">The code and text for this site were generated by Claude, an AI model made by Anthropic, under David Kelley's direction.</p>
@@ -214,65 +295,110 @@
 <script src="../assets/spline-core.js?v=2"></script>
 <script>
 {
-const{bernstein,binom,deCasteljau,bezierPoint,split,elevate,hull,fmt,f3,layout}=SplineCore;
+const{bernstein,binom,hull,fmt,f3,layout}=SplineCore;
 const PAL=SplineCore.PALETTE;
-const MAXN=6;
+const MAXN=8,XR=10,YR=6;
 const $=id=>document.getElementById(id);
-const S={pts:layout(4),f:0,hull:false,split:false,step:null,db:null,lvl:null};
+const lay=n=>layout(n).map(([x,y])=>[+(x*XR).toFixed(2),+((1-y)*YR).toFixed(2)]);
+const ones=n=>Array(n).fill(1);
+const S={pts:lay(4),w:ones(4),rat:false,f:0,hull:false,split:false,snap:false,step:null,db:null};
 const H=[];
-const save=()=>{H.push(JSON.stringify({pts:S.pts}));if(H.length>80)H.shift()};
+const save=()=>{H.push(JSON.stringify({pts:S.pts,w:S.w,rat:S.rat}));if(H.length>80)H.shift()};
 const sb=s=>`<sub>${s}</sub>`;
 const Bn=(i,k)=>`B${sb(i+','+k)}`;
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const sb2=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
 const deg=()=>S.pts.length-1;
 const T=()=>S.f;
-const xyT=q=>`(${f3(q[0])}, ${f3(1-q[1])})`;
+const W=()=>S.rat?S.w:ones(S.pts.length);
+const uneven=()=>S.rat&&S.w.some(v=>Math.abs(v-1)>1e-9);
+const f2=v=>(Math.abs(v)<5e-3?0:v).toFixed(2);
+const xy=q=>`(${f3(q[0])}, ${f3(q[1])})`;
+const wf=v=>String(+(+v).toFixed(3));
 const LEFT='#13a89e',RIGHT='#f08a24';
 
-/* ---------- curve view ---------- */
-const PD=30;
-const cvMap=()=>{const sv=$('cv'),W=sv.clientWidth,Hh=sv.clientHeight;return{W,H:Hh,X:x=>PD+x*(W-2*PD),Y:y=>PD+y*(Hh-2*PD)}};
-const pathOf=(P,X,Y,a=0,b=1,N=160)=>{let d='';for(let q=0;q<=N;q++){const c=bezierPoint(P,a+(b-a)*q/N);d+=(q?'L':'M')+X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)}return d};
+/* ---------- maths (rational form; every weight 1 gives the ordinary Bézier curve) ---------- */
+const rbasis=(t,w)=>{const n=w.length-1,B=bernstein(t,n)[n],d=B.reduce((a,b,i)=>a+b*w[i],0);return{B,d,R:B.map((b,i)=>b*w[i]/d)}};
+const rpoint=(P,w,t)=>{const{R}=rbasis(t,w);let x=0,y=0;R.forEach((r,i)=>{x+=r*P[i][0];y+=r*P[i][1]});return[x,y]};
+// de Casteljau with a weight on every point; LS holds the fraction along each leg where the cut lands.
+const rcast=(P,w,t)=>{const n=P.length-1,LP=[P.map(q=>q.slice())],LW=[w.slice()],LS=[[]];
+  for(let r=1;r<=n;r++){const p=[],ww=[],ss=[];for(let i=0;i<=n-r;i++){const a=(1-t)*LW[r-1][i],b=t*LW[r-1][i+1],s=a+b,A=LP[r-1][i],B=LP[r-1][i+1];
+    ww.push(s);ss.push(b/s);p.push([(a*A[0]+b*B[0])/s,(a*A[1]+b*B[1])/s])}LP.push(p);LW.push(ww);LS.push(ss)}
+  return{LP,LW,LS}};
+// Degree elevation on the weighted points (w x, w y, w).
+const relev=(P,w)=>{const n=P.length-1,Q=P.map((q,i)=>[q[0]*w[i],q[1]*w[i],w[i]]),R=[Q[0]];
+  for(let i=1;i<=n;i++){const a=i/(n+1);R.push([0,1,2].map(c=>a*Q[i-1][c]+(1-a)*Q[i][c]))}R.push(Q[n]);
+  return{pts:R.map(q=>[q[0]/q[2],q[1]/q[2]]),w:R.map(q=>q[2])}};
+
+/* ---------- Cartesian grid ---------- */
+const PL=40,PR=18,PT=22,PB=34;
+const gMap=sv=>{const Wd=sv.clientWidth,Hh=sv.clientHeight,u=Math.max(1,Math.min((Wd-PL-PR)/XR,(Hh-PT-PB)/YR)),ox=PL+((Wd-PL-PR)-u*XR)/2,oy=PT+((Hh-PT-PB)+u*YR)/2;
+  return{W:Wd,H:Hh,u,ox,oy,X:x=>ox+x*u,Y:y=>oy-y*u}};
+const grid=(m,id)=>{const{X,Y,u}=m,st=u<30?2:1;let h=`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>`;
+  for(let q=0;q<=XR*2;q++)h+=`<line class="${q%2?'gmn':'gmj'}" x1="${X(q/2)}" x2="${X(q/2)}" y1="${Y(0)}" y2="${Y(YR)}"/>`;
+  for(let q=0;q<=YR*2;q++)h+=`<line class="${q%2?'gmn':'gmj'}" x1="${X(0)}" x2="${X(XR)}" y1="${Y(q/2)}" y2="${Y(q/2)}"/>`;
+  h+=`<line class="axl" x1="${X(0)}" y1="${Y(0)}" x2="${X(XR)+12}" y2="${Y(0)}" marker-end="url(#${id})"/><line class="axl" x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(YR)-12}" marker-end="url(#${id})"/>`;
+  for(let v=0;v<=XR;v+=st)h+=`<text class="ax" x="${X(v)}" y="${Y(0)+18}" text-anchor="middle">${v}</text>`;
+  for(let v=st;v<=YR;v+=st)h+=`<text class="ax" x="${X(0)-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  h+=`<text class="axn" x="${X(XR)-4}" y="${Y(0)-7}" text-anchor="end">x</text><text class="axn" x="${X(0)+9}" y="${Y(YR)+4}">y</text>`;
+  return h};
+const pathR=(P,w,X,Y,N=200)=>{let d='';for(let q=0;q<=N;q++){const c=rpoint(P,w,q/N);d+=(q?'L':'M')+X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)}return d};
 const poly=(P,X,Y)=>P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
-const drawC=()=>{const sv=$('cv'),{X,Y}=cvMap(),P=S.pts,n=deg(),t=T(),B=bernstein(t,n)[n],c=bezierPoint(P,t);let h='';
+const rad=i=>S.rat?Math.max(5,Math.min(16,9+3*Math.log2(S.w[i]))):9;
+
+/* ---------- curve view ---------- */
+const drawC=()=>{const sv=$('cv'),m=gMap(sv),{X,Y}=m,P=S.pts,w=W(),t=T(),{R}=rbasis(t,w),c=rpoint(P,w,t);let h=grid(m,'AHc');
   if(S.hull)h+=`<polygon class="hullp" points="${poly(hull(P),X,Y)}"/>`;
   h+=`<polyline class="poly" points="${poly(P,X,Y)}"/>`;
-  B.forEach((w,i)=>{if(w>1e-6)h+=`<circle cx="${X(P[i][0])}" cy="${Y(P[i][1])}" r="${10+36*w}" fill="${PAL[i]}" opacity=".17"/>`});
-  h+=`<path class="cur" d="${pathOf(P,X,Y)}"/>`;
-  if(S.split){const s=split(P,t);
-    h+=`<path class="half" stroke="${LEFT}" d="${pathOf(P,X,Y,0,t)}"/><path class="half" stroke="${RIGHT}" d="${pathOf(P,X,Y,t,1)}"/>`;
-    h+=`<polyline points="${poly(s.left,X,Y)}" fill="none" stroke="${LEFT}" stroke-width="2"/><polyline points="${poly(s.right,X,Y)}" fill="none" stroke="${RIGHT}" stroke-width="2"/>`;
-    s.left.forEach(q=>h+=`<rect class="hp" x="${X(q[0])-5}" y="${Y(q[1])-5}" width="10" height="10" fill="${LEFT}"/>`);
-    s.right.forEach(q=>h+=`<rect class="hp" x="${X(q[0])-5}" y="${Y(q[1])-5}" width="10" height="10" fill="${RIGHT}"/>`)}
-  B.forEach((w,i)=>{if(w>1e-6)h+=`<line x1="${X(c[0])}" y1="${Y(c[1])}" x2="${X(P[i][0])}" y2="${Y(P[i][1])}" stroke="${PAL[i]}" stroke-width="${(1+3*w).toFixed(2)}" opacity=".6"/>`});
-  P.forEach((q,i)=>{h+=`<circle class="cp" cx="${X(q[0])}" cy="${Y(q[1])}" r="9" fill="${PAL[i]}"/><text class="lbl" x="${X(q[0])+12}" y="${Y(q[1])-11}">P${sb2(i)}</text>`});
+  if(uneven())h+=`<path class="comp" d="${pathR(P,ones(P.length),X,Y)}"/>`;
+  R.forEach((r,i)=>{if(r>1e-6)h+=`<circle cx="${X(P[i][0])}" cy="${Y(P[i][1])}" r="${10+36*r}" fill="${PAL[i]}" opacity=".17"/>`});
+  h+=`<path class="cur" d="${pathR(P,w,X,Y)}"/>`;
+  if(S.split){const{LP,LW}=rcast(P,w,t),lp=LP.map(l=>l[0]),lw=LW.map(l=>l[0]),rp=LP.map(l=>l[l.length-1]).reverse(),rw=LW.map(l=>l[l.length-1]).reverse();
+    h+=`<path class="half" stroke="${LEFT}" d="${pathR(lp,lw,X,Y)}"/><path class="half" stroke="${RIGHT}" d="${pathR(rp,rw,X,Y)}"/>`;
+    h+=`<polyline points="${poly(lp,X,Y)}" fill="none" stroke="${LEFT}" stroke-width="2"/><polyline points="${poly(rp,X,Y)}" fill="none" stroke="${RIGHT}" stroke-width="2"/>`;
+    lp.forEach(q=>h+=`<rect class="hp" x="${X(q[0])-5}" y="${Y(q[1])-5}" width="10" height="10" fill="${LEFT}"/>`);
+    rp.forEach(q=>h+=`<rect class="hp" x="${X(q[0])-5}" y="${Y(q[1])-5}" width="10" height="10" fill="${RIGHT}"/>`)}
+  R.forEach((r,i)=>{if(r>1e-6)h+=`<line x1="${X(c[0])}" y1="${Y(c[1])}" x2="${X(P[i][0])}" y2="${Y(P[i][1])}" stroke="${PAL[i]}" stroke-width="${(1+3*r).toFixed(2)}" opacity=".6"/>`});
+  P.forEach((q,i)=>{const px=X(q[0]),py=Y(q[1]),rr=rad(i);h+=`<circle class="cp" cx="${px}" cy="${py}" r="${rr}" fill="${PAL[i]}"/><text class="lbl" x="${px+rr+3}" y="${py-rr-2}">P${sb2(i)}</text>`;
+    if(S.rat&&Math.abs(S.w[i]-1)>1e-9)h+=`<text class="wl" x="${px+rr+3}" y="${py+rr+11}">w = ${wf(S.w[i])}</text>`});
   h+=`<circle class="ct" cx="${X(c[0])}" cy="${Y(c[1])}" r="8"/><text class="lbl" x="${X(c[0])+13}" y="${Y(c[1])+20}" style="fill:var(--acc)">C(t)</text>`;
+  h+=`<text id="rd" class="rd" x="${m.W-PR}" y="15" text-anchor="end"></text>`;
   sv.innerHTML=h};
 
 /* ---------- side panel ---------- */
-const drawW=()=>{const n=deg(),t=T(),B=bernstein(t,n)[n];
-  $('wl').innerHTML=B.map((w,i)=>`<div class="wr${w>1e-9?'':' off'}"><i style="background:${PAL[i]}"></i><span>P${sb(i)}</span><b><em style="width:${(w*100).toFixed(1)}%;background:${PAL[i]}"></em></b><code>${f3(w)}</code></div>`).join('');
-  $('sum').textContent=f3(B.reduce((a,b)=>a+b,0));
+const w2v=w=>Math.round(Math.log10(w)*100),v2w=v=>+(10**(v/100)).toFixed(3);
+let wKey='';
+const conic=()=>{const w=S.w,rho=w[1]**2/(w[0]*w[2]),par=Math.abs(rho-1)<5e-4;return{rho,par,ty:par?'parabola':rho<1?'ellipse':'hyperbola'}};
+const drawW=()=>{const n=deg(),t=T(),w=W(),{R}=rbasis(t,w),B=bernstein(t,n)[n],L=S.rat?'R':'B';
+  $('wh').textContent=S.rat?'Rational weights at t':'Weights at t';
+  $('wl').innerHTML=R.map((r,i)=>`<div class="wr${r>1e-9?'':' off'}"><i style="background:${PAL[i]}"></i><span>P${sb(i)}</span><b><em style="width:${(r*100).toFixed(1)}%;background:${PAL[i]}"></em></b><code>${f3(r)}</code></div>`).join('');
+  $('suml').innerHTML=`Sum of all ${L}${sb('i,k')}(t)`;$('sum').textContent=f3(R.reduce((a,b)=>a+b,0));
+  $('rw').hidden=!S.rat;
+  const key=String(n);
+  if(key!==wKey){wKey=key;$('wsl').innerHTML=S.pts.map((_,i)=>`<div class="ws"><i style="background:${PAL[i]}"></i><label for="w${i}">P${sb(i)}</label><input type="range" id="w${i}" data-i="${i}" min="-130" max="100" step="1" style="accent-color:${PAL[i]}" aria-label="Weight of P${i}"><input type="number" id="wn${i}" data-i="${i}" min="0.05" max="10" step="0.05" aria-label="Weight of P${i} as a number"></div>`).join('')}
+  S.pts.forEach((_,i)=>{const e=$('w'+i),q=$('wn'+i);if(!e)return;if(document.activeElement!==e)e.value=w2v(S.w[i]);if(document.activeElement!==q)q.value=+S.w[i].toFixed(3)});
+  $('scn').innerHTML=S.rat&&n===2?(c=>`<p style="margin:12px 0 0">Conic section: <span class="tag">${c.ty}</span></p><p class="hint" style="margin-top:6px">ρ = w${sb(1)}² / (w${sb(0)} w${sb(2)}) = ${f3(c.rho)}</p>`)(conic()):'';
   $('dg').innerHTML=`${n+1} control points → degree k = ${n}. At t = ${fmt(t)}, for example, ${Bn(0,n)} = ${fr('k!','0! k!')} (1 − t)<sup>${n}</sup> = ${f3(B[0])}.`;
-  $('pas').innerHTML=Array.from({length:7},(_,k)=>`<div class="r${k===n?' on':''}"><b>k = ${k}</b>${Array.from({length:k+1},(_,i)=>`<span style="${k===n?'color:'+PAL[i]:''}" title="${k}! / (${i}! ${k-i}!)">${binom(k,i)}</span>`).join('')}</div>`).join('')+(n>6?`<p class="hint" style="margin:4px 0 0">Degree ${n} continues the pattern: ${Array.from({length:n+1},(_,i)=>binom(n,i)).join(', ')}.</p>`:'');
+  $('pas').innerHTML=Array.from({length:MAXN},(_,k)=>`<div class="r${k===n?' on':''}"><b>k = ${k}</b>${Array.from({length:k+1},(_,i)=>`<span style="${k===n?'color:'+PAL[i]:''}" title="${k}! / (${i}! ${k-i}!)">${binom(k,i)}</span>`).join('')}</div>`).join('');
   $('sp').hidden=!S.split;
-  if(S.split)$('spx').innerHTML=`The curve is cut at t = ${fmt(t)} into two Bézier curves of degree ${n}. The left half (green) uses b${sb(0)}<sup>0</sup> … b${sb(0)}<sup>${n}</sup>, the first point of each de Casteljau level; the right half (orange) uses the last point of each level.`};
+  if(S.split)$('spx').innerHTML=`The curve is cut at t = ${fmt(t)} into two ${S.rat?'rational ':''}Bézier curves of degree ${n}. The left half (green) uses b${sb(0)}<sup>0</sup> … b${sb(0)}<sup>${n}</sup>, the first point of each de Casteljau level; the right half (orange) uses the last point of each level.${S.rat?' Each new point keeps the weight it got in the de Casteljau panel.':''}`;
+  $('cvh').innerHTML=`Drag any point to reshape the curve; the grid is the x–y plane, with one unit between the darker lines. Raise degree adds a point without changing the curve; Split at t cuts it into two curves at the pink point.${S.rat?' Scroll the mouse wheel over a point, or use the sliders, to change its weight; bigger dots are heavier, and the dashed grey curve is the same curve with every weight 1.':''}`};
 
 /* ---------- Bernstein graph ---------- */
 let bgM=null;
-const drawB=()=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight,n=deg(),k=n,L=44,R=W-16,T0=18,B=Hh-36,X=u=>L+u*(R-L),Y=v=>B-v*(B-T0),t=T();
-  bgM={L,R,B,inv:x=>(x-L)/(R-L)};let h='';
+const drawB=()=>{const sv=$('bg'),Wd=sv.clientWidth,Hh=sv.clientHeight,n=deg(),w=W(),L=44,R=Wd-16,T0=18,B=Hh-36,X=u=>L+u*(R-L),Y=v=>B-v*(B-T0),t=T(),rr=uneven();
+  bgM={inv:x=>(x-L)/(R-L)};let h='';
   [0,.5,1].forEach(v=>{h+=`<line class="gl" x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`});
   [0,.25,.5,.75,1].forEach(u=>h+=`<text class="ax" x="${X(u)}" y="${B+18}" text-anchor="middle">${u}</text>`);
-  const Q=Math.max(120,Math.round((R-L)/3)),smp=[];for(let q=0;q<=Q;q++){const u=q/Q;smp.push([u,bernstein(u,k)[k]])}
-  for(let i=0;i<=k;i++){const col=PAL[i%PAL.length];let d='';smp.forEach((s,q)=>d+=(q?'L':'M')+X(s[0]).toFixed(1)+' '+Y(s[1][i]).toFixed(1));
+  const Q=Math.max(120,Math.round((R-L)/3)),smp=[];for(let q=0;q<=Q;q++){const u=q/Q;smp.push([u,rbasis(u,w)])}
+  for(let i=0;i<=n;i++){const col=PAL[i];let d='',db='',pk=0,pv=-1;
+    smp.forEach((s,q)=>{const r=s[1].R[i];d+=(q?'L':'M')+X(s[0]).toFixed(1)+' '+Y(r).toFixed(1);db+=(q?'L':'M')+X(s[0]).toFixed(1)+' '+Y(s[1].B[i]).toFixed(1);if(r>pv){pv=r;pk=s[0]}});
+    if(rr)h+=`<path d="${db}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 5" opacity=".7"/>`;
     h+=`<path d="${d}L${X(1)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="${col}" opacity=".08"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.6"/>`;
-    const pk=k?i/k:0,mx=bernstein(pk,k)[k][i];
-    h+=`<text x="${Math.max(L+22,Math.min(R-22,X(pk)))}" y="${Math.max(14,Y(mx)-7)}" text-anchor="middle" font-size="13" font-weight="700" style="fill:${col}">B<tspan baseline-shift="sub" font-size="10">${i},${k}</tspan></text>`}
-  const Bt=bernstein(t,k)[k],xt=X(t);
+    h+=`<text x="${Math.max(L+22,Math.min(R-22,X(pk)))}" y="${Math.max(14,Y(pv)-7)}" text-anchor="middle" font-size="13" font-weight="700" style="fill:${col}">${rr?'R':'B'}<tspan baseline-shift="sub" font-size="10">${i},${n}</tspan></text>`}
+  const Rt=rbasis(t,w).R,xt=X(t);
   h+=`<line class="tl" x1="${xt}" x2="${xt}" y1="${T0-6}" y2="${B}"/>`;
-  Bt.forEach((v,i)=>{if(v>1e-6)h+=`<circle cx="${xt}" cy="${Y(v)}" r="5" fill="${PAL[i%PAL.length]}" stroke="var(--bg)" stroke-width="2"/>`});
+  Rt.forEach((v,i)=>{if(v>1e-6)h+=`<circle cx="${xt}" cy="${Y(v)}" r="5" fill="${PAL[i]}" stroke="var(--bg)" stroke-width="2"/>`});
   h+=`<text x="${Math.min(xt+6,R-60)}" y="${T0+2}" font-size="13" font-weight="700" style="fill:var(--acc)">t = ${fmt(t)}</text>`;
   sv.innerHTML=h};
 
@@ -281,33 +407,41 @@ const dSeq=n=>{const q=[];for(let r=1;r<=n;r++)for(let i=0;i<=n-r;i++)q.push([r,
 const dInfo=()=>{const sq=dSeq(deg()),L=sq.length,k=S.db==null?L:Math.max(0,Math.min(S.db,L));return{sq,L,k}};
 const dLab=(i,r)=>`b<tspan baseline-shift="sub" font-size="10">${i}</tspan><tspan baseline-shift="super" font-size="10">${r}</tspan>`;
 const dH=(i,r)=>`b${sb(i)}<sup>${r}</sup>`;
+const wH=(i,r)=>`w${sb(i)}<sup>${r}</sup>`;
 let tw=null,twRaf=0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const ease=a=>a<.5?2*a*a:1-((-2*a+2)**2)/2;
-const drawD=()=>{const sv=$('db'),W=sv.clientWidth,Hh=sv.clientHeight,X=x=>PD+x*(W-2*PD),Y=y=>PD+y*(Hh-2*PD),P=S.pts,n=deg(),t=T(),Lv=deCasteljau(P,t);
+const drawD=()=>{const sv=$('db'),m=gMap(sv),{X,Y}=m,P=S.pts,n=deg(),t=T(),C=rcast(P,W(),t),Lv=C.LP;
   const{sq,L,k}=dInfo(),done=S.db==null,cur=!done&&k>0?sq[k-1]:null,vis=new Set(sq.slice(0,k).map(([r,i])=>r+','+i));
   let ta=1;if(tw&&cur&&tw.k===k)ta=Math.min(1,(performance.now()-tw.t0)/650);
-  const pos=(r,i)=>{let q=Lv[r][i];if(cur&&r===cur[0]&&i===cur[1]&&ta<1){const a=Lv[r-1][i],b=Lv[r-1][i+1],s=t*ease(ta);q=[(1-s)*a[0]+s*b[0],(1-s)*a[1]+s*b[1]]}return[X(q[0]),Y(q[1])]};
-  let h=`<path class="faint" d="${pathOf(P,X,Y)}"/>`;
+  const pos=(r,i)=>{let q=Lv[r][i];if(cur&&r===cur[0]&&i===cur[1]&&ta<1){const a=Lv[r-1][i],b=Lv[r-1][i+1],s=C.LS[r][i]*ease(ta);q=[(1-s)*a[0]+s*b[0],(1-s)*a[1]+s*b[1]]}return[X(q[0]),Y(q[1])]};
+  let h=grid(m,'AHd')+`<path class="faint" d="${pathR(P,W(),X,Y)}"/>`;
   for(let i=0;i<n;i++){const a=pos(0,i),b=pos(0,i+1);h+=`<line class="leg" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
   for(let r=1;r<n;r++)for(let i=0;i<n-r;i++){if(!vis.has(r+','+i)||!vis.has(r+','+(i+1)))continue;const a=pos(r,i),b=pos(r,i+1);h+=`<line class="leg" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
   if(cur){const[r,i]=cur,a=pos(r-1,i),b=pos(r-1,i+1);h+=`<line class="cutl" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
-  P.forEach((q,i)=>{h+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="${PAL[i]}" stroke="var(--bg)" stroke-width="2"/><text class="dl" x="${X(q[0])+10}" y="${Y(q[1])-10}">P${sb2(i)} = ${dLab(i,0)}</text>`});
+  P.forEach((q,i)=>{h+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${rad(i)-1}" fill="${PAL[i]}" stroke="var(--bg)" stroke-width="2"/><text class="dl" x="${X(q[0])+10}" y="${Y(q[1])-10}">P${sb2(i)} = ${dLab(i,0)}</text>`});
   sq.forEach(([r,i],q)=>{if(q>=k)return;const c=pos(r,i),now=q===k-1,fin=r===n;
     h+=fin&&!(now&&ta<1)?`<circle class="ct" cx="${c[0]}" cy="${c[1]}" r="8"/><text class="dl" x="${c[0]+12}" y="${c[1]+18}" style="fill:var(--acc)">C(t) = ${dLab(i,r)}</text>`
       :`<circle class="${now?'dnow':'dp'}" cx="${c[0]}" cy="${c[1]}" r="${now?7:5}" opacity="${now?1:.55+.45*r/n}"/><text class="dl" x="${c[0]+9}" y="${c[1]-9}">${dLab(i,r)}</text>`});
   sv.innerHTML=h;
   $('dstp').textContent=done?`All ${L} cuts done`:`Step ${k} of ${L}`;
   $('dbk').disabled=!done&&k===0;$('dnx').disabled=done;$('dal').disabled=done;
-  $('dex').innerHTML=dExplain(Lv,sq,k,cur,n,t)};
-const dExplain=(Lv,sq,k,cur,n,t)=>{
-  if(k===0&&!cur&&S.db!=null)return `<p>Start with all ${n+1} control points as level 0: ${dH('i',0)} = P${sb('i')}. Each level cuts every leg of the previous polygon at the fraction t = ${fmt(t)}, so level r has one point fewer.</p><p>After ${n} level${n>1?'s':''} a single point is left: C(t).</p><p class="hint">Press Next to make the first cut.</p>`;
-  if(cur){const[r,i]=cur,A=Lv[r-1][i],B=Lv[r-1][i+1],D=Lv[r][i];
-    return `<p class="eq">${dH(i,r)} = (1 − t) ${dH(i,r-1)} + t ${dH(i+1,r-1)}</p><p class="eq">= ${f3(1-t)} × ${dH(i,r-1)} + ${f3(t)} × ${dH(i+1,r-1)}</p>
-    <div class="terms"><div><span>${dH(i,r-1)}</span><b>${xyT(A)}</b></div><div><span>${dH(i+1,r-1)}</span><b>${xyT(B)}</b></div><div class="res"><span>${dH(i,r)}</span><b>${xyT(D)}</b></div></div>
-    <p class="hint">The new point sits ${(t*100).toFixed(1)}% of the way along the pink leg. ${r===n?`This is the last level, so ${dH(i,r)} is the curve point C(t).`:`Level ${r} has ${n-r+1} point${n-r+1>1?'s':''} in all.`}</p>`}
-  const C=Lv[n][0],C2=bezierPoint(S.pts,t);
-  return `<p>All ${sq.length} cuts are done, every one at the same fraction t = ${fmt(t)}.</p><div class="terms"><div class="res"><span>C(t) by de Casteljau</span><b>${xyT(C)}</b></div><div><span>C(t) = Σ B${sb('i,k')}(t) P${sb('i')}</span><b>${xyT(C2)}</b></div></div><p class="hint">Both routes give the same point. The points down the left edge of the triangle, ${dH(0,0)}, ${dH(0,1)}, …, ${dH(0,n)}, are the control points of the curve's left half, which is how Split at t works. Coordinates run 0 to 1 across the canvas, with y measured upward.</p>`};
+  $('dex').innerHTML=dExplain(C,sq,k,cur,n,t)};
+const dExplain=(C,sq,k,cur,n,t)=>{const{LP,LW,LS}=C,rat=S.rat;
+  if(k===0&&!cur&&S.db!=null)return rat
+    ?`<p>Start with the ${n+1} control points as level 0, each with its weight: ${dH('i',0)} = P${sb('i')} and ${wH('i',0)} = w${sb('i')}. Each level cuts every leg of the previous polygon and gives the new point a weight, so level r has one point fewer.</p><p>After ${n} level${n>1?'s':''} a single point is left: C(t).</p><p class="hint">Press Next to make the first cut.</p>`
+    :`<p>Start with all ${n+1} control points as level 0: ${dH('i',0)} = P${sb('i')}. Each level cuts every leg of the previous polygon at the fraction t = ${fmt(t)}, so level r has one point fewer.</p><p>After ${n} level${n>1?'s':''} a single point is left: C(t).</p><p class="hint">Press Next to make the first cut.</p>`;
+  if(cur){const[r,i]=cur,A=LP[r-1][i],B=LP[r-1][i+1],D=LP[r][i],last=r===n?`This is the last level, so ${dH(i,r)} is the curve point C(t).`:`Level ${r} has ${n-r+1} point${n-r+1>1?'s':''} in all.`;
+    if(!rat)return `<p class="eq">${dH(i,r)} = (1 − t) ${dH(i,r-1)} + t ${dH(i+1,r-1)}</p><p class="eq">= ${f3(1-t)} × ${dH(i,r-1)} + ${f3(t)} × ${dH(i+1,r-1)}</p>
+    <div class="terms"><div><span>${dH(i,r-1)}</span><b>${xy(A)}</b></div><div><span>${dH(i+1,r-1)}</span><b>${xy(B)}</b></div><div class="res"><span>${dH(i,r)}</span><b>${xy(D)}</b></div></div>
+    <p class="hint">The new point sits ${(t*100).toFixed(1)}% of the way along the pink leg. ${last}</p>`;
+    const wa=LW[r-1][i],wb=LW[r-1][i+1],wd=LW[r][i],s=LS[r][i];
+    return `<p class="eq">${wH(i,r)} = (1 − t) ${wH(i,r-1)} + t ${wH(i+1,r-1)}</p><p class="eq">= ${f3(1-t)} × ${wf(wa)} + ${f3(t)} × ${wf(wb)} = ${f3(wd)}</p>
+    <p class="eq">${dH(i,r)} = <span class="tm">[(1 − t) ${wH(i,r-1)} ${dH(i,r-1)}</span> + <span class="tm">t ${wH(i+1,r-1)} ${dH(i+1,r-1)}] / ${wH(i,r)}</span></p>
+    <div class="terms"><div><span>${dH(i,r-1)}, weight ${wf(wa)}</span><b>${xy(A)}</b></div><div><span>${dH(i+1,r-1)}, weight ${wf(wb)}</span><b>${xy(B)}</b></div><div class="res"><span>${dH(i,r)}, weight ${f3(wd)}</span><b>${xy(D)}</b></div></div>
+    <p class="hint">The new point sits t ${wH(i+1,r-1)} / ${wH(i,r)} = ${f3(t)} × ${wf(wb)} / ${f3(wd)} = ${(s*100).toFixed(1)}% of the way along the pink leg${Math.abs(wa-wb)<1e-9?', exactly t, because both ends weigh the same':`, not ${(t*100).toFixed(1)}%: the cut moves toward the heavier end`}. ${last}</p>`}
+  const Cd=LP[n][0],C2=rpoint(S.pts,W(),t);
+  return `<p>All ${sq.length} cuts are done${rat?`. The last weight, ${wH(0,n)} = ${f3(LW[n][0])}, is the denominator w(t) of the rational equations`:`, every one at the same fraction t = ${fmt(t)}`}.</p><div class="terms"><div class="res"><span>C(t) by de Casteljau</span><b>${xy(Cd)}</b></div><div><span>C(t) = Σ ${rat?'R':'B'}${sb('i,k')}(t) P${sb('i')}</span><b>${xy(C2)}</b></div></div><p class="hint">Both routes give the same point. The points down the left edge of the triangle, ${dH(0,0)}, ${dH(0,1)}, …, ${dH(0,n)}, are the control points of the curve's left half, which is how Split at t works. Coordinates are read from the grid, with y measured upward.</p>`};
 const dGo=v=>{S.db=v;tw=null;drawD()};
 const dAnim=v=>{S.db=v;if(RM.matches||v===0){tw=null;drawD();return}tw={k:v,t0:performance.now()};cancelAnimationFrame(twRaf);
   const loop=()=>{drawD();if(tw&&performance.now()-tw.t0<650)twRaf=requestAnimationFrame(loop);else{tw=null;drawD()}};loop()};
@@ -339,38 +473,66 @@ const xCell=(Tb,i,k,t)=>{
   <div class="terms"><div><span>(1 − t) × ${Bn(i,k-1)}</span><b>${l==null?'— (no such cell, 0)':`${f3(1-t)} × ${f3(l)} = ${f3(L)}`}</b></div><div><span>t × ${Bn(i-1,k-1)}</span><b>${r==null?'— (no such cell, 0)':`${f3(t)} × ${f3(r)} = ${f3(R)}`}</b></div><div class="res"><span>${Bn(i,k)}(t)</span><b>${f3(v)}</b></div></div>
   <p class="hint">Check with the closed form: ${fr(`${k}!`,`${i}! ${k-i}!`)} t<sup>${i}</sup>(1 − t)<sup>${k-i}</sup> = ${binom(k,i)} × ${f3(t**i)} × ${f3((1-t)**(k-i))} = ${f3(cf)}.</p>`};
 const xDone=(Tb,n,t)=>{const rows=Tb[n].map((v,i)=>`<div><span>${Bn(i,n)}(t) → weight of P${sb(i)}</span><b>${f3(v)}</b></div>`).join('');
-  return `<p>All values are computed. The last column holds the weights of the ${n+1} control points at t = ${fmt(t)}:</p><div class="terms">${rows}<div class="res"><span>Sum</span><b>${f3(Tb[n].reduce((a,b)=>a+b,0))}</b></div></div><p class="hint">Each column adds up to 1, because every step only splits a value between two neighbours. Press <b>Start over</b> to watch it happen, or click any cell to inspect it.</p>`};
+  return `<p>All values are computed. The last column holds the Bernstein weights of the ${n+1} control points at t = ${fmt(t)}:</p><div class="terms">${rows}<div class="res"><span>Sum</span><b>${f3(Tb[n].reduce((a,b)=>a+b,0))}</b></div></div><p class="hint">Each column adds up to 1, because every step only splits a value between two neighbours.${S.rat?' With Rational on, each value is then multiplied by its point weight and divided by the total, giving R<sub>i,k</sub>(t).':''} Press <b>Start over</b> to watch it happen, or click any cell to inspect it.</p>`};
 
 /* ---------- parametric equations ---------- */
-// Coordinates as shown elsewhere on the page: 0 to 1 across the canvas, y measured upward.
 const pw=(b,k)=>k===0?'':k===1?` ${b}`:` ${b}<sup>${k}</sup>`;
-const drawP=()=>{const P=S.pts,n=deg(),t=T(),cs=[P.map(q=>q[0]),P.map(q=>1-q[1])];
-  const bern=v=>v.map((c,i)=>{const b=binom(n,i);return `<span class="tm">${b>1?b+' · ':''}<b style="color:${PAL[i]}">${f3(c)}</b>${pw('t',i)}${pw('(1 − t)',n-i)}</span>`}).join(' + ');
+const bern=(v,n)=>v.map((c,i)=>{const b=binom(n,i);return `<span class="tm">${b>1?b+' · ':''}<b style="color:${PAL[i]}">${f3(c)}</b>${pw('t',i)}${pw('(1 − t)',n-i)}</span>`}).join(' + ');
+const drawP=()=>{const P=S.pts,n=deg(),t=T(),cs=[P.map(q=>q[0]),P.map(q=>q[1])];
   const pcoef=v=>Array.from({length:n+1},(_,j)=>{let s=0;for(let i=0;i<=j;i++)s+=(((j-i)%2)?-1:1)*binom(j,i)*v[i];return binom(n,j)*s});
   const power=v=>{const a=pcoef(v);let h='';a.forEach((c,j)=>{if(j>0&&Math.abs(c)<5e-4)return;const neg=c<0&&j>0;h+=(j===0?'':neg?' − ':' + ')+`<span class="tm">${f3(j===0?c:Math.abs(c))}${pw('t',j)}</span>`});return h};
-  const C=bezierPoint(P,t);
   $('pqh').textContent=`This curve: degree ${n}, ${n+1} control points`;
   $('pq0').innerHTML=`For the curve above k = ${n}, so each sum has ${n+1} terms, and the coefficients ${Array.from({length:n+1},(_,i)=>binom(n,i)).join(', ')} are row ${n} of Pascal's triangle.`;
-  $('pq').innerHTML=`<div class="terms">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div>
-  <p style="margin:0">Bernstein form: each control point's coordinate times its Bernstein polynomial.</p>
-  <p class="eq">x(t) = ${bern(cs[0])}</p><p class="eq">y(t) = ${bern(cs[1])}</p>
+  const pts=`<div class="terms">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}${S.rat?`, w${sb(i)} = ${wf(S.w[i])}`:''}</span><b>(${f2(q[0])}, ${f2(q[1])})</b></div>`).join('')}</div>`;
+  if(S.rat){const C=rpoint(P,S.w,t);$('pq').innerHTML=pts+`<p style="margin:0">Rational is on, so x(t) and y(t) are quotients of two polynomials. Their live equations are in <a href="#rational">Rational Bézier curves</a> near the end of the page.</p><div class="terms"><div class="res"><span>At t = ${fmt(t)}: C(t)</span><b>${xy(C)}</b></div></div>`;return}
+  const C=rpoint(P,ones(n+1),t);
+  $('pq').innerHTML=pts+`<p style="margin:0">Bernstein form: each control point's coordinate times its Bernstein polynomial.</p>
+  <p class="eq">x(t) = ${bern(cs[0],n)}</p><p class="eq">y(t) = ${bern(cs[1],n)}</p>
   <p style="margin:0">Multiplied out into powers of t:</p>
   <p class="eq">x(t) = ${power(cs[0])}</p><p class="eq">y(t) = ${power(cs[1])}</p>
-  <div class="terms"><div class="res"><span>At t = ${fmt(t)}: C(t) = (x(t), y(t))</span><b>${xyT(C)}</b></div></div>
-  <p class="hint" style="margin:0">Coordinates run 0 to 1 across the canvas, with y measured upward, and are rounded to three decimals; power terms that round to zero are left out.</p>`};
+  <div class="terms"><div class="res"><span>At t = ${fmt(t)}: C(t) = (x(t), y(t))</span><b>${xy(C)}</b></div></div>
+  <p class="hint" style="margin:0">Coordinates are read from the grid, with y measured upward, and are rounded; power terms that round to zero are left out.</p>`};
+
+/* ---------- rational section ---------- */
+const drawR=()=>{const P=S.pts,n=deg(),t=T();
+  $('rt2').setAttribute('aria-pressed',String(S.rat));
+  if(!S.rat){$('rqh').textContent='This curve';$('rq').innerHTML=`<p>Rational is off, so every weight is 1 and w(t) = 1: the equations are those of the Bézier curve above.</p><p class="hint">Turn on Rational, or press one of the examples, to see this curve's rational equations here.</p>`;
+    $('rc').innerHTML=`<p class="hint">Turn on Rational with 3 control points, or press Parabola, Ellipse or Hyperbola, to see the type of the current curve here.</p>`;return}
+  const w=S.w,{d}=rbasis(t,w),nx=P.map((q,i)=>w[i]*q[0]),ny=P.map((q,i)=>w[i]*q[1]),bt=bernstein(t,n)[n],Nx=nx.reduce((a,c,i)=>a+c*bt[i],0),Ny=ny.reduce((a,c,i)=>a+c*bt[i],0);
+  $('rqh').textContent=`This curve: degree ${n}, ${n+1} weighted points`;
+  $('rq').innerHTML=`<p style="margin:0">Each coefficient is a weight w${sb('i')} times a coordinate, multiplied by the Bernstein coefficient. The denominator is the same for x and y:</p>
+  <p class="eq">w(t) = ${bern(w,n)}</p>
+  <p class="eq">x(t) = [ ${bern(nx,n)} ] / w(t)</p><p class="eq">y(t) = [ ${bern(ny,n)} ] / w(t)</p>
+  <div class="terms"><div><span>At t = ${fmt(t)}: w(t)</span><b>${f3(d)}</b></div><div><span>x(t) = ${f3(Nx)} / ${f3(d)}</span><b>${f3(Nx/d)}</b></div><div><span>y(t) = ${f3(Ny)} / ${f3(d)}</span><b>${f3(Ny/d)}</b></div><div class="res"><span>C(t) = (x(t), y(t))</span><b>${xy([Nx/d,Ny/d])}</b></div></div>`;
+  if(n!==2){$('rc').innerHTML=`<p class="hint">The current curve has ${n+1} control points. Choose 3 control points, or press Parabola, Ellipse or Hyperbola, to see its conic type.</p>`;return}
+  const c=conic();
+  $('rc').innerHTML=`<p><span class="tag">${c.ty}</span></p><p class="hint">ρ = w${sb(1)}² / (w${sb(0)} w${sb(2)}) = ${f3(w[1])}² / (${f3(w[0])} × ${f3(w[2])}) = ${f3(c.rho)}: ${c.par?'exactly 1 gives a parabola':c.rho<1?'below 1 gives an ellipse':'above 1 gives a hyperbola'}.</p>`};
 
 /* ---------- controls ---------- */
 const drawUI=()=>{const n=deg();
   document.querySelectorAll('#np button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===S.pts.length)));
-  $('hl').setAttribute('aria-pressed',String(S.hull));$('sl').setAttribute('aria-pressed',String(S.split));$('el').disabled=S.pts.length>=MAXN;$('el').title=S.pts.length>=MAXN?'This simulator allows at most 6 control points':'';  $('t').value=$('t2').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent='t = '+fmt(T())};
-const draw=()=>{drawUI();drawC();drawW();drawP();drawB();drawD();drawX()};
+  $('hl').setAttribute('aria-pressed',String(S.hull));$('sl').setAttribute('aria-pressed',String(S.split));$('sn').setAttribute('aria-pressed',String(S.snap));$('rt').setAttribute('aria-pressed',String(S.rat));
+  $('cg').hidden=!S.rat;
+  $('el').disabled=S.pts.length>=MAXN;$('el').title=S.pts.length>=MAXN?'This simulator allows at most 8 control points':'';
+  $('t').value=$('t2').value=Math.round(S.f*1000);$('to').textContent=$('to2').textContent='t = '+fmt(T())};
+const draw=()=>{drawUI();drawC();drawW();drawP();drawB();drawD();drawX();drawR()};
 
 let drag=null;
-const local=e=>{const r=$('cv').getBoundingClientRect(),{W,H:Hh}=cvMap();return[Math.max(0,Math.min(1,(e.clientX-r.left-PD)/(W-2*PD))),Math.max(0,Math.min(1,(e.clientY-r.top-PD)/(Hh-2*PD))),e.clientX-r.left,e.clientY-r.top]};
-const hit=(px,py,r=16)=>{const{X,Y}=cvMap();return SplineCore.nearest(S.pts.map(q=>[X(q[0]),Y(q[1])]),px,py,r)};
+const local=e=>{const sv=$('cv'),r=sv.getBoundingClientRect(),m=gMap(sv),px=e.clientX-r.left,py=e.clientY-r.top;return[(px-m.ox)/m.u,(m.oy-py)/m.u,px,py]};
+const fit=(x,y)=>{if(S.snap){x=Math.round(x*2)/2;y=Math.round(y*2)/2}return[+Math.max(0,Math.min(XR,x)).toFixed(3),+Math.max(0,Math.min(YR,y)).toFixed(3)]};
+const hit=(px,py,r=16)=>{const{X,Y}=gMap($('cv'));return SplineCore.nearest(S.pts.map(q=>[X(q[0]),Y(q[1])]),px,py,r)};
+const readout=s=>{const e=$('rd');if(e)e.textContent=s};
+const ptTxt=i=>`P${i} = (${f2(S.pts[i][0])}, ${f2(S.pts[i][1])})${S.rat?`, w = ${wf(S.w[i])}`:''}`;
 $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[,,px,py]=local(e),i=hit(px,py,SplineCore.grabRadius(e));if(i>=0){save();drag=i;$('cv').setPointerCapture(e.pointerId)}});
-$('cv').addEventListener('pointermove',e=>{const[x,y,px,py]=local(e);if(drag==null){$('cv').style.cursor=hit(px,py)>=0?'grab':'default';return}S.pts[drag]=[x,y];draw()});
+$('cv').addEventListener('pointermove',e=>{const[x,y,px,py]=local(e);
+  if(drag==null){const i=hit(px,py);$('cv').style.cursor=i>=0?'grab':'default';readout(i>=0?ptTxt(i):x>=0&&x<=XR&&y>=0&&y<=YR?`x = ${f2(x)}, y = ${f2(y)}`:'');return}
+  S.pts[drag]=fit(x,y);draw();readout(ptTxt(drag))});
+$('cv').addEventListener('pointerleave',()=>{if(drag==null)readout('')});
 const end=()=>{drag=null};$('cv').addEventListener('pointerup',end);$('cv').addEventListener('pointercancel',end);
+let wheelSaved=0;
+$('cv').addEventListener('wheel',e=>{if(!S.rat)return;const[,,px,py]=local(e),i=hit(px,py);if(i<0)return;e.preventDefault();
+  if(performance.now()-wheelSaved>800)save();wheelSaved=performance.now();
+  S.w[i]=+Math.max(.05,Math.min(10,S.w[i]*(e.deltaY<0?1.08:1/1.08))).toFixed(3);draw();readout(ptTxt(i))},{passive:false});
 
 let scrub=false;
 const setF=x=>{S.f=Math.max(0,Math.min(1,bgM.inv(x)));draw()};
@@ -379,16 +541,27 @@ $('bg').addEventListener('pointermove',e=>{if(scrub)setF(e.clientX-$('bg').getBo
 $('bg').addEventListener('pointerup',()=>scrub=false);$('bg').addEventListener('pointercancel',()=>scrub=false);
 
 const reset=()=>{S.step=null;S.db=null};
-$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save();S.pts=layout(+b.dataset.n);reset();draw()});
-$('rl').addEventListener('click',()=>{save();S.pts=layout(S.pts.length);reset();draw()});
-$('el').addEventListener('click',()=>{if(S.pts.length>=MAXN)return;save();S.pts=elevate(S.pts);reset();draw()});
+const SHAPES={par:[[[1,1],[5,5.5],[9,1]],[1,1,1]],ell:[[[1,1],[5,5.5],[9,1]],[1,.5,1]],hyp:[[[1,1],[5,5.5],[9,1]],[1,2.5,1]],
+  qc:[[[7,1],[7,5],[3,5]],[1,+Math.SQRT1_2.toFixed(4),1]],sc:[[[7.5,1],[7.5,6],[2.5,6],[2.5,1]],[1,1/3,1/3,1]]};
+$('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save();S.pts=lay(+b.dataset.n);S.w=ones(+b.dataset.n);reset();draw()});
+$('rl').addEventListener('click',()=>{save();S.pts=lay(S.pts.length);reset();draw()});
+$('el').addEventListener('click',()=>{if(S.pts.length>=MAXN)return;save();const r=relev(S.pts,W());S.pts=r.pts;S.w=S.rat?r.w:ones(r.pts.length);reset();draw()});
 $('hl').addEventListener('click',()=>{S.hull=!S.hull;draw()});
 $('sl').addEventListener('click',()=>{S.split=!S.split;draw()});
+$('sn').addEventListener('click',()=>{S.snap=!S.snap;if(S.snap){save();S.pts=S.pts.map(q=>fit(q[0],q[1]))}draw()});
+const togRat=()=>{save();S.rat=!S.rat;reset();draw()};
+$('rt').addEventListener('click',togRat);$('rt2').addEventListener('click',togRat);
+document.addEventListener('click',e=>{const b=e.target.closest('.shp');if(!b)return;save();const s=b.dataset.s;
+  if(s==='one')S.w=ones(S.pts.length);else{const[p,w]=SHAPES[s];S.pts=p.map(q=>q.slice());S.w=w.slice()}
+  S.rat=true;reset();draw();if(b.dataset.go)$('cv').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'})});
 const undo=()=>{if(!H.length)return;Object.assign(S,JSON.parse(H.pop()));reset();draw()};
 $('un').addEventListener('click',undo);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
 $('t').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
 $('t2').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
+$('wsl').addEventListener('pointerdown',e=>{if(e.target.type==='range')save()});
+$('wsl').addEventListener('input',e=>{const i=+e.target.dataset.i;if(isNaN(i)||e.target.type!=='range')return;S.w[i]=v2w(+e.target.value);draw()});
+$('wsl').addEventListener('change',e=>{const i=+e.target.dataset.i;if(isNaN(i)||e.target.type!=='number')return;const v=+e.target.value;if(!(v>0))return;save();S.w[i]=Math.min(10,Math.max(.05,v));draw()});
 
 let raf=0,prev=0;
 const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.f=(S.f+dt*.1)%1;draw();raf=requestAnimationFrame(tick)};
@@ -416,8 +589,9 @@ $('tri').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)re
 
 const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));ro.observe($('db'));
-window.claude?.hot?.snapshot?.(()=>({pts:S.pts,f:S.f,hull:S.hull,split:S.split,step:S.step,db:S.db,lvl:S.lvl}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=MAXN)Object.assign(S,d);draw()};
+window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,rat:S.rat,f:S.f,hull:S.hull,split:S.split,snap:S.snap,step:S.step,db:S.db}));
+// Accept only world-coordinate snapshots (with weights), not ones saved by the older 0-to-1 canvas.
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=MAXN&&Array.isArray(d.w)&&d.w.length===d.pts.length)Object.assign(S,d);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
