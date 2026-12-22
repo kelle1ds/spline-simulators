@@ -55,7 +55,7 @@
 </div></nav>
 <header class="band"><div class="in">
   <h1>Bézier curve simulator</h1>
-  <p>Choose 2 to 6 control points and drag them into shape. A Bézier curve with n + 1 points has degree n; its Bernstein polynomials decide how hard each point pulls on the curve at every parameter value t, and de Casteljau's algorithm finds the same point by repeated straight-line interpolation.</p>
+  <p>Choose 2 to 6 control points and drag them into shape. A Bézier curve with k + 1 points has degree k; its Bernstein polynomials decide how hard each point pulls on the curve at every parameter value t, and de Casteljau's algorithm finds the same point by repeated straight-line interpolation.</p>
   <div class="bar">
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></div></div>
     <div class="grp"><span class="lab">Show</span><div class="row"><button id="hl" aria-pressed="false">Convex hull</button><button id="sl" aria-pressed="false">Split at t</button></div></div>
@@ -72,11 +72,11 @@
   <div class="side">
     <h3>Weights at t</h3>
     <div id="wl"></div>
-    <div class="sum"><span>Sum of all B<sub>i,n</sub>(t)</span><code id="sum">1.000</code></div>
+    <div class="sum"><span>Sum of all B<sub>i,k</sub>(t)</span><code id="sum">1.000</code></div>
     <hr>
     <h3>Bernstein polynomials</h3>
-    <p class="eq" style="white-space:normal">B<sub>i,n</sub>(t) = <span class="fr"><span>n!</span><span>i! (n − i)!</span></span> t<sup>i</sup> (1 − t)<sup>n − i</sup></p>
-    <p class="hint" style="margin:10px 0 2px">The coefficient <span class="fr"><span>n!</span><span>i! (n − i)!</span></span> is row n of Pascal's triangle:</p>
+    <p class="eq" style="white-space:normal">B<sub>i,k</sub>(t) = <span class="fr"><span>k!</span><span>i! (k − i)!</span></span> t<sup>i</sup> (1 − t)<sup>k − i</sup></p>
+    <p class="hint" style="margin:10px 0 2px">The coefficient <span class="fr"><span>k!</span><span>i! (k − i)!</span></span> is row k of Pascal's triangle:</p>
     <div id="pas" class="pas" role="img" aria-label="Pascal's triangle, degrees 0 to 6"></div>
     <p id="dg" class="hint"></p>
     <div id="sp" hidden><hr><h3>Split at t</h3><p id="spx" class="hint"></p></div>
@@ -88,10 +88,10 @@
   <div class="peq">
     <div class="card">
       <h3>Explicit definition</h3>
-      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> B<sub>i,n</sub>(t) P<sub>i</sub>,</span> <span class="tm">0 ≤ t ≤ 1</span></p>
-      <p class="eq">B<sub>i,n</sub>(t) = <span class="fr"><span>n!</span><span>i! (n − i)!</span></span> t<sup>i</sup> (1 − t)<sup>n − i</sup></p>
+      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> B<sub>i,k</sub>(t) P<sub>i</sub>,</span> <span class="tm">0 ≤ t ≤ 1</span></p>
+      <p class="eq">B<sub>i,k</sub>(t) = <span class="fr"><span>k!</span><span>i! (k − i)!</span></span> t<sup>i</sup> (1 − t)<sup>k − i</sup></p>
       <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
-      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> B<sub>i,n</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> B<sub>i,n</sub>(t) y<sub>i</sub></span></p>
+      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> B<sub>i,k</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>k</small><b>Σ</b><small>i = 0</small></span> B<sub>i,k</sub>(t) y<sub>i</sub></span></p>
       <p class="hint" id="pq0"></p>
     </div>
     <div class="card">
@@ -103,13 +103,13 @@
 
 <section class="band" style="padding-top:0"><div class="in">
   <div class="hd2">
-    <div><h2>Bernstein basis polynomials</h2><p>Each control point P<sub>i</sub> owns one polynomial B<sub>i,n</sub>, drawn in its colour; it peaks at t = i / n. Every one of them is positive for 0 &lt; t &lt; 1, so every point pulls on every part of the curve. Click the graph to move t.</p></div>
+    <div><h2>Bernstein basis polynomials</h2><p>Each control point P<sub>i</sub> owns one polynomial B<sub>i,k</sub>, drawn in its colour; it peaks at t = i / k. Every one of them is positive for 0 &lt; t &lt; 1, so every point pulls on every part of the curve. Click the graph to move t.</p></div>
   </div>
   <svg id="bg" aria-label="Graph of the Bernstein basis polynomials"></svg>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>de Casteljau algorithm</h2><p>The same point C(t), found geometrically: cut every leg of the control polygon at the fraction t, join the new points, and repeat n times. Unlike de Boor's algorithm for B-splines, every cut uses the same ratio t, and all n + 1 points take part.</p></div></div>
+  <div class="hd2"><div><h2>de Casteljau algorithm</h2><p>The same point C(t), found geometrically: cut every leg of the control polygon at the fraction t, join the new points, and repeat k times. Unlike de Boor's algorithm for B-splines, every cut uses the same ratio t, and all k + 1 points take part.</p></div></div>
   <div class="cx">
     <div>
       <svg id="db" aria-label="de Casteljau construction of the curve point"></svg>
@@ -145,7 +145,7 @@
       <h3>Ends and end tangents</h3>
       <p><b>Set up:</b> 4 control points.</p>
       <p><b>Ask:</b> Where does the curve start and end? In which direction does it leave P<sub>0</sub>? Drag P<sub>1</sub> to check.</p>
-      <details><summary>Answer</summary><p>C(0) = P<sub>0</sub> and C(1) = P<sub>n</sub>, because B<sub>0,n</sub>(0) = 1 and B<sub>n,n</sub>(1) = 1. The curve leaves P<sub>0</sub> along the first leg: C′(0) = n (P<sub>1</sub> − P<sub>0</sub>), and it arrives along the last leg, C′(1) = n (P<sub>n</sub> − P<sub>n−1</sub>).</p></details>
+      <details><summary>Answer</summary><p>C(0) = P<sub>0</sub> and C(1) = P<sub>k</sub>, because B<sub>0,k</sub>(0) = 1 and B<sub>k,k</sub>(1) = 1. The curve leaves P<sub>0</sub> along the first leg: C′(0) = k (P<sub>1</sub> − P<sub>0</sub>), and it arrives along the last leg, C′(1) = k (P<sub>k</sub> − P<sub>k−1</sub>).</p></details>
     </article>
     <article>
       <h3>Bernstein values by hand</h3>
@@ -169,19 +169,19 @@
       <h3>Raising the degree</h3>
       <p><b>Set up:</b> 4 control points. Press Raise degree twice, up to the limit of 6 points.</p>
       <p><b>Ask:</b> Does the curve change? Where do the new control points go, and what happens to the control polygon?</p>
-      <details><summary>Answer</summary><p>The curve is identical. Each new point Q<sub>i</sub> = (i / (n+1)) P<sub>i−1</sub> + (1 − i / (n+1)) P<sub>i</sub> lies on an old leg, so the polygon cuts corners and moves closer to the curve with every elevation.</p></details>
+      <details><summary>Answer</summary><p>The curve is identical. Each new point Q<sub>i</sub> = (i / (k+1)) P<sub>i−1</sub> + (1 − i / (k+1)) P<sub>i</sub> lies on an old leg, so the polygon cuts corners and moves closer to the curve with every elevation.</p></details>
     </article>
     <article>
       <h3>Splitting a curve</h3>
       <p><b>Set up:</b> 4 control points, turn on Split at t, set t = 0.5.</p>
       <p><b>Ask:</b> Where do the two new control polygons come from? Compare them with the de Casteljau panel.</p>
-      <details><summary>Answer</summary><p>The left half's control points are the first point of every de Casteljau level, b<sub>0</sub><sup>0</sup>, b<sub>0</sub><sup>1</sup>, …, b<sub>0</sub><sup>n</sup>; the right half's are the last ones. Each half is a Bézier curve of the same degree. Splitting again and again makes the polygons converge to the curve, which is how curves are drawn and intersected in practice.</p></details>
+      <details><summary>Answer</summary><p>The left half's control points are the first point of every de Casteljau level, b<sub>0</sub><sup>0</sup>, b<sub>0</sub><sup>1</sup>, …, b<sub>0</sub><sup>k</sup>; the right half's are the last ones. Each half is a Bézier curve of the same degree. Splitting again and again makes the polygons converge to the curve, which is how curves are drawn and intersected in practice.</p></details>
     </article>
     <article>
       <h3>The convex hull</h3>
       <p><b>Set up:</b> 5 control points, turn on Convex hull.</p>
       <p><b>Ask:</b> Try to drag the points so that the curve leaves the shaded region. Why can't it?</p>
-      <details><summary>Answer</summary><p>The weights B<sub>i,n</sub>(t) are never negative and always add up to 1, so C(t) is a weighted average of the control points and must lie inside their convex hull.</p></details>
+      <details><summary>Answer</summary><p>The weights B<sub>i,k</sub>(t) are never negative and always add up to 1, so C(t) is a weighted average of the control points and must lie inside their convex hull.</p></details>
     </article>
     <article>
       <h3>A Bézier curve is a B-spline</h3>
@@ -193,10 +193,10 @@
 </div></section>
 
 <footer class="band"><div class="in notes">
-  <div><h3>Ends are fixed</h3><p>The curve starts at P<sub>0</sub> and ends at P<sub>n</sub>, leaving and arriving along the first and last legs of the control polygon.</p></div>
+  <div><h3>Ends are fixed</h3><p>The curve starts at P<sub>0</sub> and ends at P<sub>k</sub>, leaving and arriving along the first and last legs of the control polygon.</p></div>
   <div><h3>Global control</h3><p>Every Bernstein polynomial is positive inside the curve, so moving any point moves the whole curve. This is the main reason B-splines were adopted for long curves.</p></div>
   <div><h3>Convex hull</h3><p>The weights are never negative and add up to 1, so the curve always stays inside the convex hull of its control points.</p></div>
-  <div><h3>Degree follows the points</h3><p>n + 1 control points give degree n. More points mean a higher-degree polynomial, not more pieces; B-splines keep the degree low by joining pieces.</p></div>
+  <div><h3>Degree follows the points</h3><p>k + 1 control points give degree k. More points mean a higher-degree polynomial, not more pieces; B-splines keep the degree low by joining pieces.</p></div>
 </div>
 <div class="in refs" id="references">
   <h2>References</h2>
@@ -257,7 +257,7 @@ const drawC=()=>{const sv=$('cv'),{X,Y}=cvMap(),P=S.pts,n=deg(),t=T(),B=bernstei
 const drawW=()=>{const n=deg(),t=T(),B=bernstein(t,n)[n];
   $('wl').innerHTML=B.map((w,i)=>`<div class="wr${w>1e-9?'':' off'}"><i style="background:${PAL[i]}"></i><span>P${sb(i)}</span><b><em style="width:${(w*100).toFixed(1)}%;background:${PAL[i]}"></em></b><code>${f3(w)}</code></div>`).join('');
   $('sum').textContent=f3(B.reduce((a,b)=>a+b,0));
-  $('dg').innerHTML=`${n+1} control points → degree n = ${n}. At t = ${fmt(t)}, for example, ${Bn(0,n)} = ${fr('n!','0! n!')} (1 − t)<sup>${n}</sup> = ${f3(B[0])}.`;
+  $('dg').innerHTML=`${n+1} control points → degree k = ${n}. At t = ${fmt(t)}, for example, ${Bn(0,n)} = ${fr('k!','0! k!')} (1 − t)<sup>${n}</sup> = ${f3(B[0])}.`;
   $('pas').innerHTML=Array.from({length:7},(_,k)=>`<div class="r${k===n?' on':''}"><b>n = ${k}</b>${Array.from({length:k+1},(_,i)=>`<span style="${k===n?'color:'+PAL[i]:''}" title="${k}! / (${i}! ${k-i}!)">${binom(k,i)}</span>`).join('')}</div>`).join('')+(n>6?`<p class="hint" style="margin:4px 0 0">Degree ${n} continues the pattern: ${Array.from({length:n+1},(_,i)=>binom(n,i)).join(', ')}.</p>`:'');
   $('sp').hidden=!S.split;
   if(S.split)$('spx').innerHTML=`The curve is cut at t = ${fmt(t)} into two Bézier curves of degree ${n}. The left half (green) uses b${sb(0)}<sup>0</sup> … b${sb(0)}<sup>${n}</sup>, the first point of each de Casteljau level; the right half (orange) uses the last point of each level.`};
@@ -310,7 +310,7 @@ const dExplain=(Lv,sq,k,cur,n,t)=>{
     <div class="terms"><div><span>${dH(i,r-1)}</span><b>${xyT(A)}</b></div><div><span>${dH(i+1,r-1)}</span><b>${xyT(B)}</b></div><div class="res"><span>${dH(i,r)}</span><b>${xyT(D)}</b></div></div>
     <p class="hint">The new point sits ${(t*100).toFixed(1)}% of the way along the pink leg. ${r===n?`This is the last level, so ${dH(i,r)} is the curve point C(t).`:`Level ${r} has ${n-r+1} point${n-r+1>1?'s':''} in all.`}</p>`}
   const C=Lv[n][0],C2=bezierPoint(S.pts,t);
-  return `<p>All ${sq.length} cuts are done, every one at the same fraction t = ${fmt(t)}.</p><div class="terms"><div class="res"><span>C(t) by de Casteljau</span><b>${xyT(C)}</b></div><div><span>C(t) = Σ B${sb('i,n')}(t) P${sb('i')}</span><b>${xyT(C2)}</b></div></div><p class="hint">Both routes give the same point. The points down the left edge of the triangle, ${dH(0,0)}, ${dH(0,1)}, …, ${dH(0,n)}, are the control points of the curve's left half, which is how Split at t works. Coordinates run 0 to 1 across the canvas, with y measured upward.</p>`};
+  return `<p>All ${sq.length} cuts are done, every one at the same fraction t = ${fmt(t)}.</p><div class="terms"><div class="res"><span>C(t) by de Casteljau</span><b>${xyT(C)}</b></div><div><span>C(t) = Σ B${sb('i,k')}(t) P${sb('i')}</span><b>${xyT(C2)}</b></div></div><p class="hint">Both routes give the same point. The points down the left edge of the triangle, ${dH(0,0)}, ${dH(0,1)}, …, ${dH(0,n)}, are the control points of the curve's left half, which is how Split at t works. Coordinates run 0 to 1 across the canvas, with y measured upward.</p>`};
 const dGo=v=>{S.db=v;tw=null;drawD()};
 const dAnim=v=>{S.db=v;if(RM.matches||v===0){tw=null;drawD();return}tw={k:v,t0:performance.now()};cancelAnimationFrame(twRaf);
   const loop=()=>{drawD();if(tw&&performance.now()-tw.t0<650)twRaf=requestAnimationFrame(loop);else{tw=null;drawD()}};loop()};
@@ -353,7 +353,7 @@ const drawP=()=>{const P=S.pts,n=deg(),t=T(),cs=[P.map(q=>q[0]),P.map(q=>1-q[1])
   const power=v=>{const a=pcoef(v);let h='';a.forEach((c,j)=>{if(j>0&&Math.abs(c)<5e-4)return;const neg=c<0&&j>0;h+=(j===0?'':neg?' − ':' + ')+`<span class="tm">${f3(j===0?c:Math.abs(c))}${pw('t',j)}</span>`});return h};
   const C=bezierPoint(P,t);
   $('pqh').textContent=`This curve: degree ${n}, ${n+1} control points`;
-  $('pq0').innerHTML=`For the curve above n = ${n}, so each sum has ${n+1} terms, and the coefficients ${Array.from({length:n+1},(_,i)=>binom(n,i)).join(', ')} are row ${n} of Pascal's triangle.`;
+  $('pq0').innerHTML=`For the curve above k = ${n}, so each sum has ${n+1} terms, and the coefficients ${Array.from({length:n+1},(_,i)=>binom(n,i)).join(', ')} are row ${n} of Pascal's triangle.`;
   $('pq').innerHTML=`<div class="terms">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div>
   <p style="margin:0">Bernstein form: each control point's coordinate times its Bernstein polynomial.</p>
   <p class="eq">x(t) = ${bern(cs[0])}</p><p class="eq">y(t) = ${bern(cs[1])}</p>
