@@ -110,7 +110,7 @@
     <h2>How a point is built</h2>
     <p>A tensor-product patch is built from curves you already know. Fix u: in a bicubic patch each row of four control points (P<sub>0j</sub> … P<sub>3j</sub>) is a Bézier curve, and evaluating the four row curves at u gives four new points R<sub>0</sub> … R<sub>3</sub> (purple). Those four points are the control points of a curve running the other way, and that curve lies on the surface: it is the iso line at this u (yellow). Evaluating it at v gives the surface point.</p>
     <p class="eq">S(u, v) = Σ<sub>i</sub> Σ<sub>j</sub> B<sub>i</sub>(u) B<sub>j</sub>(v) P<sub>ij</sub> = Σ<sub>j</sub> B<sub>j</sub>(v) R<sub>j</sub>(u)</p>
-    <p>Doing the columns first gives the same point, because the sum can be taken in either order. Only the four corner points lie on the surface; the twelve edge points shape the four boundary curves, and the four inner points shape the inside. At degree n everything works the same way with n + 1 points per row and n + 1 rows.</p>
+    <p>Doing the columns first gives the same point, because the sum can be taken in either order. Only the four corner points lie on the surface; the twelve edge points shape the four boundary curves, and the four inner points shape the inside. At degree k everything works the same way with k + 1 points per row and k + 1 rows.</p>
     <div class="row"><button id="bp" aria-pressed="false">Build a point</button></div>
     <div class="ws" style="grid-template-columns:60px minmax(0,1fr) 54px;margin-top:10px"><label for="bu">u</label><input id="bu" type="range" min="0" max="1" step="0.01"><output id="buo"></output></div>
     <div class="ws" style="grid-template-columns:60px minmax(0,1fr) 54px"><label for="bv">v</label><input id="bv" type="range" min="0" max="1" step="0.01"><output id="bvo"></output></div>
@@ -170,7 +170,7 @@
       <h3>How many columns does each level cost?</h3>
       <p><b>Set up:</b> Two Bézier patches, control net on. For each degree (2, 3 and 4), step the seam up from None to G3 and count the grey points in each row of B.</p>
       <p><b>Ask:</b> How many of B's columns does each level lock? Why is G3 not available at degree 2, and what is left of B at degree 3 when you choose G3?</p>
-      <details><summary>Answer</summary><p>G0 locks one column, G1 two, G2 three and G3 four: each extra derivative that has to match fixes one more column, because the k-th derivative at the end of a Bézier curve depends only on its last k + 1 points. A degree-n patch has n + 1 columns, so degree 2 runs out at G2 (all three columns locked) and cannot reach G3. At degree 3, G3 locks all four columns, so B is completely set by A and the β values and cannot be shaped at all. Degree 4 still leaves one free column at G3. This is one reason designers reach for higher degrees, or for B-splines, when they need very smooth joins.</p></details>
+      <details><summary>Answer</summary><p>G0 locks one column, G1 two, G2 three and G3 four: each extra derivative that has to match fixes one more column, because the n-th derivative at the end of a Bézier curve depends only on its last n + 1 points. A degree-k patch has k + 1 columns, so degree 2 runs out at G2 (all three columns locked) and cannot reach G3. At degree 3, G3 locks all four columns, so B is completely set by A and the β values and cannot be shaped at all. Degree 4 still leaves one free column at G3. This is one reason designers reach for higher degrees, or for B-splines, when they need very smooth joins.</p></details>
     </article>
     <article>
       <h3>Jump or kink?</h3>
@@ -182,13 +182,13 @@
       <h3>Local control on a B-spline surface</h3>
       <p><b>Set up:</b> B-spline surface, Shaded, seam lines on. At degree 3 it has 7 columns of control points and 4 patches. Drag a point in the first column, then the second, third and fourth. Then repeat at degree 2.</p>
       <p><b>Ask:</b> How many patches change each time? What is the most a single point can change, and does it depend on the degree?</p>
-      <details><summary>Answer</summary><p>At degree 3: one, two, three and four patches. At degree 2: one, two, three and three. A B-spline basis function of degree p is non-zero over at most p + 1 knot spans, so one control point moves at most p + 1 patches across: four for a cubic, three for a quadratic. Near a clamped end its support is cut short. At degree 4 the limit would be five, but this surface only has four patches. Across the other direction there is one span, so every point affects the full height.</p></details>
+      <details><summary>Answer</summary><p>At degree 3: one, two, three and four patches. At degree 2: one, two, three and three. A B-spline basis function of degree k is non-zero over at most k + 1 knot spans, so one control point moves at most k + 1 patches across: four for a cubic, three for a quadratic. Near a clamped end its support is cut short. At degree 4 the limit would be five, but this surface only has four patches. Across the other direction there is one span, so every point affects the full height.</p></details>
     </article>
     <article>
       <h3>Why seams are free on a B-spline surface</h3>
       <p><b>Set up:</b> B-spline surface, Zebra and then Curvature. Drag any points you like. Then try degrees 2 and 4.</p>
       <p><b>Ask:</b> Can you break the stripes at the cyan knot lines? Which conditions in the checklist hold at each degree, and why don't you need any constraints?</p>
-      <details><summary>Answer</summary><p>At degree 3 the stripes stay unbroken and without corners whatever you do, and G0 to C2 all hold (G3 does not). The patches share control points through the B-spline basis, which is C<sup>p−1</sup> at simple knots of degree p, so the continuity is built in. At degree 2 that is only C1: the stripes meet but can turn a corner, as at a G1 seam. At degree 4 it is C3, so G3 holds too. Joining separate Bézier patches needs the column-locking rules; a B-spline surface gets them for free, and that is one reason CAD systems use B-splines and NURBS.</p></details>
+      <details><summary>Answer</summary><p>At degree 3 the stripes stay unbroken and without corners whatever you do, and G0 to C2 all hold (G3 does not). The patches share control points through the B-spline basis, which is C<sup>k−1</sup> at simple knots of degree k, so the continuity is built in. At degree 2 that is only C1: the stripes meet but can turn a corner, as at a G1 seam. At degree 4 it is C3, so G3 holds too. Joining separate Bézier patches needs the column-locking rules; a B-spline surface gets them for free, and that is one reason CAD systems use B-splines and NURBS.</p></details>
     </article>
   </div>
 </div></section>
