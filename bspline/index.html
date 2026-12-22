@@ -96,7 +96,7 @@
   <h1>B-spline simulator</h1>
   <p>Choose 2 to 10 control points, drag them into shape, and pick a degree from 1 to 4. The basis functions decide how hard each point pulls on the curve at every parameter value t, and the Cox–de Boor recursion is how they are computed.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Degree p</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button></div></div>
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button></div></div>
     <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (dragged, inserted or elevated)</option></select></div>
     <div class="grp"><span class="lab">Curve type</span><div class="row"><button id="nw" aria-pressed="false">NURBS weights</button></div></div>
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
@@ -113,7 +113,7 @@
   <div class="side">
     <h3 id="wh">Weights at t</h3>
     <div id="wl"></div>
-    <div class="sum"><span>Sum of all <span id="sn">N</span><sub>i,p</sub>(t)</span><code id="sum">1.000</code></div>
+    <div class="sum"><span>Sum of all <span id="sn">N</span><sub>i,k</sub>(t)</span><code id="sum">1.000</code></div>
     <div id="wts" hidden>
       <hr>
       <h3>NURBS point weights w<sub>i</sub></h3>
@@ -130,7 +130,7 @@
 
 <section class="band" style="padding-top:0"><div class="in">
   <div class="hd2">
-    <div><h2>Basis functions</h2><p>Each control point P<sub>i</sub> owns one curve N<sub>i,p</sub>, drawn in its colour. Click the graph to move t; drag the knot dots below the axis to reshape every function at once.</p></div>
+    <div><h2>Basis functions</h2><p>Each control point P<sub>i</sub> owns one curve N<sub>i,k</sub>, drawn in its colour. Click the graph to move t; drag the knot dots below the axis to reshape every function at once.</p></div>
   </div>
   <svg id="bg" aria-label="Graph of the B-spline basis functions"></svg>
 </div></section>
@@ -147,17 +147,17 @@
 </div></section>
 
 <section class="band alt" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>Put the recursion to work: a B-spline curve is defined explicitly as a weighted sum of the control points, with the basis functions N<sub>i,p</sub> from the table above as the weights. Each N<sub>i,p</sub> is a polynomial of degree p on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points. To go further, with a knot vector you can type in, the curve equation worked out live and every basis function written piece by piece, open the <a href="../bspline-equations/">B-spline equation simulator</a>.</p></div></div>
+  <div class="hd2"><div><h2>Parametric equations of this curve</h2><p>Put the recursion to work: a B-spline curve is defined explicitly as a weighted sum of the control points, with the basis functions N<sub>i,k</sub> from the table above as the weights. Each N<sub>i,k</sub> is a polynomial of degree k on every knot span, so the curve's parametric equations x(t) and y(t) are a chain of polynomial pieces, one for each span. The second box shows the pieces of the simulator's curve at the top of the page and changes as you drag its points. To go further, with a knot vector you can type in, the curve equation worked out live and every basis function written piece by piece, open the <a href="../bspline-equations/">B-spline equation simulator</a>.</p></div></div>
   <div class="peq">
     <div class="card">
       <h3>Explicit definition</h3>
-      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) P<sub>i</sub>,</span> <span class="tm">u<sub>p</sub> ≤ t ≤ u<sub>m − p</sub></span></p>
+      <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,k</sub>(t) P<sub>i</sub>,</span> <span class="tm">u<sub>k</sub> ≤ t ≤ u<sub>m − k</sub></span></p>
       <p class="eq">N<sub>i,0</sub>(t) = <span class="tm">1 if u<sub>i</sub> ≤ t &lt; u<sub>i+1</sub>,</span> <span class="tm">0 otherwise</span></p>
-      <p class="eq">N<sub>i,p</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+p</sub> − u<sub>i</sub></span></span> N<sub>i,p−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+p+1</sub> − t</span><span>u<sub>i+p+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,p−1</sub>(t)</span></p>
+      <p class="eq">N<sub>i,k</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+k</sub> − u<sub>i</sub></span></span> N<sub>i,k−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+k+1</sub> − t</span><span>u<sub>i+k+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,k−1</sub>(t)</span></p>
       <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
-      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,p</sub>(t) y<sub>i</sub></span></p>
+      <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,k</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,k</sub>(t) y<sub>i</sub></span></p>
       <div id="pqr" hidden><p>With NURBS weights w<sub>i</sub> the sum is divided by the weighted sum of the basis functions, so each piece is a ratio of two polynomials:</p>
-      <p class="eq">C(t) = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,p</sub>(t)</span></span></p></div>
+      <p class="eq">C(t) = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,k</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,k</sub>(t)</span></span></p></div>
       <p class="hint" id="pq0"></p>
     </div>
     <div class="card">
@@ -168,7 +168,7 @@
 </div></section>
 
 <section class="band"><div class="in">
-  <div class="hd2"><div><h2>de Boor algorithm</h2><p>The same point C(t), found geometrically instead of from the equations above: cut each leg of the active control polygon at a ratio set by the knots, join the new points, and repeat p times. The last point lands exactly on the curve.</p></div></div>
+  <div class="hd2"><div><h2>de Boor algorithm</h2><p>The same point C(t), found geometrically instead of from the equations above: cut each leg of the active control polygon at a ratio set by the knots, join the new points, and repeat k times. The last point lands exactly on the curve.</p></div></div>
   <div class="cx">
     <div>
       <svg id="db" aria-label="de Boor construction of the curve point"></svg>
@@ -182,7 +182,7 @@
 </div></section>
 
 <section class="band alt"><div class="in">
-  <div class="hd2"><div><h2>Knot insertion (Boehm's algorithm)</h2><p>Adding a knot ū adds one control point without changing the curve at all. Only the p points next to ū are replaced, each one a point on an old leg of the control polygon, so the polygon cuts its corners and moves closer to the curve. Insert the same knot until it has multiplicity p to split the curve there, or insert every interior knot that way to turn a B-spline into Bézier pieces.</p></div></div>
+  <div class="hd2"><div><h2>Knot insertion (Boehm's algorithm)</h2><p>Adding a knot ū adds one control point without changing the curve at all. Only the k points next to ū are replaced, each one a point on an old leg of the control polygon, so the polygon cuts its corners and moves closer to the curve. Insert the same knot until it has multiplicity k to split the curve there, or insert every interior knot that way to turn a B-spline into Bézier pieces.</p></div></div>
   <div class="cx">
     <div>
       <svg id="ki" aria-label="Control polygon before and after knot insertion"></svg>
@@ -197,11 +197,11 @@
 </div></section>
 
 <section class="band"><div class="in">
-  <div class="hd2"><div><h2>Degree elevation</h2><p>Raise the degree from p to p + 1 and the curve stays exactly the same: a degree-p polynomial is also a degree-(p + 1) polynomial. To keep the same smoothness, every distinct knot gets one more copy, so the curve needs more control points, and the new control polygon hugs the curve more closely.</p></div></div>
+  <div class="hd2"><div><h2>Degree elevation</h2><p>Raise the degree from k to k + 1 and the curve stays exactly the same: a degree-p polynomial is also a degree-(k + 1) polynomial. To keep the same smoothness, every distinct knot gets one more copy, so the curve needs more control points, and the new control polygon hugs the curve more closely.</p></div></div>
   <div class="cx">
     <div>
       <svg id="ev" aria-label="Control polygon before and after degree elevation"></svg>
-      <p class="hint">Dashed: the control polygon now. Solid with pink squares: the control polygon at degree p + 1.</p>
+      <p class="hint">Dashed: the control polygon now. Solid with pink squares: the control polygon at degree k + 1.</p>
     </div>
     <div class="card">
       <div class="steps"><button id="evb">Raise degree</button><button id="evu">Undo</button><span id="evs"></span></div>
@@ -211,7 +211,7 @@
 </div></section>
 
 <section class="band" id="recursion"><div class="in">
-  <div class="hd2"><div><h2>Cox–de Boor recursion, step-by-step demonstration</h2><p>The Cox–de Boor triangle higher up the page stores the recursion as a table. Here it runs the way the formula is written: a call for N<sub>i,k</sub> makes two calls of degree k − 1, each of those makes two more, down to degree 0, and the answers come back up. The degree and the control points come from the simulator at the top: pick the control point whose basis function N<sub>i,p</sub> you want, then step through every call: what goes in, which knots it reads, and the arithmetic.</p></div></div>
+  <div class="hd2"><div><h2>Cox–de Boor recursion, step-by-step demonstration</h2><p>The Cox–de Boor triangle higher up the page stores the recursion as a table. Here it runs the way the formula is written: the call for the curve's basis function N<sub>i,k</sub>, of degree k, makes two calls of degree k − 1, each of those makes two calls of degree k − 2, and so on down to degree 0, and the answers come back up. The degree and the control points come from the simulator at the top: pick the control point whose basis function N<sub>i,k</sub> you want, then step through every call: what goes in, which knots it reads, and the arithmetic.</p></div></div>
   <div class="bar">
     <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="rci"></div></div>
     <div class="grp"><span class="lab">Step by</span><div class="row" id="rcm"><button data-m="line">Line of code</button><button data-m="call">Finished call</button><button data-m="deg">Degree</button></div></div>
@@ -251,7 +251,7 @@
       <h3>How many basis functions are non-zero?</h3>
       <p><b>Set up:</b> 7 control points, degree 3, clamped uniform knots.</p>
       <p><b>Ask:</b> Before moving t, predict how many N<sub>i,3</sub>(t) are non-zero at a typical t, and what they add up to. Then sweep t and watch the weights panel.</p>
-      <details><summary>Answer</summary><p>At most p + 1 = 4, because each N<sub>i,p</sub> is non-zero only on the p + 1 knot spans from u<sub>i</sub> to u<sub>i+p+1</sub>. Exactly 4 inside a span; when t sits exactly on a simple interior knot one of them is 0, leaving 3. They always add up to 1 (partition of unity).</p></details>
+      <details><summary>Answer</summary><p>At most k + 1 = 4, because each N<sub>i,k</sub> is non-zero only on the k + 1 knot spans from u<sub>i</sub> to u<sub>i+k+1</sub>. Exactly 4 inside a span; when t sits exactly on a simple interior knot one of them is 0, leaving 3. They always add up to 1 (partition of unity).</p></details>
     </article>
     <article>
       <h3>Local control</h3>
@@ -263,7 +263,7 @@
       <h3>Repeated knots and smoothness</h3>
       <p><b>Set up:</b> 7 control points, degree 3, clamped uniform knots (interior knots 0.25, 0.5, 0.75).</p>
       <p><b>Ask:</b> Under the basis graph, drag the knot at 0.75 onto 0.5, then the knot at 0.25 onto 0.5. What happens to the curve each time, and why?</p>
-      <details><summary>Answer</summary><p>A knot of multiplicity r gives continuity C<sup>p−r</sup> there. With 0.5 doubled the curve is still C<sup>1</sup> (smooth, but its curvature can jump). Tripled (r = p = 3) it is only C<sup>0</sup>: the curve passes through a control point and can form a sharp corner there.</p></details>
+      <details><summary>Answer</summary><p>A knot of multiplicity r gives continuity C<sup>k−r</sup> there. With 0.5 doubled the curve is still C<sup>1</sup> (smooth, but its curvature can jump). Tripled (r = k = 3) it is only C<sup>0</sup>: the curve passes through a control point and can form a sharp corner there.</p></details>
     </article>
     <article>
       <h3>Cox–de Boor by hand</h3>
@@ -279,14 +279,14 @@
     </article>    <article>
       <h3>The de Boor ratios</h3>
       <p><b>Set up:</b> the same curve as the previous exercise, t = 0.25.</p>
-      <p><b>Ask:</b> Compute every α the de Boor algorithm uses, using α = (t − u<sub>j</sub>) / (u<sub>j+p+1−r</sub> − u<sub>j</sub>). Then step through the de Boor panel to check.</p>
+      <p><b>Ask:</b> Compute every α the de Boor algorithm uses, using α = (t − u<sub>j</sub>) / (u<sub>j+k+1−r</sub> − u<sub>j</sub>). Then step through the de Boor panel to check.</p>
       <details><summary>Answer</summary><p>Level 1: α = 0.5 for j = 1 and α = 0.25 for j = 2. Level 2: α = 0.5 for j = 2. Three cuts in all, and the last point matches C(t) from the basis-function sum.</p></details>
     </article>
     <article>
       <h3>Clamped or uniform ends</h3>
       <p><b>Set up:</b> 6 control points, degree 3. Switch the knot vector between clamped uniform and uniform.</p>
       <p><b>Ask:</b> Where does the curve start in each case? Which knots make the difference?</p>
-      <details><summary>Answer</summary><p>Clamped: the first p + 1 knots are equal, so the curve starts exactly at P<sub>0</sub>, tangent to the first leg. Uniform: it starts at (P<sub>0</sub> + 4P<sub>1</sub> + P<sub>2</sub>) / 6, inside the control polygon, and the shaded parts of the basis graph lie outside the curve's domain.</p></details>
+      <details><summary>Answer</summary><p>Clamped: the first k + 1 knots are equal, so the curve starts exactly at P<sub>0</sub>, tangent to the first leg. Uniform: it starts at (P<sub>0</sub> + 4P<sub>1</sub> + P<sub>2</sub>) / 6, inside the control polygon, and the shaded parts of the basis graph lie outside the curve's domain.</p></details>
     </article>
     <article>
       <h3>Why √2⁄2 makes a circle</h3>
@@ -297,14 +297,14 @@
     <article>
       <h3>Knot insertion by hand</h3>
       <p><b>Set up:</b> 4 control points, degree 2, clamped uniform knots (U = [0, 0, 0, 0.5, 1, 1, 1]). Set ū = 0.25 in the knot-insertion panel.</p>
-      <p><b>Ask:</b> Which control points are replaced? Compute α<sub>i</sub> = (ū − u<sub>i</sub>) / (u<sub>i+p</sub> − u<sub>i</sub>) for each, say where the new points lie, then press Insert and check.</p>
+      <p><b>Ask:</b> Which control points are replaced? Compute α<sub>i</sub> = (ū − u<sub>i</sub>) / (u<sub>i+k</sub> − u<sub>i</sub>) for each, say where the new points lie, then press Insert and check.</p>
       <details><summary>Answer</summary><p>ū lies in span [u<sub>2</sub>, u<sub>3</sub>), so Q<sub>1</sub> and Q<sub>2</sub> are new and P<sub>0</sub>, P<sub>3</sub> are copied. α<sub>1</sub> = 0.25 / 0.5 = 0.5, so Q<sub>1</sub> is the midpoint of P<sub>0</sub>P<sub>1</sub>; α<sub>2</sub> = 0.25 / 1 = 0.25, so Q<sub>2</sub> = 0.75 P<sub>1</sub> + 0.25 P<sub>2</sub>, a quarter of the way from P<sub>1</sub> to P<sub>2</sub>. The corner at P<sub>1</sub> is cut off and the curve does not move.</p></details>
     </article>
     <article>
       <h3>Inserting a knot until it splits</h3>
       <p><b>Set up:</b> 7 control points, degree 3, clamped uniform knots. Set ū = 0.5.</p>
       <p><b>Ask:</b> How many times can you insert 0.5? Where does the last new control point lie? Has the curve lost any smoothness?</p>
-      <details><summary>Answer</summary><p>Twice: 0.5 is already a knot, and insertion stops when its multiplicity reaches p = 3. The middle new point then lies exactly on the curve at C(0.5). The curve is unchanged and still just as smooth; only its description now allows a corner there, which you can make by dragging that point's neighbours.</p></details>
+      <details><summary>Answer</summary><p>Twice: 0.5 is already a knot, and insertion stops when its multiplicity reaches k = 3. The middle new point then lies exactly on the curve at C(0.5). The curve is unchanged and still just as smooth; only its description now allows a corner there, which you can make by dragging that point's neighbours.</p></details>
     </article>
     <article>
       <h3>From B-spline to Bézier pieces</h3>
@@ -322,17 +322,17 @@
       <h3>How many new points?</h3>
       <p><b>Set up:</b> 6 control points, degree 2, clamped uniform knots.</p>
       <p><b>Ask:</b> Before pressing Raise degree, predict the new knot vector, the number of control points, and the smoothness at each interior knot.</p>
-      <details><summary>Answer</summary><p>U = [0, 0, 0, 0.25, 0.5, 0.75, 1, 1, 1] becomes [0, 0, 0, 0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1, 1, 1, 1]: 14 knots. Since knots = (n + 1) + p + 1, the curve now has n + 1 = 14 − 3 − 1 = 10 control points, one more for each of the 4 polynomial pieces. Each interior knot was simple at degree 2 (C<sup>1</sup>) and is double at degree 3, which is still C<sup>3−2</sup> = C<sup>1</sup>.</p></details>
+      <details><summary>Answer</summary><p>U = [0, 0, 0, 0.25, 0.5, 0.75, 1, 1, 1] becomes [0, 0, 0, 0, 0.25, 0.25, 0.5, 0.5, 0.75, 0.75, 1, 1, 1, 1]: 14 knots. Since knots = (n + 1) + k + 1, the curve now has n + 1 = 14 − 3 − 1 = 10 control points, one more for each of the 4 polynomial pieces. Each interior knot was simple at degree 2 (C<sup>1</sup>) and is double at degree 3, which is still C<sup>3−2</sup> = C<sup>1</sup>.</p></details>
     </article>
   </div>
 </div></section>
 
 <footer class="band"><div class="in notes">
-  <div><h3>Local control</h3><p>P<sub>i</sub> only affects the curve where N<sub>i,p</sub> is non-zero: the p + 1 knot spans from u<sub>i</sub> to u<sub>i+p+1</sub>. Drag a point and watch the far end stay put.</p></div>
-  <div><h3>Partition of unity</h3><p>Inside the domain the basis values always sum to 1, so C(t) is a weighted average of at most p + 1 points and stays in their convex hull.</p></div>
-  <div><h3>Knots and smoothness</h3><p>With simple knots the curve is C<sup>p−1</sup>. A knot repeated r times drops it to C<sup>p−r</sup>; drag knot dots together to make a corner appear.</p></div>
-  <div><h3>NURBS weights</h3><p>A NURBS divides by the weighted sum: R<sub>i,p</sub> = w<sub>i</sub>N<sub>i,p</sub> / Σ w<sub>j</sub>N<sub>j,p</sub>. That extra freedom draws exact conics. Try Circle arc: degree 2 with corner weights of √2⁄2.</p></div>
-  <div><h3>Clamped ends</h3><p>Repeating the end knots p + 1 times pins the curve to P<sub>0</sub> and P<sub>n</sub>. Uniform knots let the ends float inside the control polygon.</p></div>
+  <div><h3>Local control</h3><p>P<sub>i</sub> only affects the curve where N<sub>i,k</sub> is non-zero: the k + 1 knot spans from u<sub>i</sub> to u<sub>i+k+1</sub>. Drag a point and watch the far end stay put.</p></div>
+  <div><h3>Partition of unity</h3><p>Inside the domain the basis values always sum to 1, so C(t) is a weighted average of at most k + 1 points and stays in their convex hull.</p></div>
+  <div><h3>Knots and smoothness</h3><p>With simple knots the curve is C<sup>k−1</sup>. A knot repeated r times drops it to C<sup>k−r</sup>; drag knot dots together to make a corner appear.</p></div>
+  <div><h3>NURBS weights</h3><p>A NURBS divides by the weighted sum: R<sub>i,k</sub> = w<sub>i</sub>N<sub>i,k</sub> / Σ w<sub>j</sub>N<sub>j,k</sub>. That extra freedom draws exact conics. Try Circle arc: degree 2 with corner weights of √2⁄2.</p></div>
+  <div><h3>Clamped ends</h3><p>Repeating the end knots k + 1 times pins the curve to P<sub>0</sub> and P<sub>n</sub>. Uniform knots let the ends float inside the control polygon.</p></div>
 </div>
 <div class="in refs" id="references">
   <h2>References</h2>
@@ -444,7 +444,7 @@ const drawP=()=>{if(!ok()){$('pq').innerHTML='<p class="hint">Add at least two c
   $('pqr').hidden=!S.nurbs;
   const spans=[];for(let j=g.p;j<g.m-g.p;j++)if(g.U[j]<g.U[j+1])spans.push(j);
   $('pqh').textContent=`This curve: degree ${g.p}, ${g.n+1} control points, ${spans.length} piece${spans.length>1?'s':''}`;
-  $('pq0').innerHTML=`For the simulator's curve n = ${g.n} and p = ${g.p}, so the knot vector has (n + 1) + p + 1 = n + p + 2 = ${g.m+1} knots, U = [ ${g.U.map(fmt).join(', ')} ], and the curve runs from u${sb(g.p)} = ${fmt(g.a)} to u${sb(g.m-g.p)} = ${fmt(g.b)}. Each piece uses only p + 1 = ${g.p+1} control points.`;
+  $('pq0').innerHTML=`For the simulator's curve n = ${g.n} and k = ${g.p}, so the knot vector has (n + 1) + k + 1 = n + k + 2 = ${g.m+1} knots, U = [ ${g.U.map(fmt).join(', ')} ], and the curve runs from u${sb(g.p)} = ${fmt(g.a)} to u${sb(g.m-g.p)} = ${fmt(g.b)}. Each piece uses only k + 1 = ${g.p+1} control points.`;
   const comb=(N,v)=>{const r=Array(g.p+1).fill(0);N.forEach((c,i)=>c.forEach((a,k)=>{if(k<=g.p)r[k]+=a*v[i]}));return r};
   const lo=g.s-g.p,act=Array.from({length:g.p+1},(_,k)=>lo+k).filter(i=>i>=0&&i<=g.n);
   const nT=(i,v)=>`<span class="tm">${rw?f3(w[i])+' · ':''}<b style="color:${PAL[i]}">${f3(v)}</b> ${Nn(i,g.p)}(t)</span>`;
@@ -476,7 +476,7 @@ const drawW=()=>{if(!ok()){$('wl').innerHTML='<p class="hint">No curve yet.</p>'
   $('sum').textContent=f3(N.reduce((a,b)=>a+b,0));
   $('kv').innerHTML='U = [ '+g.U.map((u,j)=>`<span class="${j===g.s||j===g.s+1?'hi':''}">${fmt(u)}</span>`).join(', ')+' ]';
   const lo=Math.max(0,g.s-g.p);
-  $('sp').innerHTML=`(n + 1) + p + 1 = n + p + 2 = ${g.m+1} knots for n + 1 = ${g.n+1} control points of degree p = ${g.p}. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}) = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}), so only ${Nn(lo,g.p)} … ${Nn(g.s,g.p)} can be non-zero: P${sb(lo)}–P${sb(g.s)} shape this piece.`};
+  $('sp').innerHTML=`(n + 1) + k + 1 = n + k + 2 = ${g.m+1} knots for n + 1 = ${g.n+1} control points of degree k = ${g.p}. t = ${fmt(g.t)} lies in span [${un(g.s)}, ${un(g.s+1)}) = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}), so only ${Nn(lo,g.p)} … ${Nn(g.s,g.p)} can be non-zero: P${sb(lo)}–P${sb(g.s)} shape this piece.`};
 
 /* ---------- Cox–de Boor triangle ---------- */
 const stepInfo=g=>{const sq=seqOf(g),L=sq.length,st=S.step==null?L:Math.max(0,Math.min(S.step,L));return{sq,L,st}};
@@ -516,7 +516,7 @@ const exCell=(g,T,i,k)=>{const U=g.U,t=g.t;
 const exDone=(g,T)=>{const lo=Math.max(0,g.s-g.p),rows=[];let sum=0;for(let i=lo;i<=g.s;i++){sum+=T[g.p][i];rows.push(`<div><span>${Nn(i,g.p)}(t) → weight of P${sb(i)}</span><b>${f3(T[g.p][i])}</b></div>`)}
   let nr='';if(S.nurbs){let den=0;for(let i=lo;i<=g.s;i++)den+=Wt(i)*T[g.p][i];const rr=[];
     for(let i=lo;i<=g.s;i++)rr.push(`<div><span>R${sb(i+','+g.p)} = ${wFmt(Wt(i))} × ${f3(T[g.p][i])} ÷ ${f3(den)}</span><b>${f3(den>0?Wt(i)*T[g.p][i]/den:0)}</b></div>`);
-    nr=`<p><b>NURBS step.</b> Multiply each value by its point's weight and divide by the weighted sum, so the rational weights still add up to 1:</p><p class="eq">R${sb('i,p')}(t) = ${fr(`w${sb('i')} N${sb('i,p')}(t)`,`Σ w${sb('j')} N${sb('j,p')}(t)`)}</p><div class="terms">${rr.join('')}<div class="res"><span>Σ w${sb('j')}N${sb('j,p')}(t)</span><b>${f3(den)}</b></div></div>`}
+    nr=`<p><b>NURBS step.</b> Multiply each value by its point's weight and divide by the weighted sum, so the rational weights still add up to 1:</p><p class="eq">R${sb('i,k')}(t) = ${fr(`w${sb('i')} N${sb('i,k')}(t)`,`Σ w${sb('j')} N${sb('j,k')}(t)`)}</p><div class="terms">${rr.join('')}<div class="res"><span>Σ w${sb('j')}N${sb('j,k')}(t)</span><b>${f3(den)}</b></div></div>`}
   return `<p>All non-zero values are computed. The last column holds the ${S.nurbs?'B-spline values':'weights'} of the ${g.s-lo+1} active control points at t = ${fmt(g.t)}:</p><div class="terms">${rows.join('')}<div class="res"><span>Sum</span><b>${f3(sum)}</b></div></div>${nr}<p class="hint">Press <b>Start over</b> to watch the recursion build these values from degree 0, or click any cell to inspect it.</p>`};
 const exZero=(g,i,k)=>`<p>${Nn(i,k)} is non-zero only on its support [${un(i)}, ${un(i+k+1)}) = [${fmt(g.U[i])}, ${fmt(g.U[i+k+1])}).</p><p>t = ${fmt(g.t)} is outside it, so ${Nn(i,k)}(t) = <b>0</b> and the recursion never needs to evaluate it.</p><p class="hint">Click a solid cell, or press Next, to return to the steps.</p>`;
 
@@ -623,9 +623,9 @@ const rcEx=(g,tr,A)=>{const U=g.U,t=g.t,R=tr.nodes[0];
     <p class="hint">The call tree asks for ${w>1?'these':'this'} ${cnt} time${cnt>1?'s':''}; degree by degree, each is worked out once.${d?' A factor whose bottom is 0 counts as 0.':''}</p>`}
   const n=A.cur,i=n.i,k=n.k,ty=A.ev.t;
   if(ty==='call')return `<p><b>Call ${Nn(i,k)}(t)</b>, asked for by ${rcWho(tr,n)}.</p>
-    <div class="terms"><div><span>i, which function</span><b>${i}</b></div><div><span>k, its degree</span><b>${k}</b></div><div><span>t, where to evaluate it</span><b>${fmt(t)}</b></div><div><span>Knots it reads: ${un(i)} … ${un(i+k+1)}</span><b>${U.slice(i,i+k+2).map(fmt).join(', ')}</b></div></div>
+    <div class="terms"><div><span>i, which function</span><b>${i}</b></div><div><span>Degree of this call</span><b>${k}</b></div><div><span>t, where to evaluate it</span><b>${fmt(t)}</b></div><div><span>Knots it reads: ${un(i)} … ${un(i+k+1)}</span><b>${U.slice(i,i+k+2).map(fmt).join(', ')}</b></div></div>
     <p>Its support is [${un(i)}, ${un(i+k+1)}) = [${fmt(U[i])}, ${fmt(U[i+k+1])}). ${n.in?'t is inside it, so the answer can be non-zero.':'t is outside it, so the answer will be 0, but plain recursion still makes every call below to find that out.'}</p>
-    <p class="hint">${k?`k = ${k}, not 0, so it needs two degree-${k-1} values: ${Nn(i,k-1)}(t) and ${Nn(i+1,k-1)}(t).`:'k = 0: this is the base case, so no more calls.'}</p>${rcRep(n)}`;
+    <p class="hint">${k?`Degree ${k}, not 0, so it needs two degree-${k-1} values: ${Nn(i,k-1)}(t) and ${Nn(i+1,k-1)}(t).`:'Degree 0: this is the base case, so no more calls.'}</p>${rcRep(n)}`;
   if(ty==='base'){const em=!(U[i]<U[i+1]),end=n.v===1&&!(t<U[i+1]);
     return `<p class="eq">${Nn(i,0)}(t) = 1 if ${un(i)} ≤ t &lt; ${un(i+1)}, else 0</p>
     <p class="eq">is ${fmt(U[i])} ≤ ${fmt(t)} &lt; ${fmt(U[i+1])}? &ensp;→&ensp; <b>${n.v}</b></p>
@@ -711,7 +711,7 @@ const dExplain=(g,lv,al,sq,k,cur)=>{const U=g.U,t=g.t,p=g.p,s=g.s,nb=S.nurbs?`<p
     <p class="hint">The new point sits ${(a*100).toFixed(1)}% of the way along the pink leg. ${r===p?`This is the last level, so ${dH(j,r)} is the curve point C(t).`:`Level ${r} needs ${p-r+1} point${p-r+1>1?'s':''} in all.`}</p>${nb}`}
   const rows=[];for(let r=1;r<=p;r++){const as=[];for(let j=s-p+r;j<=s;j++)as.push(f3(al[r+','+j]));rows.push(`<div><span>Level ${r} α</span><b>${as.join(', ')}</b></div>`)}
   const C=prj(lv[p][s]),C2=pt(t,s);
-  return `<p>All ${sq.length} cuts are done. The ratios used at each level:</p><div class="terms">${rows.join('')}<div class="res"><span>C(t) by de Boor</span><b>${xyT(C)}</b></div><div><span>C(t) = Σ ${S.nurbs?'R':'N'}${sb('i,p')}(t) P${sb('i')}</span><b>${xyT(C2)}</b></div></div><p class="hint">Both routes give the same point. de Boor's triangle of points has the same shape as the Cox–de Boor triangle of basis values below. Coordinates run 0 to 1 across the canvas, with y measured upward.</p>${nb}`};
+  return `<p>All ${sq.length} cuts are done. The ratios used at each level:</p><div class="terms">${rows.join('')}<div class="res"><span>C(t) by de Boor</span><b>${xyT(C)}</b></div><div><span>C(t) = Σ ${S.nurbs?'R':'N'}${sb('i,k')}(t) P${sb('i')}</span><b>${xyT(C2)}</b></div></div><p class="hint">Both routes give the same point. de Boor's triangle of points has the same shape as the Cox–de Boor triangle of basis values below. Coordinates run 0 to 1 across the canvas, with y measured upward.</p>${nb}`};
 const dGo=v=>{S.db=v;tw=null;drawD()};
 const dAnim=v=>{S.db=v;if(RM.matches||v===0){tw=null;drawD();return}tw={k:v,t0:performance.now()};cancelAnimationFrame(twRaf);
   const loop=()=>{drawD();if(tw&&performance.now()-tw.t0<650)twRaf=requestAnimationFrame(loop);else{tw=null;drawD()}};loop()};
@@ -724,7 +724,7 @@ const boehm=g=>{const p=g.p,U=g.U,ub=g.t,k=g.s,mult=U.filter(u=>Math.abs(u-ub)<1
   const U2=U.slice(0,k+1).concat([ub],U.slice(k+1));
   let why='';if(S.pts.length>=10)why=`There are already 10 control points, the most this simulator allows. Choose fewer points to try insertion.`;
   else if(!(ub>g.a+1e-9&&ub<g.b-1e-9))why=`ū must lie strictly inside the curve's domain (${fmt(g.a)}, ${fmt(g.b)}). Move the slider away from the ends.`;
-  else if(mult>=p)why=`ū = ${fmt(ub)} already has multiplicity ${mult} = p, so the curve is already split here: one of its control points lies on the curve. Inserting it again would add nothing new.`;
+  else if(mult>=p)why=`ū = ${fmt(ub)} already has multiplicity ${mult} = k, so the curve is already split here: one of its control points lies on the curve. Inserting it again would add nothing new.`;
   let dev=0;if(!why){for(let q=0;q<=150;q++){const t=g.a+(g.b-g.a)*q/150,o=evalH(Pw,U,p,t),nw=evalH(Q,U2,p,t);dev=Math.max(dev,Math.hypot(o[0]-nw[0],o[1]-nw[1]))}}
   return{p,k,ub,mult,Q,U2,al,lo:k-p+1,why,dev}};
 const changed=(b,i)=>i in b.al&&b.al[i]>1e-9&&b.al[i]<1-1e-9;
@@ -748,7 +748,7 @@ const iExplain=(g,b)=>{const kv=U=>'[ '+U.map((u,j)=>j===b.k+1?`<span class="hi"
   return `<p>ū = ${fmt(b.ub)} lies in span [${un(b.k)}, ${un(b.k+1)}). Points before Q${sb(b.lo)} and after Q${sb(b.k)} are copied; the ${b.p} in between are new.</p>
   <p class="eq">Q${sb('i')}${W?'<sup>w</sup>':''} = α${sb('i')} P${sb('i')}${W?'<sup>w</sup>':''} + (1 − α${sb('i')}) P${sb('i−1')}${W?'<sup>w</sup>':''}</p>
   <div class="terms">${rows.join('')}</div>
-  <p class="hint">Each new point lies on the old leg P${sb('i−1')}P${sb('i')}, a fraction α${sb('i')} of the way along.${W?' With NURBS weights on, the blend is made on the lifted points (w·x, w·y, w), so the new weights are blends of the old ones.':''} New knot vector: U = ${kv(b.U2)}${b.mult?` (ū already appeared ${b.mult} time${b.mult>1?'s':''}; afterwards ${b.mult+1}${b.mult+1===b.p?' = p, so the curve will be split here':''})`:''}.</p>
+  <p class="hint">Each new point lies on the old leg P${sb('i−1')}P${sb('i')}, a fraction α${sb('i')} of the way along.${W?' With NURBS weights on, the blend is made on the lifted points (w·x, w·y, w), so the new weights are blends of the old ones.':''} New knot vector: U = ${kv(b.U2)}${b.mult?` (ū already appeared ${b.mult} time${b.mult>1?'s':''}; afterwards ${b.mult+1}${b.mult+1===b.p?' = k, so the curve will be split here':''})`:''}.</p>
   <div class="terms"><div class="res"><span>Largest change in the curve</span><b>${f3(b.dev)}</b></div></div>`};
 const insertKnot=()=>{if(!ok())return;const g=G(),b=boehm(g);if(b.why)return;save();
   S.pts=b.Q.map(prj);S.w=b.Q.map(h=>+h[2].toFixed(6));S.U=b.U2;S.kt='custom';S.step=null;S.db=null;S.zc=null;draw()};
@@ -762,7 +762,7 @@ const elev=g=>{const p=g.p,q=p+1,U=g.U,m=U.length-1,grp=[];U.forEach(v=>{const l
   const U2=[];grp.forEach(([v,r])=>{for(let k=0;k<=r;k++)U2.push(v)});const n2=U2.length-q-2,segs=grp.length-1;
   const clampedEnds=U.slice(0,p+1).every(v=>v===U[0])&&U.slice(m-p).every(v=>v===U[m]);
   let why='';if(p>=4)why='Degree 4 is the highest this simulator shows, so the degree cannot be raised further here.';
-  else if(!clampedEnds)why='Degree elevation here needs clamped ends (the first and last knots repeated p + 1 times). Switch the knot vector to Clamped uniform to try it.';
+  else if(!clampedEnds)why='Degree elevation here needs clamped ends (the first and last knots repeated k + 1 times). Switch the knot vector to Clamped uniform to try it.';
   else if(n2+1>10)why=`At degree ${q} this curve would need ${n2+1} control points, more than the 10 this simulator allows. Choose fewer points or a lower degree.`;
   if(why)return{why,p,q,U2,n2,segs};
   const Pw=S.pts.map((pp,i)=>[Wt(i)*pp[0],Wt(i)*pp[1],Wt(i)]);
@@ -791,8 +791,8 @@ const eExplain=(g,e)=>{const L=U=>'[ '+U.map(fmt).join(', ')+' ]';
   let rows='';if(one){rows=Array.from({length:e.n2+1},(_,i)=>{const a=i/e.q;return `<div><span>Q${sb(i)} = ${i===0?`P${sb(0)}`:i===e.q?`P${sb(g.p)}`:`${f3(a)} P${sb(i-1)} + ${f3(1-a)} P${sb(i)}`}</span><b>${W?`w = ${f3(e.Q[i][2])}`:xyT(prj(e.Q[i]))}</b></div>`}).join('')}
   else rows=e.Q.map((h,i)=>`<div><span>Q${sb(i)}</span><b>${W?`${xyT(prj(h))}, w = ${f3(h[2])}`:xyT(prj(h))}</b></div>`).join('');
   return `<p>Degree ${e.p} → ${e.q}. Every distinct knot gets one more copy:</p><p class="hint">U = ${L(g.U)}<br>U′ = ${L(e.U2)}</p>
-  <p>${g.n+1} control points become ${e.n2+1}: one more for each of the ${e.segs} polynomial piece${e.segs>1?'s':''}. A knot of multiplicity r gives C<sup>p−r</sup>; afterwards it has multiplicity r + 1 at degree p + 1, which is C<sup>(p+1)−(r+1)</sup> = C<sup>p−r</sup>, so the smoothness is unchanged.</p>
-  ${one?`<p class="eq">Q${sb('i')} = ${fr('i','p + 1')} P${sb('i−1')} + (1 − ${fr('i','p + 1')}) P${sb('i')}</p>`:`<p class="hint">With interior knots, each polynomial piece is elevated with the Bézier rule Q${sb('i')} = ${fr('i','p + 1')}P${sb('i−1')} + (1 − ${fr('i','p + 1')})P${sb('i')} and the extra knots are then removed again. The simulator gets the same unique answer by solving directly for the degree-${e.q} B-spline that matches the curve.</p>`}
+  <p>${g.n+1} control points become ${e.n2+1}: one more for each of the ${e.segs} polynomial piece${e.segs>1?'s':''}. A knot of multiplicity r gives C<sup>p−r</sup>; afterwards it has multiplicity r + 1 at degree k + 1, which is C<sup>(k+1)−(r+1)</sup> = C<sup>p−r</sup>, so the smoothness is unchanged.</p>
+  ${one?`<p class="eq">Q${sb('i')} = ${fr('i','k + 1')} P${sb('i−1')} + (1 − ${fr('i','k + 1')}) P${sb('i')}</p>`:`<p class="hint">With interior knots, each polynomial piece is elevated with the Bézier rule Q${sb('i')} = ${fr('i','k + 1')}P${sb('i−1')} + (1 − ${fr('i','k + 1')})P${sb('i')} and the extra knots are then removed again. The simulator gets the same unique answer by solving directly for the degree-${e.q} B-spline that matches the curve.</p>`}
   ${W?'<p class="hint">With NURBS weights on, the elevation is done on the lifted points (w·x, w·y, w), so the new weights come out of the same rule.</p>':''}
   <div class="terms">${rows}<div class="res"><span>Largest change in the curve</span><b>${f3(e.dev)}</b></div></div>`};
 const elevate=()=>{if(!ok())return;const g=G(),e=elev(g);if(e.why)return;save();
