@@ -115,7 +115,10 @@
     return { W, H, u, R, X: nx => ox + nx * XR * u, Y: ny => oy + ny * YR * u,
       ix: px => (px - ox) / (XR * u), iy: py => (py - oy) / (YR * u),
       WX: x => ox + (x - R.x0) * u, WY: y => oy + (R.y1 - y) * u,
-      toW: q => [R.x0 + q[0] * XR, R.y1 - q[1] * YR] };
+      toW: q => [R.x0 + q[0] * XR, R.y1 - q[1] * YR],
+      /* Snap a normalized point to the nearest multiple of st in plane coordinates. */
+      snap: (q, st) => { const x = Math.round((R.x0 + q[0] * XR) / st) * st, y = Math.round((R.y1 - q[1] * YR) / st) * st;
+        return [Math.max(0, Math.min(1, +((x - R.x0) / XR).toFixed(6))), Math.max(0, Math.min(1, +((R.y1 - y) / YR).toFixed(6)))]; } };
   };
   /* Grid for a plane: lines every step / 2, darker every step, axes with arrows (through the origin when it is inside),
      and numbers every step (every 2 steps when the cells are small). id names the arrow marker; it must be unique on the page. */
