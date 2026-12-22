@@ -169,6 +169,16 @@
       <div id="rc"></div>
     </div>
   </div>
+  <div class="card" id="whyr" style="position:static;margin-top:18px">
+    <h3 style="margin:0 0 12px">Why rational curves are useful</h3>
+    <div class="use" style="margin-bottom:12px">
+      <div><h3>Exact circles and conics</h3><p>A polynomial curve can only approximate a circle: the usual cubic quarter circle is off by about 0.03% of the radius. A rational quadratic draws it exactly, which matters for holes, fillets, pipes, cylinders and anything that must be truly round.</p></div>
+      <div><h3>Control without more points</h3><p>A weight pulls the curve toward its point or lets it go while the control polygon stays where it is. A corner can be tightened or a bulge softened without adding points or raising the degree.</p></div>
+      <div><h3>One form for every curve</h3><p>Ordinary Bézier curves (all weights 1), conics and free-form shapes are all the same kind of curve. Their B-spline version, NURBS, is how CAD systems and exchange formats such as IGES and STEP store curves and surfaces.</p></div>
+      <div><h3>Exact under perspective</h3><p>A perspective view of a rational curve is found by transforming its control points, with their weights. Ordinary polynomial curves only keep that property for moves, rotations, scaling and other affine maps.</p></div>
+    </div>
+    <p class="hint" style="margin:0">The price is a more complicated parameter: a point no longer moves round a rational circle at constant speed, and derivatives need the quotient rule. The NURBS simulator shows the same weights on B-splines.</p>
+  </div>
 </div></section>
 
 <section class="band alt" id="instructors"><div class="in">
