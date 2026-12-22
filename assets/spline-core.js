@@ -105,5 +105,34 @@
   /* Index of the screen point nearest (px, py) within r pixels, or -1. pts are [sx, sy]. */
   const nearest = (pts, px, py, r) => { let best = -1, bd = r; pts.forEach((q, i) => { const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = i } }); return best; };
 
-  window.SplineCore = { knots, span, spanD, coxDeBoor, bernstein, binom, deCasteljau, bezierPoint, split, elevate, hull, PALETTE, fmt, f3, layout, grabRadius, nearest };
+  /* Cartesian plane. R = {x0, x1, y0, y1} is a rectangle of the x-y plane drawn at one scale (square grid cells)
+     inside an SVG. Points are stored normalized: nx from 0 to 1 left to right, ny from 0 to 1 top to bottom.
+     X, Y map normalized points to pixels; WX, WY map plane coordinates; ix, iy invert X, Y; toW gives plane coordinates. */
+  const plane = (sv, R) => {
+    const W = sv.clientWidth, H = sv.clientHeight, L = 40, Rt = 18, T = 22, B = 34, XR = R.x1 - R.x0, YR = R.y1 - R.y0;
+    const u = Math.max(1, Math.min((W - L - Rt) / XR, (H - T - B) / YR));
+    const ox = L + ((W - L - Rt) - u * XR) / 2, oy = T + ((H - T - B) - u * YR) / 2;
+    return { W, H, u, R, X: nx => ox + nx * XR * u, Y: ny => oy + ny * YR * u,
+      ix: px => (px - ox) / (XR * u), iy: py => (py - oy) / (YR * u),
+      WX: x => ox + (x - R.x0) * u, WY: y => oy + (R.y1 - y) * u,
+      toW: q => [R.x0 + q[0] * XR, R.y1 - q[1] * YR] };
+  };
+  /* Grid for a plane: lines every step / 2, darker every step, axes with arrows (through the origin when it is inside),
+     and numbers every step (every 2 steps when the cells are small). id names the arrow marker; it must be unique on the page. */
+  const grid = (m, id, step = 1) => {
+    const { WX, WY, R, u } = m, hs = step / 2, e = 1e-9, num = v => String(+v.toFixed(6)).replace('-', '\u2212');
+    const ax = R.x0 <= 0 && R.x1 >= 0 ? 0 : R.x0, ay = R.y0 <= 0 && R.y1 >= 0 ? 0 : R.y0;
+    let h = `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gah"/></marker></defs>`;
+    for (let q = Math.ceil(R.x0 / hs - e); q * hs <= R.x1 + e; q++) h += `<line class="${q % 2 ? 'gmn' : 'gmj'}" x1="${WX(q * hs)}" x2="${WX(q * hs)}" y1="${WY(R.y0)}" y2="${WY(R.y1)}"/>`;
+    for (let q = Math.ceil(R.y0 / hs - e); q * hs <= R.y1 + e; q++) h += `<line class="${q % 2 ? 'gmn' : 'gmj'}" x1="${WX(R.x0)}" x2="${WX(R.x1)}" y1="${WY(q * hs)}" y2="${WY(q * hs)}"/>`;
+    h += `<line class="gax" x1="${WX(R.x0)}" y1="${WY(ay)}" x2="${WX(R.x1) + 12}" y2="${WY(ay)}" marker-end="url(#${id})"/><line class="gax" x1="${WX(ax)}" y1="${WY(R.y0)}" x2="${WX(ax)}" y2="${WY(R.y1) - 12}" marker-end="url(#${id})"/>`;
+    const ls = u * step < 30 ? 2 * step : step;
+    for (let q = Math.ceil(R.x0 / ls - e); q * ls <= R.x1 + e; q++) { const v = q * ls; if (Math.abs(v - ax) < e && ax !== R.x0) continue; h += `<text class="gtx" x="${WX(v)}" y="${WY(ay) + 18}" text-anchor="middle">${num(v)}</text>`; }
+    for (let q = Math.ceil(R.y0 / ls - e); q * ls <= R.y1 + e; q++) { const v = q * ls; if (Math.abs(v - ay) < e) continue; h += `<text class="gtx" x="${WX(ax) - 8}" y="${WY(v) + 4}" text-anchor="end">${num(v)}</text>`; }
+    if (ax !== R.x0 && ay !== R.y0) h += `<text class="gtx" x="${WX(0) - 7}" y="${WY(0) + 17}" text-anchor="end">0</text>`;
+    h += `<text class="gnm" x="${WX(R.x1) - 4}" y="${WY(ay) - 7}" text-anchor="end">x</text><text class="gnm" x="${WX(ax) + 9}" y="${WY(R.y1) + 4}">y</text>`;
+    return h;
+  };
+
+  window.SplineCore = { knots, span, spanD, coxDeBoor, bernstein, binom, deCasteljau, bezierPoint, split, elevate, hull, PALETTE, fmt, f3, layout, grabRadius, nearest, plane, grid };
 })();

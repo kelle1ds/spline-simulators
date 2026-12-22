@@ -161,3 +161,10 @@ a.sim:hover{border-color:var(--acc)}
 /* ---------- knot insertion ---------- */
 #ki,#ev{width:100%;height:clamp(320px,50vh,480px);display:block;background:var(--panel);border-radius:14px}
 .lift{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 5}
+/* Cartesian grid on the curve simulators (SplineCore.grid) */
+.gmn{stroke:var(--line);stroke-width:1;opacity:.6}
+.gmj{stroke:var(--line);stroke-width:1.4}
+.gax{stroke:var(--mute);stroke-width:1.8}
+.gah{fill:var(--mute)}
+.gtx{font:12px "Red Hat Text",system-ui,sans-serif;fill:var(--mute)}
+.gnm{font:italic 700 15px "Red Hat Text",system-ui,sans-serif;fill:var(--mute)}
