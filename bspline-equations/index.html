@@ -416,6 +416,14 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
       h3+=`<p class="eq"><span class="tm">${nm}(t) =</span> ${tm.join(' + ')} <span class="tm">= ${polyH(PNk(g,k,s)[i],'t')}</span> <span class="tm">→ <b class="val">${f3(T3[k][i])}</b></span></p>`}}
   const sum=act.reduce((a,i)=>a+val(i),0);
   h3+=`<p class="hint" style="margin:0">The degree ${p} values are the weights used in step 4: ${act.map(i=>f3(val(i))).join(' + ')} = ${f3(sum)}. They always add up to 1.</p>`;
+  // Full explicit function on this span: substitute the derived polynomials into C(t) and collect powers of t.
+  const NP=act.map(i=>PNk(g,p,s)[i]),comb=v=>NP.reduce((a,c,q)=>padd(a,c.map(x=>x*v[act[q]])),[0]),sp3=`[${nf(U[s])}, ${nf(U[s+1])}${t<U[s+1]?')':']'}`;
+  h3+=`<h4>Full explicit function on span ${s}, ${sp3}</h4>
+    <p class="eq">C(t) = ${act.map((i,q)=>`<span class="tm">(${polyH(NP[q],'t')}) ${cl(i,Pn(i))}</span>`).join(' + ')}</p>
+    <p>With ${act.map(i=>`${cl(i,Pn(i))} = (${f3(xs[i])}, ${f3(ys[i])})`).join(', ')}, collecting powers of t gives</p>
+    <p class="eq"><span class="tm">x(t) =</span> ${polyH(comb(xs),'t')}</p>
+    <p class="eq"><span class="tm">y(t) =</span> ${polyH(comb(ys),'t')}</p>
+    <p class="hint" style="margin:0">This is the whole curve between ${un(s)} and ${un(s+1)} as one polynomial of degree ${p}. Move t into another span and a different polynomial takes over.</p>`;
   $('l3').innerHTML=h3;
   const C=curveAt(g,t,s),row=(v,nm)=>`<p class="eq">${nm}(t) = ${act.map(i=>`<span class="tm">${f3(val(i))} × ${cl(i,nf(v[i]))}</span>`).join(' + ')} <span class="tm">= <b class="val">${f3(nm==='x'?C[0]:1-C[1])}</b></span></p>`;
   $('l4').innerHTML=`<h3><span class="no">4</span>Add up the weighted control points</h3>
