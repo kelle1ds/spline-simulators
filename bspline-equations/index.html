@@ -115,7 +115,7 @@
   <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/" aria-current="page">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a></div>
 </div></nav><header class="band"><div class="in">
   <h1>B-spline equation simulator</h1>
-  <p>The next step after the <a href="../bspline/" style="color:#fff">B-spline simulator</a>: with t running from 0 to 1, type or drag every knot of the knot vector, watch the curve equation C(t) worked out with real numbers as t moves, and see each basis function and the curve itself written out as a chain of polynomial pieces.</p>
+  <p>The next step after the <a href="../bspline/" style="color:#fff">B-spline simulator</a>: with every knot between 0 and 1, type or drag every knot of the knot vector, watch the curve equation C(t) worked out with real numbers as t moves, and see each basis function and the curve itself written out as a chain of polynomial pieces.</p>
   <div class="bar">
     <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button></div></div>
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
@@ -136,7 +136,7 @@
     <p class="hint" id="kvh" style="margin:0 0 10px"></p>
     <div id="ke" class="ke"></div>
     <p id="kmsg" class="hint" role="status"></p>
-    <p class="hint">Type a value (such as 0.25 or 1/3) and press Enter, or drag the knot dots under the graph below. Knots may repeat but never decrease. The bold boxes, where the curve starts and ends, stay fixed at 0 and 1 so that t always runs from 0 to 1; pink ones bound the span that holds t.</p>
+    <p class="hint">Type a value (such as 0.25 or 1/3) and press Enter, or drag the knot dots under the graph below. Knots may repeat but never decrease. The bold boxes, the first and last knots, stay fixed at 0 and 1, so every knot lies between 0 and 1; pink ones bound the span that holds t.</p>
     <hr>
     <h3>Smoothness at each knot</h3>
     <ul id="kc" class="kcl"></ul>
@@ -183,7 +183,7 @@
 </div></section>
 
 <section class="band" id="instructors"><div class="in">
-  <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. The knot vector is normalized so t always runs from 0 to 1, the four live steps show a complete worked evaluation, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
+  <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. The knot vector is normalized so every knot lies between 0 and 1 (with clamped knots t runs from 0 to 1), the four live steps show a complete worked evaluation, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
   <div class="use">
     <div><h3>Lecture demo</h3><p>Start with 4 control points of degree 2, derive one basis function on the board, then reveal it in the piecewise card and drag t through the live equation.</p></div>
     <div><h3>Lab</h3><p>Pairs work through the exercises below, writing each polynomial by hand before checking it in the simulator.</p></div>
@@ -218,7 +218,7 @@
       <h3>The local parameter τ</h3>
       <p><b>Set up:</b> 8 control points, degree 3, uniform (unclamped) knots. Choose P<sub>3</sub> and Local τ per span.</p>
       <p><b>Ask:</b> Write down the four pieces of N<sub>3,3</sub> in τ. Now choose P<sub>4</sub>. What do you notice, and why does it happen?</p>
-      <details><summary>Answer</summary><p>The pieces are τ³⁄6, (−3τ³ + 3τ² + 3τ + 1)⁄6, (3τ³ − 6τ² + 4)⁄6 and (1 − τ)³⁄6, shown as decimals. N<sub>4,3</sub> has exactly the same four pieces, one span later. With equally spaced knots every basis function is a shifted copy of one function, so in the local parameter all of them use the same four polynomials. In powers of t the coefficients differ, because each piece is shifted and squeezed into a span of width 0.2.</p></details>
+      <details><summary>Answer</summary><p>The pieces are τ³⁄6, (−3τ³ + 3τ² + 3τ + 1)⁄6, (3τ³ − 6τ² + 4)⁄6 and (1 − τ)³⁄6, shown as decimals. N<sub>4,3</sub> has exactly the same four pieces, one span later. With equally spaced knots every basis function is a shifted copy of one function, so in the local parameter all of them use the same four polynomials. In powers of t the coefficients differ, because each piece is shifted and squeezed into a span of width 1⁄11 ≈ 0.091.</p></details>
     </article>
     <article>
       <h3>Only k + 1 terms</h3>
@@ -271,14 +271,12 @@ const sbs=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
 const DER=['','′','″','‴','<sup>(4)</sup>','<sup>(5)</sup>'];
 
 /* ---------- knot vectors ---------- */
-// Normalized: the curve's range [u_p, u_m-p] is always [0, 1], so t runs from 0 to 1.
-// Uniform (unclamped) knots therefore reach below 0 and above 1.
-const kFor=(n,p,k)=>{const m=n+p+1,d=m-2*p;
-  if(k==='uniform')return Array.from({length:m+1},(_,j)=>+((j-p)/d).toFixed(12));
-  return knots(n,p,'clamped')};
+// Normalized: every knot lies in [0, 1], with u_0 = 0 and u_m = 1 fixed. The curve runs from u_k to u_m-k,
+// which is all of [0, 1] for clamped knots and a middle stretch of it for uniform (unclamped) knots.
+const kFor=(n,p,k)=>knots(n,p,k==='uniform'?'uniform':'clamped');
 const fix=()=>{if(!['clamped','uniform','custom'].includes(S.kt)){S.kt='clamped';S.U=null}S.pd=Math.min(3,Math.max(1,S.pd));
   const n=S.pts.length-1;S.p=Math.min(S.pd,n);const m=n+S.p+1;
-  if(S.kt==='custom'&&S.U&&(S.U[S.p]!==0||S.U[m-S.p]!==1))S.U=null;
+  if(S.kt==='custom'&&S.U&&(S.U[0]!==0||S.U[S.U.length-1]!==1))S.U=null;
   if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clamped';note=`The knot vector was reset: n + 1 = ${n+1} control points of degree k = ${S.p} need (n + 1) + k + 1 = n + k + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
   S.sel=Math.max(0,Math.min(S.sel,n))};
 const G=()=>{const n=S.pts.length-1,p=S.p,U=S.U,m=U.length-1,a=U[p],b=U[m-p],t=a+S.f*(b-a);return{n,p,U,m,a,b,t,s:spanD(t,U,p)}};
@@ -360,8 +358,8 @@ const drawB=g=>{const sv=$('bg'),W=sv.clientWidth,Hh=sv.clientHeight,U=g.U,p=g.p
 let keKey='';
 const drawK=g=>{const box=$('ke'),key=g.U.length+'';
   if(key!==keKey){keKey=key;box.innerHTML=g.U.map((_,j)=>`<label><span>${un(j)}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-j="${j}" aria-label="Knot u ${j}"></label>`).join('')}
-  box.querySelectorAll('label').forEach((lb,j)=>{const fx=j===g.p||j===g.m-g.p;lb.className=(fx?'dm ':'')+(j===g.s||j===g.s+1?'sp':'');const inp=lb.querySelector('input');inp.readOnly=fx;inp.title=fx?'Fixed, so that t runs from 0 to 1':'';if(document.activeElement!==inp)inp.value=String(+g.U[j].toFixed(4))});
-  $('kvh').innerHTML=`n + 1 = ${g.n+1} control points of degree k = ${g.p} need (n + 1) + k + 1 = n + k + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The knot vector is normalized: the curve runs from ${un(g.p)} = 0 to ${un(g.m-g.p)} = 1, so t always goes from 0 to 1.`;
+  box.querySelectorAll('label').forEach((lb,j)=>{const fx=j===0||j===g.m;lb.className=(fx?'dm ':'')+(j===g.s||j===g.s+1?'sp':'');const inp=lb.querySelector('input');inp.readOnly=fx;inp.title=fx?'Fixed, so that every knot lies between 0 and 1':'';if(document.activeElement!==inp)inp.value=String(+g.U[j].toFixed(4))});
+  $('kvh').innerHTML=`n + 1 = ${g.n+1} control points of degree k = ${g.p} need (n + 1) + k + 1 = n + k + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The knot vector is normalized: ${un(0)} = 0 and ${un(g.m)} = 1, so every knot lies between 0 and 1. The curve runs from ${un(g.p)} = ${nf(g.a)} to ${un(g.m-g.p)} = ${nf(g.b)}${g.a===0&&g.b===1?', the whole of [0, 1]':', so t goes from '+nf(g.a)+' to '+nf(g.b)+'; outside that stretch fewer than k + 1 basis functions are switched on, and there is no curve'}.`;
   $('kt').value=S.kt;
   let h='';groups(g.U).forEach(([v,js])=>{const r=js.length;let what;
     if(v<g.a||v>g.b)what='outside the curve';
@@ -527,7 +525,7 @@ $('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
 $('rt').addEventListener('click',e=>{const b=e.target.closest('.rn');if(!b)return;TR.n=+b.dataset.n;draw()});
 ['t','t2'].forEach(id=>$(id).addEventListener('input',e=>{S.f=e.target.value/1000;draw()}));
 $('ke').addEventListener('change',e=>{const inp=e.target.closest('input');if(!inp)return;const j=+inp.dataset.j,U=S.U,m=U.length-1,p=S.p;
-  if(j===p||j===m-p){inp.value=String(U[j]);setMsg(`${un(j)} is fixed at ${U[j]}, so that t runs from 0 to 1.`);return}
+  if(j===0||j===m){inp.value=String(U[j]);setMsg(`${un(j)} is fixed at ${U[j]}, so that every knot lies between 0 and 1.`);return}
   const str=inp.value.trim().replace(/−/g,'-').replace(',','.'),fq=str.match(/^(-?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/),v=fq?+fq[1]/+fq[2]:/^-?\d*\.?\d+$/.test(str)?+str:NaN;
   if(!isFinite(v)){setMsg(`${un(j)} needs a number, such as 0.25 or 1/3.`);inp.value=String(+U[j].toFixed(4));return}
   const lo=j>0?U[j-1]:-Infinity,hi=j<m?U[j+1]:Infinity,w=Math.min(hi,Math.max(lo,v));
@@ -557,7 +555,7 @@ $('sn').addEventListener('click',()=>{S.snap=!S.snap;if(S.snap)S.pts=S.pts.map(S
 /* graph: drag knots or move t */
 let gd=null;
 const niceStep=r=>{const c=[.001,.002,.005,.01,.02,.05,.1,.2,.5,1];return c.find(s=>s>=r/100)||1};
-const fixedJ=j=>j===S.p||j===S.U.length-1-S.p;
+const fixedJ=j=>j===0||j===S.U.length-1;
 const bgX=e=>e.clientX-$('bg').getBoundingClientRect().left,bgY=e=>e.clientY-$('bg').getBoundingClientRect().top;
 const setTx=x=>{const g=G(),u=bgM.inv(x);S.f=Math.max(0,Math.min(1,(u-g.a)/(g.b-g.a)));draw()};
 const dragKnot=x=>{const U=S.U,m=U.length-1,p=S.p,j=gd.j,st=niceStep(gd.u1-gd.u0);let v=bgM.inv(x);
