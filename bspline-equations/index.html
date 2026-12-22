@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>B-spline equation simulator</title>
-<meta name="claude:search" content="An advanced B-spline equation simulator: drag control points, type or drag every knot of the knot vector, and watch the curve equation C(t) evaluated live in four steps (find the span, keep the p + 1 non-zero terms, evaluate each basis polynomial, add the weighted points). Every basis function and the curve itself are written out as piecewise polynomials, in powers of t or in a local parameter on each span, with tables that check where the pieces meet and how many derivatives match at each knot. Includes classroom exercises with answers.">
+<meta name="claude:search" content="An advanced B-spline equation simulator: drag control points, type or drag every knot of the knot vector, and watch the curve equation C(t) evaluated live in four steps (find the span, keep the k + 1 non-zero terms, evaluate each basis polynomial, add the weighted points). Every basis function and the curve itself are written out as piecewise polynomials, in powers of t or in a local parameter on each span, with tables that check where the pieces meet and how many derivatives match at each knot. Includes classroom exercises with answers.">
 <meta name="description" content="Free advanced B-spline equation simulator: edit the knot vector by typing or dragging, watch C(t) = Σ N(t)P evaluated step by step with real numbers, and see every basis function and the curve written out as piecewise polynomials, with the smoothness checked at each knot.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -114,7 +114,7 @@
   <h1>B-spline equation simulator</h1>
   <p>The next step after the <a href="../bspline/" style="color:#fff">B-spline simulator</a>: with t running from 0 to 1, type or drag every knot of the knot vector, watch the curve equation C(t) worked out with real numbers as t moves, and see each basis function and the curve itself written out as a chain of polynomial pieces.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Degree p</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button></div></div>
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button></div></div>
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
     <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (edited)</option></select></div>
     <div class="grp"><span class="lab">Write polynomials in</span><div class="row" id="fm"><button data-f="t">Powers of t</button><button data-f="tau">Local τ per span</button></div></div>
@@ -142,7 +142,7 @@
 
 <section class="band" style="padding-top:0"><div class="in">
   <div class="hd2">
-    <div><h2>Basis functions and the knot vector</h2><p>Every control point P<sub>i</sub> owns one basis function N<sub>i,p</sub>, drawn in its colour; the chosen one is drawn bold, with dashed lines where its pieces meet. Click or drag in the graph to move t. Drag a knot dot sideways to change that knot; drop it onto a neighbour to repeat a knot.</p></div>
+    <div><h2>Basis functions and the knot vector</h2><p>Every control point P<sub>i</sub> owns one basis function N<sub>i,k</sub>, drawn in its colour; the chosen one is drawn bold, with dashed lines where its pieces meet. Click or drag in the graph to move t. Drag a knot dot sideways to change that knot; drop it onto a neighbour to repeat a knot.</p></div>
     <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel"></div></div>
   </div>
   <svg id="bg" aria-label="Graph of the B-spline basis functions over the knot vector"></svg>
@@ -150,7 +150,7 @@
 
 <section class="band alt" id="tree"><div class="in">
   <div class="hd2">
-    <div><h2>Where the basis values come from: the call tree</h2><p>Every basis value used in the Live curve equation below is computed by the Cox–de Boor recursion. A call for degree k makes two calls of degree k − 1, and so on down to degree 0, which only checks whether t lies in a knot span. The tree shows every call for the chosen control point's basis function at the current t, with the factors a and b on its branches. Click any call to see how it is worked out. To step through the calls one at a time, use the <a href="../bspline/#recursion">step-by-step demonstration</a> on the B-spline page.</p></div>
+    <div><h2>Where the basis values come from: the call tree</h2><p>Every basis value used in the Live curve equation below is computed by the Cox–de Boor recursion. The call for the curve's degree k makes two calls of degree k − 1, each of those makes two calls of degree k − 2, and so on down to degree 0, which only checks whether t lies in a knot span. The tree shows every call for the chosen control point's basis function at the current t, with the factors a and b on its branches. Click any call to see how it is worked out. To step through the calls one at a time, use the <a href="../bspline/#recursion">step-by-step demonstration</a> on the B-spline page.</p></div>
     <div class="grp"><span class="lab">Basis function of control point</span><div class="row" id="sel2"></div></div>
   </div>
   <div class="cx">
@@ -161,8 +161,8 @@
 </div></section>
 
 <section class="band" id="live"><div class="in">
-  <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,p</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only p + 1 of them can be non-zero. These four steps evaluate the curve exactly the way a program does, with the numbers of the curve above. Move t, drag a point or change a knot and every number updates.</p>
-    <p class="note"><b>Notation.</b> Lowercase <b>p</b> is the <b>degree</b> of the curve (1, 2 or 3), as in N<sub>i,p</sub> and “p + 1 terms”. Uppercase <b>P</b><sub>i</sub> is a <b>control point</b>. They are different things: here p = <span id="pnote">3</span>, and the curve has <span id="nnote">6</span> control points, P<sub>0</sub> to P<sub id="lnote">5</sub>. Other letters: <b>n</b> + 1 is the number of control points, <b>s</b> is the knot span that contains t, and <b>u</b><sub>j</sub> is a knot.</p></div></div>
+  <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,k</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only k + 1 of them can be non-zero. These four steps evaluate the curve exactly the way a program does, with the numbers of the curve above. Move t, drag a point or change a knot and every number updates.</p>
+    <p class="note"><b>Notation.</b> <b>k</b> is the <b>degree</b> of the curve (1, 2 or 3), as in N<sub>i,k</sub> and “k + 1 terms”; inside the recursion, the calls below it have degree k − 1, k − 2, … down to 0. <b>P</b><sub>i</sub> is a <b>control point</b>. Here k = <span id="pnote">3</span>, and the curve has <span id="nnote">6</span> control points, P<sub>0</sub> to P<sub id="lnote">5</sub>. Other letters: <b>n</b> + 1 is the number of control points, <b>s</b> is the knot span that contains t, and <b>u</b><sub>j</sub> is a knot.</p></div></div>
   <div class="leq">
     <div class="card" id="l1"></div>
     <div class="card" id="l2"></div>
@@ -172,7 +172,7 @@
 </div></section>
 
 <section class="band alt" id="pieces"><div class="in">
-  <div class="hd2"><div><h2>Piecewise polynomials</h2><p>Between two neighbouring knots every basis function is an ordinary polynomial of degree p, so a B-spline is a chain of polynomial pieces. The left card writes out the chosen basis function piece by piece; the right card does the same for the curve's x(t) and y(t). The tables check how smoothly the pieces meet: a knot repeated r times keeps the value and the first p − r derivatives equal on both sides.</p></div></div>
+  <div class="hd2"><div><h2>Piecewise polynomials</h2><p>Between two neighbouring knots every basis function is an ordinary polynomial of degree k, so a B-spline is a chain of polynomial pieces. The left card writes out the chosen basis function piece by piece; the right card does the same for the curve's x(t) and y(t). The tables check how smoothly the pieces meet: a knot repeated r times keeps the value and the first k − r derivatives equal on both sides.</p></div></div>
   <div class="peq">
     <div class="card"><h3 id="bfh"></h3><div id="bf"></div></div>
     <div class="card"><h3 id="cph"></h3><div id="cp"></div></div>
@@ -197,7 +197,7 @@
       <h3>Do the pieces meet smoothly?</h3>
       <p><b>Set up:</b> the same curve and basis function as the previous exercise.</p>
       <p><b>Ask:</b> At t = 0.5, compare the two pieces of N<sub>1,2</sub>: their values, their first derivatives and their second derivatives. What smoothness do you expect, and does the join table agree?</p>
-      <details><summary>Answer</summary><p>Both pieces give 0.5 at t = 0.5, and both slopes are −2 (4 − 12t and −4 + 4t). The second derivatives are −12 and 4, so they jump. The knot 0.5 appears once (r = 1), so the function is C<sup>p − r</sup> = C<sup>1</sup>, which is what the table shows.</p></details>
+      <details><summary>Answer</summary><p>Both pieces give 0.5 at t = 0.5, and both slopes are −2 (4 − 12t and −4 + 4t). The second derivatives are −12 and 4, so they jump. The knot 0.5 appears once (r = 1), so the function is C<sup>k − r</sup> = C<sup>1</sup>, which is what the table shows.</p></details>
     </article>
     <article>
       <h3>The curve equation by hand</h3>
@@ -218,19 +218,19 @@
       <details><summary>Answer</summary><p>The pieces are τ³⁄6, (−3τ³ + 3τ² + 3τ + 1)⁄6, (3τ³ − 6τ² + 4)⁄6 and (1 − τ)³⁄6, shown as decimals. N<sub>4,3</sub> has exactly the same four pieces, one span later. With equally spaced knots every basis function is a shifted copy of one function, so in the local parameter all of them use the same four polynomials. In powers of t the coefficients differ, because each piece is shifted and squeezed into a span of width 0.2.</p></details>
     </article>
     <article>
-      <h3>Only p + 1 terms</h3>
+      <h3>Only k + 1 terms</h3>
       <p><b>Set up:</b> 10 control points, degree 2, any knot vector.</p>
       <p><b>Ask:</b> How many terms does the full sum C(t) = Σ N<sub>i,2</sub>(t) P<sub>i</sub> have, and how many survive in step 2? What does this mean for a program that evaluates the curve?</p>
-      <details><summary>Answer</summary><p>The full sum has n + 1 = 10 terms, but only p + 1 = 3 survive, because each N<sub>i,p</sub> is zero outside [u<sub>i</sub>, u<sub>i+p+1</sub>). A program finds the span first and evaluates just those p + 1 basis functions, so the cost depends on the degree, not on the number of control points. This is also why moving one control point changes only part of the curve.</p></details>
+      <details><summary>Answer</summary><p>The full sum has n + 1 = 10 terms, but only k + 1 = 3 survive, because each N<sub>i,k</sub> is zero outside [u<sub>i</sub>, u<sub>i+k+1</sub>). A program finds the span first and evaluates just those k + 1 basis functions, so the cost depends on the degree, not on the number of control points. This is also why moving one control point changes only part of the curve.</p></details>
     </article>
   </div>
 </div></section>
 
 <footer class="band"><div class="in notes">
-  <div><h3>Piecewise polynomials</h3><p>On each non-empty knot span [u<sub>j</sub>, u<sub>j+1</sub>) every N<sub>i,p</sub> is a single polynomial of degree p. The knots are exactly where one piece hands over to the next.</p></div>
+  <div><h3>Piecewise polynomials</h3><p>On each non-empty knot span [u<sub>j</sub>, u<sub>j+1</sub>) every N<sub>i,k</sub> is a single polynomial of degree k. The knots are exactly where one piece hands over to the next.</p></div>
   <div><h3>Local parameter</h3><p>Writing each piece in τ = (t − u<sub>j</sub>) ⁄ (u<sub>j+1</sub> − u<sub>j</sub>), which runs from 0 to 1 across the span, gives short, comparable formulas, and it is how a span is handed to the Bézier form.</p></div>
-  <div><h3>Smoothness</h3><p>Across a knot of multiplicity r the pieces agree in value and in the first p − r derivatives. Simple knots give C<sup>p−1</sup>; a knot repeated p times allows a corner.</p></div>
-  <div><h3>Only p + 1 terms</h3><p>At any t, at most p + 1 basis functions are non-zero, and they add up to 1. Evaluating a B-spline means finding the span, then summing just those terms.</p></div>
+  <div><h3>Smoothness</h3><p>Across a knot of multiplicity r the pieces agree in value and in the first k − r derivatives. Simple knots give C<sup>k−1</sup>; a knot repeated k times allows a corner.</p></div>
+  <div><h3>Only k + 1 terms</h3><p>At any t, at most k + 1 basis functions are non-zero, and they add up to 1. Evaluating a B-spline means finding the span, then summing just those terms.</p></div>
 </div>
 <div class="in refs" id="references">
   <h2>References</h2>
@@ -277,7 +277,7 @@ const kFor=(n,p,k)=>{const m=n+p+1,d=m-2*p;
 const fix=()=>{if(!['clamped','uniform','custom'].includes(S.kt)){S.kt='clamped';S.U=null}S.pd=Math.min(3,Math.max(1,S.pd));
   const n=S.pts.length-1;S.p=Math.min(S.pd,n);const m=n+S.p+1;
   if(S.kt==='custom'&&S.U&&(S.U[S.p]!==0||S.U[m-S.p]!==1))S.U=null;
-  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clamped';note=`The knot vector was reset: n + 1 = ${n+1} control points of degree p = ${S.p} need (n + 1) + p + 1 = n + p + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
+  if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clamped';note=`The knot vector was reset: n + 1 = ${n+1} control points of degree k = ${S.p} need (n + 1) + k + 1 = n + k + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
   S.sel=Math.max(0,Math.min(S.sel,n))};
 const G=()=>{const n=S.pts.length-1,p=S.p,U=S.U,m=U.length-1,a=U[p],b=U[m-p],t=a+S.f*(b-a);return{n,p,U,m,a,b,t,s:spanD(t,U,p)}};
 const groups=U=>{const r=[];U.forEach((v,j)=>{const l=r[r.length-1];if(l&&l[0]===v)l[1].push(j);else r.push([v,[j]])});return r};
@@ -357,7 +357,7 @@ let keKey='';
 const drawK=g=>{const box=$('ke'),key=g.U.length+'';
   if(key!==keKey){keKey=key;box.innerHTML=g.U.map((_,j)=>`<label><span>${un(j)}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-j="${j}" aria-label="Knot u ${j}"></label>`).join('')}
   box.querySelectorAll('label').forEach((lb,j)=>{const fx=j===g.p||j===g.m-g.p;lb.className=(fx?'dm ':'')+(j===g.s||j===g.s+1?'sp':'');const inp=lb.querySelector('input');inp.readOnly=fx;inp.title=fx?'Fixed, so that t runs from 0 to 1':'';if(document.activeElement!==inp)inp.value=String(+g.U[j].toFixed(4))});
-  $('kvh').innerHTML=`n + 1 = ${g.n+1} control points of degree p = ${g.p} need (n + 1) + p + 1 = n + p + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The knot vector is normalized: the curve runs from ${un(g.p)} = 0 to ${un(g.m-g.p)} = 1, so t always goes from 0 to 1.`;
+  $('kvh').innerHTML=`n + 1 = ${g.n+1} control points of degree k = ${g.p} need (n + 1) + k + 1 = n + k + 2 = ${g.m+1} knots, u${sb(0)} to u${sb(g.m)}. The knot vector is normalized: the curve runs from ${un(g.p)} = 0 to ${un(g.m-g.p)} = 1, so t always goes from 0 to 1.`;
   $('kt').value=S.kt;
   let h='';groups(g.U).forEach(([v,js])=>{const r=js.length;let what;
     if(v<g.a||v>g.b)what='outside the curve';
@@ -392,14 +392,14 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
   const rows=S.pts.map((_,i)=>{const on=act.includes(i),a=U[i],b=U[i+p+1];
     return `<tr class="${on?'':'off'}"><td>${cl(i,Pn(i))}</td><td>[${un(i)}, ${un(i+p+1)}) = [${nf(a)}, ${nf(b)})</td><td>${on?'<b>yes, keep</b>':`no, so ${Nn(i,p)}(t) = 0`}</td></tr>`}).join('');
   const off=g.n+1-act.length;
-  $('l2').innerHTML=`<h3><span class="no">2</span>Keep the p + 1 terms that can be non-zero</h3>
+  $('l2').innerHTML=`<h3><span class="no">2</span>Keep the k + 1 terms that can be non-zero</h3>
     <p>The full definition has one term for every control point:</p>
     <p class="eq">${full}</p>
-    <p>But each basis function ${Nn('i',p)} is zero everywhere except on its own <b>support</b>: the p + 1 = ${p+1} knot spans from ${un('i')} to ${un('i+p+1')}. So for each control point, ask whether its support contains t = ${nf(t)}, which sits in span ${s}:</p>
+    <p>But each basis function ${Nn('i',p)} is zero everywhere except on its own <b>support</b>: the k + 1 = ${p+1} knot spans from ${un('i')} to ${un('i+k+1')}. So for each control point, ask whether its support contains t = ${nf(t)}, which sits in span ${s}:</p>
     <div class="tw2"><table class="jt st"><tr><th>Point</th><th>Support of its N${sb('i,'+p)}</th><th>Contains t?</th></tr>${rows}</table></div>
-    <p>A support covers span s exactly when i ≤ s ≤ i + p, that is, when s − p ≤ i ≤ s. Here that is i = ${s-p} to ${s}: always p + 1 = ${act.length} points in a row. Every other term is 0 × P${sb('i')} and drops out, so the sum shrinks to</p>
+    <p>A support covers span s exactly when i ≤ s ≤ i + k, that is, when s − k ≤ i ≤ s. Here that is i = ${s-p} to ${s}: always k + 1 = ${act.length} points in a row. Every other term is 0 × P${sb('i')} and drops out, so the sum shrinks to</p>
     <p class="eq">C(t) = <span class="tm">${sg(s,`i = ${s-p}`)} ${Nn('i',p)}(t) P${sb('i')}</span> <span class="tm">=</span> ${act.map(i=>`<span class="tm">${cl(i,Nn(i,p))}(t) ${cl(i,Pn(i))}</span>`).join(' + ')}</p>
-    <p class="hint" style="margin:0">${off>0?`The other ${off} control point${off>1?'s have':' has'} no effect on the curve at this t. That is local control: moving one point changes only the part of the curve where its basis function is non-zero (the coloured band on the canvas). It is also why a program only ever evaluates p + 1 basis functions, however many control points there are.`:'Here every control point is kept, because the curve has only p + 1 of them. Add more control points to see the others drop out.'}</p>`;
+    <p class="hint" style="margin:0">${off>0?`The other ${off} control point${off>1?'s have':' has'} no effect on the curve at this t. That is local control: moving one point changes only the part of the curve where its basis function is non-zero (the coloured band on the canvas). It is also why a program only ever evaluates k + 1 basis functions, however many control points there are.`:'Here every control point is kept, because the curve has only k + 1 of them. Add more control points to see the others drop out.'}</p>`;
   // Step 3: derive the basis polynomials on span s, degree by degree, from N_s,0 = 1.
   let h3=`<h3><span class="no">3</span>Evaluate each basis polynomial at t</h3>
     <p>First find the knot span that contains t: span ${s} = [${un(s)}, ${un(s+1)}${t<U[s+1]?')':']'} = [${nf(U[s])}, ${nf(U[s+1])}${t<U[s+1]?')':']'}.${(()=>{const e=[];for(let j=0;j<s;j++)if(U[j+1]-U[j]<1e-12)e.push(j);return e.length?` (Span${e.length>1?'s':''} ${e.length>1?e.slice(0,-1).join(', ')+' and '+e[e.length-1]:e[0]} ${e.length>1?'are':'is'} empty, because ${e.length>1?'their':'its'} two knots are equal, so t can never fall in ${e.length>1?'them':'it'}.)`:''})()} Then run the Cox–de Boor recursion on that span, keeping t as a variable, and build each degree from the one below. The arrow gives each value at t = ${nf(t)}.</p>
@@ -429,7 +429,7 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
 const jumpRow=(lab,r,p,cells)=>`<tr><td class="lb">${lab}</td><td>${r}</td><td>${r<=p?`C<sup>${p-r}</sup>`:'break'}</td>${cells}</tr>`;
 const drawBF=g=>{const U=g.U,p=g.p,i=S.sel,a=U[i],b=U[i+p+1],sp=[];for(let j=i;j<=i+p;j++)if(U[j]<U[j+1])sp.push(j);
   $('bfh').innerHTML=`${cl(i,Nn(i,p))}, the basis function of ${cl(i,Pn(i))}`;
-  let h=`<p>Its support is [${un(i)}, ${un(i+p+1)}) = [${nf(a)}, ${nf(b)}): p + 1 = ${p+1} knot spans, of which ${sp.length} ${sp.length===1?'is':'are'} non-empty, so it has ${sp.length} polynomial piece${sp.length===1?'':'s'}.</p>`;
+  let h=`<p>Its support is [${un(i)}, ${un(i+p+1)}) = [${nf(a)}, ${nf(b)}): k + 1 = ${p+1} knot spans, of which ${sp.length} ${sp.length===1?'is':'are'} non-empty, so it has ${sp.length} polynomial piece${sp.length===1?'':'s'}.</p>`;
   if(!sp.length){$('bf').innerHTML=h+'<p>All its spans have zero length, so this basis function is zero everywhere.</p>';return}
   const end=j=>U[j+1]===g.b&&U[j+1]===U[g.m]?'≤':'&lt;';
   h+=`<div class="pwz"><span>${Nn(i,p)}(t) =</span><div class="cases">`;
@@ -441,7 +441,7 @@ const drawBF=g=>{const U=g.U,p=g.p,i=S.sel,a=U[i],b=U[i+p+1],sp=[];for(let j=i;j
     bk.forEach(([v,js])=>{const r=js.length,jl=sp.filter(j=>U[j+1]===v).pop(),jr=sp.find(j=>U[j]===v);let cells='';
       for(let k=0;k<=p;k++){const L=pev(pderK(PN(g,jl)[i],k),v),R=pev(pderK(PN(g,jr)[i],k),v);cells+=Math.abs(L-R)<1e-6*(1+Math.abs(L))?`<td>✓ ${nf(L)}</td>`:`<td class="jp">${nf(L)} → ${nf(R)}</td>`}
       h+=jumpRow(nf(v),r,p,cells)});
-    h+=`</table></div><p class="hint" style="margin:0">Each column compares the left piece with the right piece at the knot: ✓ means they agree; a pink pair means a jump. With multiplicity r the first p − r derivatives must agree; the rest may jump.</p>`}
+    h+=`</table></div><p class="hint" style="margin:0">Each column compares the left piece with the right piece at the knot: ✓ means they agree; a pink pair means a jump. With multiplicity r the first k − r derivatives must agree; the rest may jump.</p>`}
   $('bf').innerHTML=h};
 const drawCP=g=>{const U=g.U,p=g.p,[xs,ys]=coords(),sp=spans(g).filter(j=>j>=p&&j<g.m-p);
   $('cph').innerHTML=`The curve C(t): ${sp.length} polynomial piece${sp.length===1?'':'s'}`;
@@ -492,7 +492,7 @@ const drawT=g=>{const key=g.U.join()+'|'+g.p+'|'+S.sel;if(key!==TR.key){TR.key=k
     h+=`<p class="eq">b = ${fr(`${un(i+k+1)} − t`,`${un(i+k+1)} − ${un(i+1)}`)} = ${cur.d2?`${fr(`${nf(U[i+k+1])} − ${nf(t)}`,`${nf(U[i+k+1])} − ${nf(U[i+1])}`)} = <b>${f3(cur.b)}</b>`:z}</p>`;
     h+=`<p class="eq">${Nn(i,k)}(t) = <span class="tm">${f3(cur.a)} × ${f3(vL)}</span> + <span class="tm">${f3(cur.b)} × ${f3(vR)}</span> <span class="tm">= <b class="val">${f3(cur.v)}</b></span></p>`}
   h+=`<p style="margin-top:12px">On the span [${un(g.s)}, ${un(g.s+1)}) that holds t, the same recursion run on polynomials instead of numbers gives</p><p class="eq">${Nn(i,k)}(t) = ${disp(PNk(g,k,g.s)[i],U[g.s],U[g.s+1])}</p>`;
-  if(cur.par<0)h+=`<p class="hint" style="margin:0">${cur.v||cur.in?`This is the value of ${Pn(i)}'s basis function used in step 3.`:`${Pn(i)} is not one of the p + 1 points that act at this t, so its basis value is 0 and it drops out in step 2.`}</p>`;
+  if(cur.par<0)h+=`<p class="hint" style="margin:0">${cur.v||cur.in?`This is the value of ${Pn(i)}'s basis function used in step 3.`:`${Pn(i)} is not one of the k + 1 points that act at this t, so its basis value is 0 and it drops out in step 2.`}</p>`;
   if(cur.rep)h+=`<p class="hint" style="margin:0">↻ ${Nn(i,k)} was already computed on another branch. Plain recursion works it out again; the Cox–de Boor triangle stores it once.</p>`;
   if(!cur.in)h+=`<p class="hint" style="margin:0">Dashed calls are zero: t lies outside their support [${un('i')}, ${un('i+k+1')}).</p>`;
   $('rex').innerHTML=h};
