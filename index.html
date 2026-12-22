@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spline and Surface Simulators</title>
 <meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a parametric curve simulator (circle, ellipse, sine waves, Lissajous curves, cycloids, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe with their equations), a Bézier curve simulator, a B-spline simulator, a NURBS simulator, a curve continuity simulator (G0 to G3), a 3D surface simulator (Bézier patches and B-spline surfaces) and a surface alignment simulator (aligning multi-span surfaces with G0 to G3, adding spans, tolerances). Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
-<meta name="description" content="Free interactive simulators for learning parametric curves, Bézier curves, rational Bézier curves, B-splines, NURBS, curve continuity, surfaces and surface alignment: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms, and compare G0 to G3 joins. Includes classroom exercises with answers.">
+<meta name="description" content="Free interactive simulators for learning parametric curves, Bézier and rational Bézier curves, B-splines, NURBS, curve continuity, surfaces and surface alignment: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms, and compare G0 to G3 joins. Includes classroom exercises with answers.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -31,13 +31,13 @@
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="./" aria-current="page"><img src="assets/favicon.svg" alt="">Spline and Surface Simulators</a>
-  <div class="lk"><a href="parametric/">Parametric</a><a href="bezier/">Bézier</a><a href="rational-bezier/">Rational Bézier</a><a href="bspline/">B-spline</a><a href="bspline-equations/">B-spline equations</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a><a href="alignment/">Alignment</a></div>
+  <div class="lk"><a href="parametric/">Parametric</a><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="bspline-equations/">B-spline equations</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a><a href="alignment/">Alignment</a></div>
 </div></nav>
 
 <header class="band hero"><div class="in">
   <h1>See how splines are built</h1>
   <p>Free interactive simulators for students of computer graphics, CAD and numerical analysis. Drag the control points, then step through the algorithm behind every curve, one calculation at a time.</p>
-  <div class="row"><a class="btn" href="parametric/">Start with parametric curves</a><a class="btn ghost" href="bezier/">Go to Bézier curves</a><a class="btn ghost" href="rational-bezier/">Go to rational Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="bspline-equations/">Go to B-spline equations</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a><a class="btn ghost" href="alignment/">Go to alignment</a></div>
+  <div class="row"><a class="btn" href="parametric/">Start with parametric curves</a><a class="btn ghost" href="bezier/">Go to Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="bspline-equations/">Go to B-spline equations</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a><a class="btn ghost" href="alignment/">Go to alignment</a></div>
 </div></header>
 
 <section class="band"><div class="in">
@@ -51,14 +51,8 @@
     </a>
     <a class="sim" href="bezier/">      <img src="bezier/og-image.png?v=2" alt="A Bézier curve with its control points" width="1200" height="630">
       <div class="bd"><span class="st">Next · ready</span><h3>Bézier curves</h3>
-        <p>Bernstein polynomials, the de Casteljau algorithm, splitting a curve, raising its degree and the convex hull.</p>
+        <p>Bernstein polynomials, the de Casteljau algorithm, splitting a curve, raising its degree and the convex hull, plus rational weights with exact circles and conic sections.</p>
         <span class="go">Open the Bézier simulator →</span></div>
-    </a>
-    <a class="sim" href="rational-bezier/">
-      <img src="rational-bezier/og-image.png?v=1" alt="A family of rational quadratic Bézier curves on an x–y grid" width="1200" height="630">
-      <div class="bd"><span class="st">Next · ready</span><h3>Rational Bézier curves</h3>
-        <p>Weighted control points on an x–y grid, degree 1 to 10, rational basis functions, exact circles and conic sections, and the rational de Casteljau algorithm step by step.</p>
-        <span class="go">Open the rational Bézier simulator →</span></div>
     </a>
     <a class="sim" href="bspline/">
       <img src="bspline/og-image.png?v=3" alt="A B-spline curve with its control points" width="1200" height="630">
