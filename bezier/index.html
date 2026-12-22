@@ -551,7 +551,8 @@ $('el').addEventListener('click',()=>{if(S.pts.length>=MAXN)return;save();const 
 $('hl').addEventListener('click',()=>{S.hull=!S.hull;draw()});
 $('sl').addEventListener('click',()=>{S.split=!S.split;draw()});
 $('sn').addEventListener('click',()=>{S.snap=!S.snap;if(S.snap){save();S.pts=S.pts.map(q=>fit(q[0],q[1]))}draw()});
-const togRat=()=>{save();S.rat=!S.rat;if(!S.rat)S.shape=null;reset();draw()};
+// Switching Rational off or on starts afresh: default layout for the current number of points, every weight 1, no conic example.
+const togRat=()=>{save();S.rat=!S.rat;S.pts=lay(S.pts.length);S.w=ones(S.pts.length);S.shape=null;reset();draw()};
 $('rt').addEventListener('click',togRat);$('rt2').addEventListener('click',togRat);
 document.addEventListener('click',e=>{const b=e.target.closest('.shp');if(!b)return;save();const s=b.dataset.s;
   if(s==='one'){S.w=ones(S.pts.length);S.shape=null}else{const[p,w]=SHAPES[s];S.pts=p.map(q=>q.slice());S.w=w.slice();S.shape=s}
