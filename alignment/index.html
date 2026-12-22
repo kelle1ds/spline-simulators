@@ -127,11 +127,11 @@
 <section class="band alt"><div class="in cx">
   <div>
     <h2>Only the rows next to the seam move</h2>
-    <p>Call the lines of B's control points that run parallel to the seam its <b>rows</b>: R<sub>0</sub> on the seam, R<sub>1</sub> next to it, and so on. Each row is itself a curve along the seam. Because the surfaces are clamped at their edges, the edge of B is set by R<sub>0</sub> alone, the first derivative across the seam by R<sub>0</sub> and R<sub>1</sub>, the second by R<sub>0</sub> to R<sub>2</sub>, and the third by R<sub>0</sub> to R<sub>3</sub>. So aligning with G<i>k</i> moves exactly k + 1 rows, and every other row stays where you put it.</p>
-    <p>For a surface of degree p whose spans across the seam have widths h<sub>1</sub>, h<sub>2</sub>, … (in parameter units), the derivatives at the edge are</p>
-    <p class="eq">B<sub>u</sub> = p (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub><br>B<sub>uu</sub> = p(p − 1) / h<sub>1</sub> · [ (R<sub>2</sub> − R<sub>1</sub>) / (h<sub>1</sub> + h<sub>2</sub>) − (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> ]</p>
+    <p>Call the lines of B's control points that run parallel to the seam its <b>rows</b>: R<sub>0</sub> on the seam, R<sub>1</sub> next to it, and so on. Each row is itself a curve along the seam. Because the surfaces are clamped at their edges, the edge of B is set by R<sub>0</sub> alone, the first derivative across the seam by R<sub>0</sub> and R<sub>1</sub>, the second by R<sub>0</sub> to R<sub>2</sub>, and the third by R<sub>0</sub> to R<sub>3</sub>. So aligning with G<i>n</i> moves exactly n + 1 rows, and every other row stays where you put it.</p>
+    <p>For a surface of degree k whose spans across the seam have widths h<sub>1</sub>, h<sub>2</sub>, … (in parameter units), the derivatives at the edge are</p>
+    <p class="eq">B<sub>u</sub> = k (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub><br>B<sub>uu</sub> = k(k − 1) / h<sub>1</sub> · [ (R<sub>2</sub> − R<sub>1</sub>) / (h<sub>1</sub> + h<sub>2</sub>) − (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> ]</p>
     <p>Alignment sets these equal to A's derivatives at its edge, with the shape values β: G0 needs R<sub>0</sub> on A's edge, G1 needs B<sub>u</sub> = β<sub>1</sub>A<sub>u</sub>, G2 adds B<sub>uu</sub> = β<sub>1</sub><sup>2</sup>A<sub>uu</sub> + β<sub>2</sub>A<sub>u</sub>, and G3 adds B<sub>uuu</sub> = β<sub>1</sub><sup>3</sup>A<sub>uuu</sub> + 3β<sub>1</sub>β<sub>2</sub>A<sub>uu</sub> + β<sub>3</sub>A<sub>u</sub>. Solving them one after another gives R<sub>1</sub>, R<sub>2</sub> and R<sub>3</sub>. The span widths are in the formulas, so a narrow first span keeps the moved rows close to the seam, and a wide one pushes them out.</p>
-    <p>A moved row only changes the spans its control points reach: in a degree p surface the first row reaches one span, the second two, and so on, up to p + 1. With several spans across, the rest of B is untouched, and the free rows can still be dragged without breaking the alignment: that is why surfaces with more spans are easier to align and still shape.</p>
+    <p>A moved row only changes the spans its control points reach: in a degree k surface the first row reaches one span, the second two, and so on, up to k + 1. With several spans across, the rest of B is untouched, and the free rows can still be dragged without breaking the alignment: that is why surfaces with more spans are easier to align and still shape.</p>
   </div>
   <div>
     <h2>When the spans don't line up</h2>
@@ -158,7 +158,7 @@
       <h3>How many rows move?</h3>
       <p><b>Set up:</b> B: spans along the seam 2. Step the alignment from None to G3.</p>
       <p><b>Ask:</b> How many rows of B turn grey at each level? Which rows can you still drag at G3?</p>
-      <details><summary>Answer</summary><p>One row at G0, two at G1, three at G2 and four at G3. The k-th derivative across a clamped edge depends only on the first k + 1 rows, so those are the only rows the alignment has to move. B has 5 rows across here (degree 3 plus 2 spans), so at G3 only the last row is still free. With B at degree 4 there are 6 rows, and two stay free at G3.</p></details>
+      <details><summary>Answer</summary><p>One row at G0, two at G1, three at G2 and four at G3. The n-th derivative across a clamped edge depends only on the first n + 1 rows, so those are the only rows the alignment has to move. B has 5 rows across here (degree 3 plus 2 spans), so at G3 only the last row is still free. With B at degree 4 there are 6 rows, and two stay free at G3.</p></details>
     </article>
     <article>
       <h3>Where does the change stop?</h3>
@@ -194,7 +194,7 @@
       <h3>β<sub>1</sub>, degree and the moved rows</h3>
       <p><b>Set up:</b> B with 2 spans along the seam, G1, control points on. Move β<sub>1</sub> from 0.5 to 2. Then set B's degree to 2 and to 4.</p>
       <p><b>Ask:</b> How far is B's second row from the seam in each case? Why?</p>
-      <details><summary>Answer</summary><p>From B<sub>u</sub> = p (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> = β<sub>1</sub>A<sub>u</sub>, the second row sits at R<sub>1</sub> = R<sub>0</sub> + β<sub>1</sub>h<sub>1</sub>A<sub>u</sub> / p, where h<sub>1</sub> is the width of B's first span across the seam. A larger β<sub>1</sub> pushes R<sub>1</sub> out; a higher degree p pulls it closer to the seam. A narrower first span would also pull it in. The surface leaves the seam at the same angle in every case: only its parametric speed changes.</p></details>
+      <details><summary>Answer</summary><p>From B<sub>u</sub> = k (R<sub>1</sub> − R<sub>0</sub>) / h<sub>1</sub> = β<sub>1</sub>A<sub>u</sub>, the second row sits at R<sub>1</sub> = R<sub>0</sub> + β<sub>1</sub>h<sub>1</sub>A<sub>u</sub> / k, where h<sub>1</sub> is the width of B's first span across the seam. A larger β<sub>1</sub> pushes R<sub>1</sub> out; a higher degree k pulls it closer to the seam. A narrower first span would also pull it in. The surface leaves the seam at the same angle in every case: only its parametric speed changes.</p></details>
     </article>
     <article>
       <h3>Checking the seam by eye</h3>
@@ -206,7 +206,7 @@
 </div></section>
 
 <footer class="band"><div class="in notes">
-  <div><h3>Rows move, the rest stays</h3><p>Aligning with G<i>k</i> moves the k + 1 rows of control points next to the seam and nothing else.</p></div>
+  <div><h3>Rows move, the rest stays</h3><p>Aligning with G<i>n</i> moves the n + 1 rows of control points next to the seam and nothing else.</p></div>
   <div><h3>Spans across</h3><p>The width of the new surface's first span across the seam, with β<sub>1</sub> and the degree, sets how far into it the moved rows reach.</p></div>
   <div><h3>Spans along</h3><p>When the span lines along the seam line up and the degrees match, the alignment can be exact.</p></div>
   <div><h3>Add spans or fit</h3><p>Otherwise add spans to the new surface for an exact match, or accept a best fit within tolerance.</p></div>
