@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>B-spline equation simulator</title>
-<meta name="claude:search" content="An advanced B-spline equation simulator: drag control points, type or drag every knot of the knot vector, and watch the curve equation C(t) evaluated live in four steps (find the span, keep the k + 1 non-zero terms, evaluate each basis polynomial, add the weighted points). Every basis function and the curve itself are written out as piecewise polynomials, in powers of t or in a local parameter on each span, with tables that check where the pieces meet and how many derivatives match at each knot. Includes classroom exercises with answers.">
+<meta name="claude:search" content="An advanced B-spline equation simulator: drag control points, type or drag every knot of the knot vector, and watch the curve equation C(t) evaluated live in five steps (find the span, keep the k + 1 non-zero terms, evaluate each basis polynomial, add the weighted points, write the span's explicit equation). Every basis function and the curve itself are written out as piecewise polynomials, in powers of t or in a local parameter on each span, with tables that check where the pieces meet and how many derivatives match at each knot. Includes classroom exercises with answers.">
 <meta name="description" content="Free advanced B-spline equation simulator: edit the knot vector by typing or dragging, watch C(t) = Σ N(t)P evaluated step by step with real numbers, and see every basis function and the curve written out as piecewise polynomials, with the smoothness checked at each knot.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -47,6 +47,9 @@
 #fm button{padding:0 14px}
 .leq,.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;align-items:start}
 .leq .card,.peq .card{position:static}
+#l5{grid-column:1/-1}
+.spq{border-left:4px solid var(--acc);padding:8px 14px 2px;margin:10px 0 4px;border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.spq .eq{margin:4px 0}
 .leq h3 .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;margin-right:8px;vertical-align:middle}
 .leq .eq,.peq .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
 .eq .tm{white-space:nowrap;display:inline-block}
@@ -129,7 +132,7 @@
   <div>
     <svg id="cv" aria-label="Control points and B-spline curve"></svg>
     <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
-    <p class="hint">Drag a control point to reshape the curve; tap one to pick its basis function for the panels below. The pink piece is the polynomial piece that holds t, the hollow dots are where pieces meet, and the coloured band is the part of the curve the chosen point can move.</p>
+    <p class="hint">Drag a control point to reshape the curve; tap one to pick its basis function for the panels below. The pink piece is the polynomial piece that holds t, the hollow dots are where pieces meet, and the coloured band is the part of the curve the chosen point can move. The degree and control points are shared with the <a href="../bspline/">B-spline simulator</a>: a change on one page shows on the other.</p>
   </div>
   <div class="side">
     <h3>Knot vector U</h3>
@@ -164,13 +167,14 @@
 </div></section>
 
 <section class="band" id="live"><div class="in">
-  <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,k</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only k + 1 of them can be non-zero. These four steps evaluate the curve exactly the way a program does, with the numbers of the curve above. Move t, drag a point or change a knot and every number updates.</p>
+  <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,k</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only k + 1 of them can be non-zero. Steps 1 to 4 evaluate the curve exactly the way a program does, with the numbers of the curve above; step 5 keeps t as a variable and writes out the explicit equation of the whole span. Move t, drag a point or change a knot and every number updates.</p>
     <p class="note"><b>Notation.</b> <b>k</b> is the <b>degree</b> of the curve (1, 2 or 3), as in N<sub>i,k</sub> and “k + 1 terms”; inside the recursion, the calls below it have degree k − 1, k − 2, … down to 0. <b>P</b><sub>i</sub> is a <b>control point</b>. Here k = <span id="pnote">3</span>, and the curve has <span id="nnote">6</span> control points, P<sub>0</sub> to P<sub id="lnote">5</sub>. Other letters: <b>n</b> + 1 is the number of control points, <b>s</b> is the knot span that contains t, and <b>u</b><sub>j</sub> is a knot.</p></div></div>
   <div class="leq">
     <div class="card" id="l1"></div>
     <div class="card" id="l2"></div>
     <div class="card" id="l3"></div>
     <div class="card" id="l4"></div>
+    <div class="card" id="l5"></div>
   </div>
 </div></section>
 
@@ -183,7 +187,7 @@
 </div></section>
 
 <section class="band" id="instructors"><div class="in">
-  <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. The knot vector is normalized so every knot lies between 0 and 1 (with clamped knots t runs from 0 to 1), the four live steps show a complete worked evaluation, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
+  <div class="hd2"><div><h2>For instructors</h2><p>This page is built for hand calculation. The knot vector is normalized so every knot lies between 0 and 1 (with clamped knots t runs from 0 to 1), the five live steps show a complete worked evaluation and the explicit equation of the span, and the piece tables let students check every polynomial they derive. Answers are hidden until a student opens them.</p></div></div>
   <div class="use">
     <div><h3>Lecture demo</h3><p>Start with 4 control points of degree 2, derive one basis function on the board, then reveal it in the piecewise card and drag t through the live equation.</p></div>
     <div><h3>Lab</h3><p>Pairs work through the exercises below, writing each polynomial by hand before checking it in the simulator.</p></div>
@@ -249,7 +253,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=4"></script>
+<script src="../assets/spline-core.js?v=5"></script>
 <script>
 {
 const{knots,spanD,coxDeBoor:table,f3,layout,grabRadius,nearest}=SplineCore;
@@ -427,7 +431,24 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
     <div class="terms">${act.map(i=>`<div><span>${cl(i,Pn(i))}</span><b>(${f3(xs[i])}, ${f3(ys[i])})</b></div>`).join('')}</div>
     ${row(xs,'x')}${row(ys,'y')}
     <div class="terms"><div class="res"><span>C(${nf(t)}) = (x(t), y(t))</span><b>(${f3(toW(C)[0])}, ${f3(toW(C)[1])})</b></div></div>
-    <p class="hint" style="margin:0">Coordinates are read off the grid: x from 0 to 10, y from 0 to 6, measured upward.</p>`};
+    <p class="hint" style="margin:0">Coordinates are read off the grid: x from 0 to 10, y from 0 to 6, measured upward.</p>`;
+  // Step 5: the explicit polynomial equation of the whole span s, from the same basis polynomials with t kept as a variable.
+  const a=U[s],b=U[s+1],hw=b-a,lt=b===g.b?'≤':'&lt;',Xp=comb(N,xs),Yp=comb(N,ys),XT=toLocal(Xp,a,hw),YT=toLocal(Yp,a,hw);
+  const prod=(v,nm)=>`<p class="eq"><span class="tm">${nm}(t) =</span> ${act.map(i=>`<span class="tm">(${polyH(N[i],'t')}) · ${cl(i,nf(v[i]))}</span>`).join(' + ')}</p><p class="eq"><span class="tm">${nm}(t) = ${polyH(nm==='x'?Xp:Yp,'t')}</span></p>`;
+  $('l5').innerHTML=`<h3><span class="no">5</span>Write the span's explicit equation</h3>
+    <p>A <b>span</b> is one drawing segment of the B-spline: the stretch of curve between two neighbouring knots. t = ${nf(t)} is in span s = ${s}, which runs from ${un(s)} = ${nf(a)} to ${un(s+1)} = ${nf(b)} and is drawn in pink on the canvas. On a span the curve is one polynomial of degree at most k = ${p}, so the whole segment has a single explicit equation. Steps 3 and 4 found numbers at one value of t; here t stays a variable.</p>
+    <h4>The basis polynomials on span ${s}</h4>
+    <p>These are the degree ${p} polynomials from step 3, before t was put in:</p>
+    ${act.map(i=>`<p class="eq"><span class="tm">${cl(i,Nn(i,p))}(t) = ${polyH(N[i],'t')}</span></p>`).join('')}
+    <h4>Multiply by the control points and collect the powers of t</h4>
+    <p>Each coordinate is the same sum as in step 4, Σ ${Nn('i',p)}(t) x${sb('i')}, with the polynomials in place of their values:</p>
+    ${prod(xs,'x')}${prod(ys,'y')}
+    <div class="spq"><b>The equation of span ${s}, for ${nf(a)} ≤ t ${lt} ${nf(b)}:</b><p class="eq"><span class="tm">C(t) = (x(t), y(t))</span> <span class="tm">with x(t) = ${polyH(Xp,'t')}</span> <span class="tm">and y(t) = ${polyH(Yp,'t')}</span></p></div>
+    <h4>The same span in the local parameter τ</h4>
+    <p>With τ = (t − ${un(s)}) ⁄ (${un(s+1)} − ${un(s)}) = (t − ${nf(a)}) ⁄ ${nf(hw)}, which runs from 0 at the start of the span to 1 at its end. On a short span the coefficients in powers of t grow large; in τ they stay on the scale of the coordinates, and the constant term is the point where the span starts:</p>
+    <p class="eq"><span class="tm">x(τ) = ${polyH(XT,'τ')}</span></p><p class="eq"><span class="tm">y(τ) = ${polyH(YT,'τ')}</span></p>
+    <p>The span starts at C(τ = 0) = (${f3(pev(XT,0))}, ${f3(pev(YT,0))}) and ends at C(τ = 1) = (${f3(pev(XT,1))}, ${f3(pev(YT,1))}).</p>
+    <p class="hint" style="margin:0"><b>Check:</b> at t = ${nf(t)} the equation gives (${f3(pev(Xp,t))}, ${f3(pev(Yp,t))}), the same point as step 4. Every span has its own equation; they are all listed under Piecewise polynomials below, with this one highlighted, and the tables there show how smoothly neighbouring spans meet at their shared knot.</p>`};
 
 /* ---------- piecewise polynomials ---------- */
 const jumpRow=(lab,r,p,cells)=>`<tr><td class="lb">${lab}</td><td>${r}</td><td>${r<=p?`C<sup>${p-r}</sup>`:'break'}</td>${cells}</tr>`;
@@ -512,11 +533,20 @@ const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('
   ['','2'].forEach(k=>{if(document.activeElement!==$('t'+k))$('t'+k).value=Math.round(S.f*1000);$('to'+k).textContent=`t = ${nf(g.t)}`})};
 /* Snap to grid: points land on the half-unit grid lines (every 0.5). */
 const SNAP=q=>S.snap?SplineCore.plane($('cv'),PLN).snap(q,.5):q;
+/* Shared with the B-spline page: degree, number of control points and their positions.
+   That page goes up to degree 4; this one shows at most degree 3 but passes the shared degree on unchanged. */
+let SH=null,SHpd=3;
+const shState=()=>({pts:S.pts,pd:SHpd});
+const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S.pts.length,p0=SHpd;S.pts=v.pts.map(q=>[+q[0],+q[1]]);
+  SHpd=Math.max(1,v.pd|0);const d=Math.min(3,SHpd);
+  if(S.pts.length!==n0||d!==S.pd){if(S.kt==='custom')S.U=null;S.f=0}S.pd=d;
+  if(SHpd!==p0)note=SHpd>3?`The B-spline page is set to degree ${SHpd}. This page goes up to degree 3, so it shows the same control points at degree 3.`:'';
+  if(SH)draw()};
 const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));const g=G();if(note){setMsg(note);note=''}
-  drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawT(g);drawBF(g);drawCP(g)};
+  drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawT(g);drawBF(g);drawCP(g);if(SH)SH(shState())};
 
 /* ---------- events ---------- */
-$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=+b.dataset.p;if(keep==='custom')S.U=null;S.f=0;draw()});
+$('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=SHpd=+b.dataset.p;if(keep==='custom')S.U=null;S.f=0;draw()});
 $('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;S.f=0;draw()});
 $('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;S.f=0;setMsg('');draw()});
 $('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
@@ -572,7 +602,7 @@ $('bg').addEventListener('pointerup',bgUp);$('bg').addEventListener('pointercanc
 const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));
 window.claude?.hot?.snapshot?.(()=>({pts:S.pts,pd:S.pd,kt:S.kt,U:S.U,f:S.f,sel:S.sel,form:S.form,snap:S.snap}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);S.f=0;draw()};
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);S.f=0;fix();SHpd=S.pd;SH=SplineCore.share('spline-bspline-shared',shState(),shApply);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
