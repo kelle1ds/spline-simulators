@@ -137,5 +137,25 @@
     return h;
   };
 
-  window.SplineCore = { knots, span, spanD, coxDeBoor, bernstein, binom, deCasteljau, bezierPoint, split, elevate, hull, PALETTE, fmt, f3, layout, grabRadius, nearest, plane, grid };
+  /* Settings shared between pages for one browser session. sessionStorage carries them from page to page
+     in a tab (and through a reload); a BroadcastChannel keeps pages open in other tabs in step, and a newly
+     opened page asks the open ones for the latest. Nothing outlives the browser session.
+     share(key, seed, apply): seed is this page's current value, apply(v) takes a newer value from elsewhere
+     (it is called before share returns if one is stored). Returns push(v): call it whenever the value may
+     have changed; it only sends when it really did. */
+  const share = (key, seed, apply) => {
+    let last = JSON.stringify(seed), ts = 0, ss = null, ch = null;
+    try { ss = window.sessionStorage; } catch (e) {}
+    try { ch = new BroadcastChannel(key); } catch (e) {}
+    const keep = d => { try { if (ss) ss.setItem(key, JSON.stringify(d)); } catch (e) {} };
+    const take = d => { if (!d || !d.v || !(d.ts > ts)) return; ts = d.ts; last = JSON.stringify(d.v); keep(d); apply(d.v); };
+    if (ch) ch.onmessage = e => { const m = e.data; if (!m) return; if (m.ask) { if (ts) ch.postMessage({ ts, v: JSON.parse(last) }); } else take(m); };
+    let d = null;
+    try { d = JSON.parse(ss ? ss.getItem(key) : 'null'); } catch (e) {}
+    take(d);
+    if (ch) ch.postMessage({ ask: 1 });
+    return v => { const s = JSON.stringify(v); if (s === last) return; last = s; ts = Math.max(Date.now(), ts + 1); const m = { ts, v }; keep(m); if (ch) ch.postMessage(m); };
+  };
+
+  window.SplineCore = { knots, span, spanD, coxDeBoor, bernstein, binom, deCasteljau, bezierPoint, split, elevate, hull, PALETTE, fmt, f3, layout, grabRadius, nearest, plane, grid, share };
 })();
