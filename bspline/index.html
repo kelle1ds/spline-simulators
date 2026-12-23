@@ -101,7 +101,7 @@
     <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (dragged, inserted or elevated)</option></select></div>
     <div class="grp"><span class="lab">Curve type</span><div class="row"><button id="nw" aria-pressed="false">NURBS weights</button></div></div>
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
-    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="sn" aria-pressed="false">Snap to grid</button><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="gs" aria-pressed="false">Grid Snap Off</button><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
   </div>
 </div></header>
 
@@ -820,7 +820,7 @@ const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S
   if(S.pts.length!==n0){S.w=S.pts.map(()=>1);if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.db=null;S.zc=null}
   if(v.pd>=1&&v.pd!==d0){S.p=S.pd=v.pd;if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.zc=null;S.lvl=null}
   if(SH)draw()};
-const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));drawUI();drawWt();drawC();drawB();drawW();drawP();drawD();drawI();drawE();drawX();drawR();if(SH)SH(shState())};
+const draw=()=>{fix();$('gs').setAttribute('aria-pressed',String(!!S.snap));$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';drawUI();drawWt();drawC();drawB();drawW();drawP();drawD();drawI();drawE();drawX();drawR();if(SH)SH(shState())};
 
 /* curve interaction */
 let drag=null;
@@ -862,7 +862,7 @@ $('wts').addEventListener('pointerdown',e=>{if(e.target.type==='range')save()});
 $('wts').addEventListener('keydown',e=>{if(e.target.type==='range'&&!e.repeat)save()});
 $('wsl').addEventListener('input',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;S.w[i]=v2w(+e.target.value);draw()});
 $('wr').addEventListener('click',()=>{save();S.w=S.pts.map(()=>1);draw()});
-$('sn').addEventListener('click',()=>{S.snap=!S.snap;if(S.snap){save();S.pts=S.pts.map(SNAP)}draw()});
+$('gs').addEventListener('click',()=>{S.snap=!S.snap;if(S.snap){save();S.pts=S.pts.map(SNAP)}draw()});
 $('wc').addEventListener('click',()=>{save();ry=.42,rx=ry*PYR/PXR,s=Math.SQRT1_2;
   S.pts=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1],[1,0]].map(([a,b])=>[.5+a*rx,.5-b*ry]);
   S.w=S.pts.map((_,i)=>i%2?s:1);S.nurbs=true;S.p=S.pd=2;S.kt='custom';S.U=[0,0,0,.25,.25,.5,.5,.75,.75,1,1,1];S.step=null;S.zc=null;S.lvl=null;draw()});
