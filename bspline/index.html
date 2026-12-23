@@ -38,8 +38,9 @@
 .peq .pc .eq{margin:0;line-height:2}
 #pquc{grid-column:1/-1}
 .ux{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline;margin:6px 0 14px}
-.ux>span{line-height:2}
+.ux>span{line-height:2.6}
 .ux .nm{white-space:nowrap}
+@media(max-width:700px){.ux{grid-template-columns:minmax(0,1fr)}.ux>span:not(.nm){overflow-x:auto}.ux .nm:empty{display:none}}
 .ux .tm{white-space:nowrap;display:inline-block}
 .ux small{color:var(--mute);margin-left:8px;white-space:nowrap}
 .sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
@@ -173,8 +174,8 @@
     </div>
     <div class="card" id="pquc">
       <h3>The equations, one basis function at a time</h3>
-      <p>Each basis function N<sub>i,k</sub>(t) is multiplied out into powers of t, and the point value it multiplies is kept in front of the bracket. Multiplying the point values in and adding the rows gives the equations in the card above.</p>
-      <div class="row"><button id="pqall" aria-pressed="false">Show every span</button></div>
+      <p>This is the form most textbooks print. Each span has its own parameter τ (often just written t) that runs from 0 to 1, τ = (t − u<sub>s</sub>) ⁄ (u<sub>s+1</sub> − u<sub>s</sub>). Each basis function is multiplied out into powers of τ, and the point value it multiplies is kept in front.</p>
+      <div class="row"><button id="pqall" aria-pressed="false">Show every span</button><button id="pquni">Use uniform knots</button></div>
       <div id="pqu"></div>
     </div>
   </div>
@@ -453,21 +454,26 @@ const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i==
   return N};
 const pw=(b,k)=>k===0?'':k===1?` ${b}`:` ${b}<sup>${k}</sup>`;
 const polyH=a=>{let h='';a.forEach((c,j)=>{if(Math.abs(c)<5e-4)return;const neg=c<0;h+=(h?(neg?' − ':' + '):(neg?'−':''))+`<span class="tm">${f3(Math.abs(c))}${pw('t',j)}</span>`});return h||'0'};
-// Each basis function multiplied out into powers of t; the point value stays outside the bracket.
+// The textbook form: on each span the local parameter τ runs from 0 to 1, and the k + 1 basis functions are
+// polynomials in τ over the smallest denominator that makes the coefficients whole (k! when the knots are evenly spaced: 6 for a cubic).
 const nT3=v=>String(+Math.abs(v).toFixed(3));
-const basH=c=>{let h='';c.forEach((a,j)=>{if(Math.abs(a)<5e-4)return;const co=j&&nT3(a)==='1'?'':nT3(a);h+=(h?(a<0?' − ':' + '):(a<0?'−':''))+`<span class="tm">${co}${j?`${co?' ':''}t${j>1?`<sup>${j}</sup>`:''}`:''}</span>`});return h||'0'};
+const locN=(U,p,j)=>{const a=U[j],h=U[j+1]-a;return polyN(U.map(v=>(v-a)/h),p,j)};
+const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
+const basH=(c,d)=>{let h='';for(let j=c.length-1;j>=0;j--){const a=c[j]*(d||1);if(Math.abs(a)<5e-4)continue;const co=j&&nT3(a)==='1'?'':nT3(a);h+=(h?(a<0?' − ':' + '):(a<0?'−':''))+co+(j?`τ${j>1?`<sup>${j}</sup>`:''}`:'')}
+  return d>1?fr(h||'0',d):`(${h||'0'})`};
 let uAll=false;
-const drawU=()=>{$('pqall').setAttribute('aria-pressed',String(uAll));if(!ok()){$('pqu').innerHTML='';return}
+const drawU=()=>{$('pqall').setAttribute('aria-pressed',String(uAll));$('pquni').hidden=S.kt==='uniform';if(!ok()){$('pqu').innerHTML='';return}
   const g=G(),W=S.pts.map(toW),rw=weighted(),sp=[];for(let j=g.p;j<g.m-g.p;j++)if(g.U[j]<g.U[j+1])sp.push(j);
-  const last=sp[sp.length-1];let h='';
-  sp.filter(j=>uAll||j===g.s).forEach(j=>{const F=polyN(g.U,g.p,j),act=[];for(let i=j-g.p;i<=j;i++)act.push(i);
-    const block=(nm,val)=>`<div class="ux">${act.map((i,q)=>`<span class="nm">${q?'':nm+' ='}</span><span>${q?'+ ':''}${rw?`${nT3(Wt(i))} · `:''}${val?`<b style="color:${PAL[i%10]}">${nT3(val(i))}</b> · `:''}(${basH(F[i]).replace(/(<\/span>)?$/,')$1')}<small>${Nn(i,g.p)}</small></span>`).join('')}</div>`;
-    const vx=i=>W[i][0],vy=i=>W[i][1];vx.nm='x';vy.nm='y';
-    h+=`<h4>Span ${j}: ${fmt(g.U[j])} ≤ t ${j===last?'≤':'&lt;'} ${fmt(g.U[j+1])}${j===g.s?`, the span that holds t = ${fmt(g.t)}`:''}</h4>`;
-    h+=rw?`<p class="eq">x(t) = X(t) ⁄ W(t), &ensp; y(t) = Y(t) ⁄ W(t), &ensp; with</p>${block('X(t)',vx)}${block('Y(t)',vy)}${block('W(t)',null)}`:block('x(t)',vx)+block('y(t)',vy)});
-  h+=`<p class="hint" style="margin:0">The coloured number is the point value${rw?', the number before it is the weight,':''} and the bracket is the basis function named at the end of the row. The brackets are the same in ${rw?'every sum':'x(t) and y(t)'}. ${uAll?'':'Move t to see another span. '}Numbers are rounded to three decimals.</p>`;
+  let h='';
+  sp.filter(j=>uAll||j===g.s).forEach(j=>{const F=locN(g.U,g.p,j),act=[];for(let i=j-g.p;i<=j;i++)act.push(i);
+    const a=g.U[j],w=g.U[j+1]-a;
+    const block=(nm,val)=>`<div class="ux">${act.map((i,q)=>`<span class="nm">${q?'':nm+' ='}</span><span>${q?'+ ':''}${rw?`${nT3(Wt(i))} · `:''}${val?`<b style="color:${PAL[i%10]}">${nT3(val(i))}</b> · `:''}${basH(F[i],comD(F[i]))}<small>${Nn(i,g.p)}${val?`, P${sb(i)}`:''}</small></span>`).join('')}</div>`;
+    h+=`<h4>Span ${sp.indexOf(j)+1} of ${sp.length}, points P${sb(j-g.p)} to P${sb(j)}${j===g.s?`: holds t = ${fmt(g.t)}, where τ = ${fmt((g.t-a)/w)}`:''}</h4><p class="hint" style="margin:0">τ goes from 0 to 1 as t goes from ${fmt(a)} to ${fmt(g.U[j+1])}.</p>`;
+    h+=rw?`<p class="eq">x(τ) = X(τ) ⁄ W(τ), &ensp; y(τ) = Y(τ) ⁄ W(τ), &ensp; with</p>${block('X(τ)',i=>W[i][0])}${block('Y(τ)',i=>W[i][1])}${block('W(τ)',null)}`:block('x(τ)',i=>W[i][0])+block('y(τ)',i=>W[i][1])});
+  h+=`<p class="hint" style="margin:0">${S.kt==='uniform'?`With evenly spaced knots every span has the same ${g.p+1} basis polynomials, all divided by k! = ${[1,1,2,6,24,120,720][g.p]||'k!'}; only the points change from span to span.`:'These knots are not evenly spaced all the way along (clamped knots repeat at the ends), so the polynomials and the numbers they are divided by can change from span to span. Press Use uniform knots for the textbook form, where every span has the same polynomials.'}${uAll?'':' Move t to see another span.'}</p>`;
   $('pqu').innerHTML=h};
 $('pqall').addEventListener('click',()=>{uAll=!uAll;drawU()});
+$('pquni').addEventListener('click',()=>{save();S.kt='uniform';S.U=null;S.step=null;S.zc=null;draw()});
 const drawP=()=>{drawU();if(!ok()){$('pq').innerHTML='<p class="hint">Add at least two control points.</p>';$('pq0').textContent='';$('pqr').hidden=true;return}
   const g=G(),P=S.pts,cs=[P.map(q=>toW(q)[0]),P.map(q=>toW(q)[1])],rw=weighted(),w=P.map((_,i)=>Wt(i));
   $('pqr').hidden=!S.nurbs;
