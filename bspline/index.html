@@ -109,7 +109,7 @@
   <div>
     <svg id="cv" aria-label="Control points and B-spline curve"></svg>
     <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="0"><output id="to">t = 0</output></div>
-    <p class="hint">Choose how many control points to use at the top; drag any point to reshape the curve. The pink stretch is the knot span that holds t.</p>
+    <p class="hint">Choose how many control points to use at the top; drag any point to reshape the curve. The pink stretch is the knot span that holds t. The degree and control points are shared with the <a href="../bspline-equations/">B-spline equations</a> page: a change on one page shows on the other.</p>
   </div>
   <div class="side">
     <h3 id="wh">Weights at t</h3>
@@ -351,7 +351,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=4"></script>
+<script src="../assets/spline-core.js?v=5"></script>
 <script>
 {
 const{knots,span,spanD,coxDeBoor:table,fmt,f3,layout}=SplineCore;
@@ -813,7 +813,14 @@ const drawWt=()=>{$('nw').setAttribute('aria-pressed',String(S.nurbs));$('wts').
   S.pts.forEach((_,i)=>{const e=$('w'+i);if(!e)return;if(document.activeElement!==e)e.value=w2v(S.w[i]);$('wo'+i).textContent=wFmt(S.w[i])})};
 /* Snap to grid: points land on the half-unit grid lines (every 0.5). */
 const SNAP=q=>S.snap?cvMap().snap(q,.5):q;
-const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));drawUI();drawWt();drawC();drawB();drawW();drawP();drawD();drawI();drawE();drawX();drawR()};
+/* Shared with the B-spline equations page: degree, number of control points and their positions. */
+let SH=null;
+const shState=()=>({pts:S.pts,pd:S.pd??S.p});
+const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S.pts.length,d0=S.pd??S.p;S.pts=v.pts.map(q=>[+q[0],+q[1]]);
+  if(S.pts.length!==n0){S.w=S.pts.map(()=>1);if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.db=null;S.zc=null}
+  if(v.pd>=1&&v.pd!==d0){S.p=S.pd=v.pd;if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.zc=null;S.lvl=null}
+  if(SH)draw()};
+const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));drawUI();drawWt();drawC();drawB();drawW();drawP();drawD();drawI();drawE();drawX();drawR();if(SH)SH(shState())};
 
 /* curve interaction */
 let drag=null;
@@ -922,7 +929,7 @@ $('t4').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
 const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));ro.observe($('db'));ro.observe($('ki'));ro.observe($('ev'));ro.observe($('rg'));
 window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,nurbs:S.nurbs,p:S.p,pd:S.pd,kt:S.kt,U:S.U,f:S.f,step:S.step,db:S.db,lvl:S.lvl,snap:S.snap}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);draw()};
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);fix();SH=SplineCore.share('spline-bspline-shared',shState(),shApply);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
