@@ -266,7 +266,7 @@ const{knots,spanD,coxDeBoor:table,f3,layout,grabRadius,nearest}=SplineCore;
 const PAL=SplineCore.PALETTE.slice(0,10);
 const $=id=>document.getElementById(id);
 const S={pts:layout(6),pd:3,p:3,kt:'clamped',U:null,f:0,sel:2,form:'t',view:null,snap:false};
-let note='';
+let note='',sAll=false; // sAll: step 5 shows the textbook form of every span
 
 /* ---------- formatting ---------- */
 const nf=v=>{const s=String(+(+v).toFixed(3));return s==='-0'?'0':s.replace('-','−')};
@@ -449,7 +449,8 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
   // Step 5: the explicit polynomial equation of the whole span s, from the same basis polynomials with t kept as a variable.
   const a=U[s],b=U[s+1],hw=b-a,lt=b===g.b?'≤':'&lt;',Xp=comb(N,xs),Yp=comb(N,ys),XT=toLocal(Xp,a,hw),YT=toLocal(Yp,a,hw);
   const prod=(v,nm)=>`<p class="eq"><span class="tm">${nm}(t) =</span> ${act.map(i=>`<span class="tm">(${polyH(N[i],'t')}) · ${cl(i,nf(v[i]))}</span>`).join(' + ')}</p><p class="eq"><span class="tm">${nm}(t) = ${polyH(nm==='x'?Xp:Yp,'t')}</span></p>`;
-  const F=locN(U,p,s),txt=(v,nm)=>`<div class="ux">${act.map((i,q)=>`<span class="nm">${q?'':nm+'(τ) ='}</span><span>${q?'+ ':''}${cl(i,nf(v[i]))} · ${basH(F[i])}<small>${Nn(i,p)}, ${Pn(i)}</small></span>`).join('')}</div>`;
+  const txt=j=>{const F=locN(U,p,j),row=(v,nm)=>`<div class="ux">${Array.from({length:p+1},(_,q)=>{const i=j-p+q;return `<span class="nm">${q?'':nm+'(τ) ='}</span><span>${q?'+ ':''}${cl(i,nf(v[i]))} · ${basH(F[i])}<small>${Nn(i,p)}, ${Pn(i)}</small></span>`}).join('')}</div>`;return row(xs,'x')+row(ys,'y')};
+  const cs=spans(g).filter(j=>j>=p&&j<g.m-p),every=()=>cs.map((j,q)=>`<div class="pc${j===s?' on':''}"><b>Span ${j} (${q+1} of ${cs.length}), points ${Pn(j-p)} to ${Pn(j)}</b><small>${nf(U[j])} ≤ t ${q===cs.length-1?'≤':'&lt;'} ${nf(U[j+1])}${j===s?', holds t':''}</small>${txt(j)}</div>`).join('');
   $('l5').innerHTML=`<h3><span class="no">5</span>Write the span's explicit equation</h3>
     <p>A <b>span</b> is one drawing segment of the B-spline: the stretch of curve between two neighbouring knots. t = ${nf(t)} is in span s = ${s}, which runs from ${un(s)} = ${nf(a)} to ${un(s+1)} = ${nf(b)} and is drawn in pink on the canvas. On a span the curve is one polynomial of degree at most k = ${p}, so the whole segment has a single explicit equation. Steps 3 and 4 found numbers at one value of t; here t stays a variable.</p>
     <h4>The basis polynomials on span ${s}</h4>
@@ -461,10 +462,10 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
     <div class="spq"><b>The equation of span ${s}, for ${nf(a)} ≤ t ${lt} ${nf(b)}:</b><p class="eq"><span class="tm">C(t) = (x(t), y(t))</span> <span class="tm">with x(t) = ${polyH(Xp,'t')}</span> <span class="tm">and y(t) = ${polyH(Yp,'t')}</span></p></div>
     <h4>The textbook form of the same span</h4>
     <p>Most textbooks give each span its own parameter τ (often just written t), τ = (t − ${un(s)}) ⁄ (${un(s+1)} − ${un(s)}) = (t − ${nf(a)}) ⁄ ${nf(hw)}, which runs from 0 at the start of the span to 1 at its end. Each basis function is multiplied out into powers of τ, and the point value it multiplies is kept in front:</p>
-    ${txt(xs,'x')}${txt(ys,'y')}
+    <div class="row"><button data-all aria-pressed="${sAll}">Show every span</button>${S.kt==='uniform'?'':'<button data-uni>Use uniform knots</button>'}</div>
+    ${sAll?every():txt(s)}
     <p class="hint">${S.kt==='uniform'?`With evenly spaced knots every span has these same ${p+1} polynomials, all divided by k! = ${[1,1,2,6,24][p]}; only the points change from span to span.`:'These knots are not evenly spaced all the way along (clamped knots repeat at the ends), so the polynomials and the numbers they are divided by can change from span to span. With uniform knots every span has the same polynomials.'}</p>
-    ${S.kt==='uniform'?'':'<div class="row"><button data-uni>Use uniform knots</button></div>'}
-    <p>Multiplying the point values in and collecting powers of τ gives</p>
+    <p>Multiplying the point values in and collecting powers of τ gives, for span ${s},</p>
     <p class="eq"><span class="tm">x(τ) = ${polyH(XT,'τ')}</span></p><p class="eq"><span class="tm">y(τ) = ${polyH(YT,'τ')}</span></p>
     <p>The span starts at C(τ = 0) = (${f3(pev(XT,0))}, ${f3(pev(YT,0))}) and ends at C(τ = 1) = (${f3(pev(XT,1))}, ${f3(pev(YT,1))}).</p>
     <p class="hint" style="margin:0"><b>Check:</b> at t = ${nf(t)} the equation gives (${f3(pev(Xp,t))}, ${f3(pev(Yp,t))}), the same point as step 4. Every span has its own equation; they are all listed under Piecewise polynomials below, with this one highlighted, and the tables there show how smoothly neighbouring spans meet at their shared knot.</p>`};
@@ -568,7 +569,8 @@ const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));cons
 $('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=SHpd=+b.dataset.p;if(keep==='custom')S.U=null;S.f=0;draw()});
 $('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;S.f=0;draw()});
 $('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;S.f=0;setMsg('');draw()});
-$('l5').addEventListener('click',e=>{if(!e.target.closest('[data-uni]'))return;S.kt='uniform';S.U=null;setMsg('');draw()});
+$('l5').addEventListener('pointerdown',e=>{if(e.target.closest('button'))stopPlay()}); // so a redraw can't swallow the click
+$('l5').addEventListener('click',e=>{if(e.target.closest('[data-all]')){sAll=!sAll;draw();$('l5').querySelector('[data-all]').focus({preventScroll:true});return}if(!e.target.closest('[data-uni]'))return;S.kt='uniform';S.U=null;setMsg('');draw()});
 $('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
 $('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
 ['sel','sel2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()}));
