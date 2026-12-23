@@ -50,9 +50,15 @@
 #l5{grid-column:1/-1}
 .spq{border-left:4px solid var(--acc);padding:8px 14px 2px;margin:10px 0 4px;border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .spq .eq{margin:4px 0}
+.ux{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline;margin:6px 0 14px}
+.ux>span{line-height:2.6}
+.ux .nm{white-space:nowrap}
+.ux small{color:var(--mute);margin-left:8px;white-space:nowrap}
+@media(max-width:700px){.ux{grid-template-columns:minmax(0,1fr)}.ux>span:not(.nm){overflow-x:auto}.ux .nm:empty{display:none}}
 .leq h3 .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:15px;margin-right:8px;vertical-align:middle}
 .leq .eq,.peq .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
 .eq .tm{white-space:nowrap;display:inline-block}
+.eq .tm:has(.tm){white-space:normal;display:inline}
 .peq h4,.leq h4{margin:16px 0 4px;font-size:15px}
 .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}
 .pc.on{border-left-color:var(--acc)}
@@ -304,6 +310,13 @@ const comb=(N,v)=>{let r=[0];N.forEach((c,i)=>{if(v[i])r=padd(r,c.map(x=>x*v[i])
 const polyH=(a,v)=>{let h='';a.forEach((c,j)=>{if(Math.abs(c)<5e-4)return;const neg=c<0,A=Math.abs(c),co=j>0&&Math.abs(A-1)<5e-4?'':nf(A);
   h+=(h?(neg?' − ':' + '):(neg?'−':''))+`<span class="tm">${co}${j===0?'':(co?' ':'')+v+(j>1?`<sup>${j}</sup>`:'')}</span>`});return h||'0'};
 const disp=(c,a,b)=>S.form==='tau'?polyH(toLocal(c,a,b-a),'τ'):polyH(c,'t');
+// Textbook form: basis polynomials in the local τ (0 to 1 on the span), each over the smallest denominator that makes
+// its coefficients whole (k! when the knots are evenly spaced: 6 for a cubic).
+const locN=(U,p,j)=>{const a=U[j],h=U[j+1]-a;return polyN(U.map(v=>(v-a)/h),p,j)};
+const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
+const basH=c=>{const d=comD(c);let h='';for(let j=c.length-1;j>=0;j--){const a=c[j]*(d||1);if(Math.abs(a)<5e-4)continue;const A=nf(Math.abs(a)),co=j&&A==='1'?'':A;
+    h+=(h?(a<0?' − ':' + '):(a<0?'−':''))+co+(j?`τ${j>1?`<sup>${j}</sup>`:''}`:'')}
+  return d>1?fr(h||'0',d):`(${h||'0'})`};
 const spans=g=>{const r=[];for(let j=0;j<g.m;j++)if(g.U[j]<g.U[j+1])r.push(j);return r};
 const pieceCache={};
 const PN=(g,j)=>{const k=g.U.join(',')+'|'+g.p+'|'+j;return pieceCache[k]||(pieceCache[k]=polyN(g.U,g.p,j))};
@@ -436,6 +449,7 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
   // Step 5: the explicit polynomial equation of the whole span s, from the same basis polynomials with t kept as a variable.
   const a=U[s],b=U[s+1],hw=b-a,lt=b===g.b?'≤':'&lt;',Xp=comb(N,xs),Yp=comb(N,ys),XT=toLocal(Xp,a,hw),YT=toLocal(Yp,a,hw);
   const prod=(v,nm)=>`<p class="eq"><span class="tm">${nm}(t) =</span> ${act.map(i=>`<span class="tm">(${polyH(N[i],'t')}) · ${cl(i,nf(v[i]))}</span>`).join(' + ')}</p><p class="eq"><span class="tm">${nm}(t) = ${polyH(nm==='x'?Xp:Yp,'t')}</span></p>`;
+  const F=locN(U,p,s),txt=(v,nm)=>`<div class="ux">${act.map((i,q)=>`<span class="nm">${q?'':nm+'(τ) ='}</span><span>${q?'+ ':''}${cl(i,nf(v[i]))} · ${basH(F[i])}<small>${Nn(i,p)}, ${Pn(i)}</small></span>`).join('')}</div>`;
   $('l5').innerHTML=`<h3><span class="no">5</span>Write the span's explicit equation</h3>
     <p>A <b>span</b> is one drawing segment of the B-spline: the stretch of curve between two neighbouring knots. t = ${nf(t)} is in span s = ${s}, which runs from ${un(s)} = ${nf(a)} to ${un(s+1)} = ${nf(b)} and is drawn in pink on the canvas. On a span the curve is one polynomial of degree at most k = ${p}, so the whole segment has a single explicit equation. Steps 3 and 4 found numbers at one value of t; here t stays a variable.</p>
     <h4>The basis polynomials on span ${s}</h4>
@@ -445,8 +459,12 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
     <p>Each coordinate is the same sum as in step 4, Σ ${Nn('i',p)}(t) x${sb('i')}, with the polynomials in place of their values:</p>
     ${prod(xs,'x')}${prod(ys,'y')}
     <div class="spq"><b>The equation of span ${s}, for ${nf(a)} ≤ t ${lt} ${nf(b)}:</b><p class="eq"><span class="tm">C(t) = (x(t), y(t))</span> <span class="tm">with x(t) = ${polyH(Xp,'t')}</span> <span class="tm">and y(t) = ${polyH(Yp,'t')}</span></p></div>
-    <h4>The same span in the local parameter τ</h4>
-    <p>With τ = (t − ${un(s)}) ⁄ (${un(s+1)} − ${un(s)}) = (t − ${nf(a)}) ⁄ ${nf(hw)}, which runs from 0 at the start of the span to 1 at its end. On a short span the coefficients in powers of t grow large; in τ they stay on the scale of the coordinates, and the constant term is the point where the span starts:</p>
+    <h4>The textbook form of the same span</h4>
+    <p>Most textbooks give each span its own parameter τ (often just written t), τ = (t − ${un(s)}) ⁄ (${un(s+1)} − ${un(s)}) = (t − ${nf(a)}) ⁄ ${nf(hw)}, which runs from 0 at the start of the span to 1 at its end. Each basis function is multiplied out into powers of τ, and the point value it multiplies is kept in front:</p>
+    ${txt(xs,'x')}${txt(ys,'y')}
+    <p class="hint">${S.kt==='uniform'?`With evenly spaced knots every span has these same ${p+1} polynomials, all divided by k! = ${[1,1,2,6,24][p]}; only the points change from span to span.`:'These knots are not evenly spaced all the way along (clamped knots repeat at the ends), so the polynomials and the numbers they are divided by can change from span to span. With uniform knots every span has the same polynomials.'}</p>
+    ${S.kt==='uniform'?'':'<div class="row"><button data-uni>Use uniform knots</button></div>'}
+    <p>Multiplying the point values in and collecting powers of τ gives</p>
     <p class="eq"><span class="tm">x(τ) = ${polyH(XT,'τ')}</span></p><p class="eq"><span class="tm">y(τ) = ${polyH(YT,'τ')}</span></p>
     <p>The span starts at C(τ = 0) = (${f3(pev(XT,0))}, ${f3(pev(YT,0))}) and ends at C(τ = 1) = (${f3(pev(XT,1))}, ${f3(pev(YT,1))}).</p>
     <p class="hint" style="margin:0"><b>Check:</b> at t = ${nf(t)} the equation gives (${f3(pev(Xp,t))}, ${f3(pev(Yp,t))}), the same point as step 4. Every span has its own equation; they are all listed under Piecewise polynomials below, with this one highlighted, and the tables there show how smoothly neighbouring spans meet at their shared knot.</p>`};
@@ -550,6 +568,7 @@ const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));cons
 $('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=SHpd=+b.dataset.p;if(keep==='custom')S.U=null;S.f=0;draw()});
 $('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;S.f=0;draw()});
 $('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;S.f=0;setMsg('');draw()});
+$('l5').addEventListener('click',e=>{if(!e.target.closest('[data-uni]'))return;S.kt='uniform';S.U=null;setMsg('');draw()});
 $('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
 $('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
 ['sel','sel2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()}));
