@@ -120,7 +120,7 @@
   <h1>B-spline equation simulator</h1>
   <p>The next step after the <a href="../bspline/" style="color:#fff">B-spline simulator</a>: with every knot between 0 and 1, type or drag every knot of the knot vector, watch the curve equation C(t) worked out with real numbers as t moves, and see each basis function and the curve itself written out as a chain of polynomial pieces.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button></div></div>
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button></div></div>
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
     <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (edited)</option></select></div>
     <div class="grp"><span class="lab">Write polynomials in</span><div class="row" id="fm"><button data-f="t">Powers of t</button><button data-f="tau">Local τ per span</button></div></div>
@@ -168,7 +168,7 @@
 
 <section class="band" id="live"><div class="in">
   <div class="hd2"><div><h2>Live curve equation</h2><p>The definition C(t) = Σ N<sub>i,k</sub>(t) P<sub>i</sub> has n + 1 terms, but at any one t only k + 1 of them can be non-zero. Steps 1 to 4 evaluate the curve exactly the way a program does, with the numbers of the curve above; step 5 keeps t as a variable and writes out the explicit equation of the whole span. Move t, drag a point or change a knot and every number updates.</p>
-    <p class="note"><b>Notation.</b> <b>k</b> is the <b>degree</b> of the curve (1, 2 or 3), as in N<sub>i,k</sub> and “k + 1 terms”; inside the recursion, the calls below it have degree k − 1, k − 2, … down to 0. <b>P</b><sub>i</sub> is a <b>control point</b>. Here k = <span id="pnote">3</span>, and the curve has <span id="nnote">6</span> control points, P<sub>0</sub> to P<sub id="lnote">5</sub>. Other letters: <b>n</b> + 1 is the number of control points, <b>s</b> is the knot span that contains t, and <b>u</b><sub>j</sub> is a knot.</p></div></div>
+    <p class="note"><b>Notation.</b> <b>k</b> is the <b>degree</b> of the curve (1, 2, 3 or 4), as in N<sub>i,k</sub> and “k + 1 terms”; inside the recursion, the calls below it have degree k − 1, k − 2, … down to 0. <b>P</b><sub>i</sub> is a <b>control point</b>. Here k = <span id="pnote">3</span>, and the curve has <span id="nnote">6</span> control points, P<sub>0</sub> to P<sub id="lnote">5</sub>. Other letters: <b>n</b> + 1 is the number of control points, <b>s</b> is the knot span that contains t, and <b>u</b><sub>j</sub> is a knot.</p></div></div>
   <div class="leq">
     <div class="card" id="l1"></div>
     <div class="card" id="l2"></div>
@@ -278,7 +278,8 @@ const DER=['','′','″','‴','<sup>(4)</sup>','<sup>(5)</sup>'];
 // Normalized: every knot lies in [0, 1], with u_0 = 0 and u_m = 1 fixed. The curve runs from u_k to u_m-k,
 // which is all of [0, 1] for clamped knots and a middle stretch of it for uniform (unclamped) knots.
 const kFor=(n,p,k)=>knots(n,p,k==='uniform'?'uniform':'clamped');
-const fix=()=>{if(!['clamped','uniform','custom'].includes(S.kt)){S.kt='clamped';S.U=null}S.pd=Math.min(3,Math.max(1,S.pd));
+const MAXD=4; // highest degree offered by the Degree k buttons
+const fix=()=>{if(!['clamped','uniform','custom'].includes(S.kt)){S.kt='clamped';S.U=null}S.pd=Math.min(MAXD,Math.max(1,S.pd));
   const n=S.pts.length-1;S.p=Math.min(S.pd,n);const m=n+S.p+1;
   if(S.kt==='custom'&&S.U&&(S.U[0]!==0||S.U[S.U.length-1]!==1))S.U=null;
   if(S.kt!=='custom'||!S.U||S.U.length!==m+1){if(S.kt==='custom'){S.kt='clamped';note=`The knot vector was reset: n + 1 = ${n+1} control points of degree k = ${S.p} need (n + 1) + k + 1 = n + k + 2 = ${m+1} knots.`}S.U=kFor(n,S.p,S.kt)}
@@ -375,7 +376,7 @@ const drawK=g=>{const box=$('ke'),key=g.U.length+'';
 const setMsg=m=>{$('kmsg').innerHTML=m};
 
 /* ---------- small call tree for step 3: the non-zero functions on span s ---------- */
-const miniTree=g=>{const p=g.p,s=g.s,T=table(g.t,g.U,p,s),BW=90,BH=24,CW=122,RH=30,TOP=18,
+const miniTree=g=>{const p=g.p,s=g.s,T=table(g.t,g.U,p,s),BW=90,BH=24,CW=p>3?110:122,RH=30,TOP=18,
     W=p*CW+BW+2,H=TOP+(p+1)*RH,X=k=>k*CW+1,Y=(i,k)=>TOP+(i-(s-k)+(p-k)/2)*RH+3;
   let ln='',bx='',hd='';
   for(let k=0;k<=p;k++){hd+=`<text class="ax" x="${X(k)+BW/2}" y="12" text-anchor="middle">degree ${k}</text>`;
@@ -524,7 +525,7 @@ const drawT=g=>{const key=g.U.join()+'|'+g.p+'|'+S.sel;if(key!==TR.key){TR.key=k
 
 /* ---------- UI ---------- */
 let selKey='';
-const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.p===S.p));b.disabled=+b.dataset.p>g.n});
+const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.p===S.p));b.disabled=+b.dataset.p>g.n;b.title=b.disabled?`Needs at least ${+b.dataset.p+1} control points`:''});
   $('np').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===g.n+1)));
   $('fm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.form)));
   const rebuild=selKey!==g.n+'';selKey=g.n+'';
@@ -534,17 +535,17 @@ const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('
 /* Snap to grid: points land on the half-unit grid lines (every 0.5). */
 const SNAP=q=>S.snap?SplineCore.plane($('cv'),PLN).snap(q,.5):q;
 /* Shared with the B-spline page: degree, number of control points and their positions.
-   That page goes up to degree 4; this one shows at most degree 3 but passes the shared degree on unchanged. */
+   Both pages go up to degree MAXD = 4; a higher degree from that page's Raise degree tool is shown here as degree 4
+   but passed on unchanged. */
 let SH=null,SHpd=3;
 const shState=()=>({pts:S.pts,pd:SHpd});
 const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S.pts.length,p0=SHpd;S.pts=v.pts.map(q=>[+q[0],+q[1]]);
-  SHpd=Math.max(1,v.pd|0);const d=Math.min(3,SHpd);
+  SHpd=Math.max(1,v.pd|0);const d=Math.min(MAXD,SHpd);
   if(S.pts.length!==n0||d!==S.pd){if(S.kt==='custom')S.U=null;S.f=0}S.pd=d;
-  if(SHpd!==p0)note=SHpd>3?`The B-spline page is set to degree ${SHpd}. This page goes up to degree 3, so it shows the same control points at degree 3.`:'';
+  if(SHpd!==p0)note=SHpd>MAXD?`The B-spline page is set to degree ${SHpd}. This page goes up to degree ${MAXD}, so it shows the same control points at degree ${MAXD}.`:'';
   if(SH)draw()};
 const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));const g=G();if(note){setMsg(note);note=''}
   drawUI(g);drawC(g);drawB(g);drawK(g);drawL(g);drawT(g);drawBF(g);drawCP(g);if(SH)SH(shState())};
-
 /* ---------- events ---------- */
 $('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const keep=S.kt;S.pd=SHpd=+b.dataset.p;if(keep==='custom')S.U=null;S.f=0;draw()});
 $('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;S.f=0;draw()});
