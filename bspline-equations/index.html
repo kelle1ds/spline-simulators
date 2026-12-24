@@ -315,15 +315,15 @@ const disp=(c,a,b)=>S.form==='tau'?polyH(toLocal(c,a,b-a),'τ'):polyH(c,'t');
 // its coefficients whole (k! when the knots are evenly spaced: 6 for a cubic).
 const locN=(U,p,j)=>{const a=U[j],h=U[j+1]-a;return polyN(U.map(v=>(v-a)/h),p,j)};
 const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
-// Copy buttons: each copies the [data-l] lines of its [data-cp] block, once as typed maths (plain text) and once with real superscripts (for Word, Docs, mail).
-const CPB=what=>`<div class="row cpr"><button data-copy aria-label="Copy the ${what}">Copy</button></div>`;
+// Copy buttons, one per coordinate: each copies the x or y [data-l] line of its [data-cp] block, once as typed maths (plain text) and once with real superscripts (for Word, Docs, mail).
+const CPB=(what,v,ax=['x','y'])=>`<div class="row cpr">${ax.map(c=>`<button data-copy="${c}" aria-label="Copy ${c}(${v}), ${what}">Copy ${c}(${v})</button>`).join('')}</div>`;
 const eqText=(n,rich)=>{if(n.nodeType===3)return rich?n.data.replace(/</g,'&lt;'):n.data;if(n.nodeType!==1||n.tagName==='SMALL')return '';
   const kids=e=>[...e.childNodes].map(c=>eqText(c,rich)).join('');
   if(n.tagName==='SUP')return rich?`<sup>${n.textContent}</sup>`:'^'+n.textContent;
   if(n.classList.contains('fr')){const a=kids(n.children[0]).trim();return (/\s/.test(a)||/^[-−]/.test(a)?`(${a})`:a)+'/'+kids(n.children[1]).trim()}
   return kids(n)+(n.parentElement&&n.parentElement.classList.contains('ux')?' ':'')};
 const eqLine=(el,rich)=>{const h=eqText(el,rich).replace(/\s+/g,' ').trim();return rich?h:h.replace(/−/g,'-').replace(/·/g,'*').replace(/(\d) ?(?=[tτ])/g,'$1*')};
-const copyEq=async bk=>{const L=[...bk.querySelectorAll('[data-l]')],text=L.map(e=>eqLine(e,false)).join('\r\n'),html=L.map(e=>`<p>${eqLine(e,true)}</p>`).join('');
+const copyEq=async el=>{const text=eqLine(el,false),html=`<p>${eqLine(el,true)}</p>`;
   try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
   let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true}; // older browsers and embedded pages
   document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
@@ -462,7 +462,7 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
   // Step 5: the explicit polynomial equation of the whole span s, from the same basis polynomials with t kept as a variable.
   const a=U[s],b=U[s+1],hw=b-a,lt=b===g.b?'≤':'&lt;',Xp=comb(N,xs),Yp=comb(N,ys),XT=toLocal(Xp,a,hw),YT=toLocal(Yp,a,hw);
   const prod=(v,nm)=>`<p class="eq"><span class="tm">${nm}(t) =</span> ${act.map(i=>`<span class="tm">(${polyH(N[i],'t')}) · ${cl(i,nf(v[i]))}</span>`).join(' + ')}</p><p class="eq"><span class="tm">${nm}(t) = ${polyH(nm==='x'?Xp:Yp,'t')}</span></p>`;
-  const txt=j=>{const F=locN(U,p,j),row=(v,nm)=>`<div class="ux" data-l>${Array.from({length:p+1},(_,q)=>{const i=j-p+q;return `<span class="nm">${q?'':nm+'(τ) ='}</span><span>${q?'+ ':''}${cl(i,nf(v[i]))} · ${basH(F[i])}<small>${Nn(i,p)}, ${Pn(i)}</small></span>`}).join('')}</div>`;return `<div data-cp>${row(xs,'x')}${row(ys,'y')}${CPB(`textbook equations of span ${j}`)}</div>`};
+  const txt=j=>{const F=locN(U,p,j),row=(v,nm)=>`<div class="ux" data-l="${nm}">${Array.from({length:p+1},(_,q)=>{const i=j-p+q;return `<span class="nm">${q?'':nm+'(τ) ='}</span><span>${q?'+ ':''}${cl(i,nf(v[i]))} · ${basH(F[i])}<small>${Nn(i,p)}, ${Pn(i)}</small></span>`}).join('')}</div>${CPB(`textbook form of span ${j}`,'τ',[nm])}`;return `<div data-cp>${row(xs,'x')}${row(ys,'y')}</div>`};
   const cs=spans(g).filter(j=>j>=p&&j<g.m-p),every=()=>cs.map((j,q)=>`<div class="pc${j===s?' on':''}"><b>Span ${j} (${q+1} of ${cs.length}), points ${Pn(j-p)} to ${Pn(j)}</b><small>${nf(U[j])} ≤ t ${q===cs.length-1?'≤':'&lt;'} ${nf(U[j+1])}${j===s?', holds t':''}</small>${txt(j)}</div>`).join('');
   $('l5').innerHTML=`<h3><span class="no">5</span>Write the span's explicit equation</h3>
     <p>A <b>span</b> is one drawing segment of the B-spline: the stretch of curve between two neighbouring knots. t = ${nf(t)} is in span s = ${s}, which runs from ${un(s)} = ${nf(a)} to ${un(s+1)} = ${nf(b)} and is drawn in pink on the canvas. On a span the curve is one polynomial of degree at most k = ${p}, so the whole segment has a single explicit equation. Steps 3 and 4 found numbers at one value of t; here t stays a variable.</p>
@@ -472,14 +472,14 @@ const drawL=g=>{const U=g.U,p=g.p,s=g.s,t=g.t,[xs,ys]=coords(),act=[];$('pnote')
     <h4>Multiply by the control points and collect the powers of t</h4>
     <p>Each coordinate is the same sum as in step 4, Σ ${Nn('i',p)}(t) x${sb('i')}, with the polynomials in place of their values:</p>
     ${prod(xs,'x')}${prod(ys,'y')}
-    <div class="spq" data-cp><b>The equation of span ${s}, for ${nf(a)} ≤ t ${lt} ${nf(b)}:</b><p class="eq"><span class="tm">C(t) = (x(t), y(t))</span> <span class="tm">with <span data-l>x(t) = ${polyH(Xp,'t')}</span></span> <span class="tm">and <span data-l>y(t) = ${polyH(Yp,'t')}</span></span></p>${CPB(`equation of span ${s}`)}</div>
+    <div class="spq" data-cp><b>The equation of span ${s}, for ${nf(a)} ≤ t ${lt} ${nf(b)}:</b><p class="eq"><span class="tm">C(t) = (x(t), y(t))</span> <span class="tm">with <span data-l="x">x(t) = ${polyH(Xp,'t')}</span></span> <span class="tm">and <span data-l="y">y(t) = ${polyH(Yp,'t')}</span></span></p>${CPB(`equation of span ${s}`,'t')}</div>
     <h4>The textbook form of the same span</h4>
     <p>Most textbooks give each span its own parameter τ (often just written t), τ = (t − ${un(s)}) ⁄ (${un(s+1)} − ${un(s)}) = (t − ${nf(a)}) ⁄ ${nf(hw)}, which runs from 0 at the start of the span to 1 at its end. Each basis function is multiplied out into powers of τ, and the point value it multiplies is kept in front:</p>
     <div class="row"><button data-all aria-pressed="${sAll}">Show every span</button>${S.kt==='uniform'?'':'<button data-uni>Use uniform knots</button>'}</div>
     ${sAll?every():txt(s)}
     <p class="hint">${S.kt==='uniform'?`With evenly spaced knots every span has these same ${p+1} polynomials, all divided by k! = ${[1,1,2,6,24][p]}; only the points change from span to span.`:'These knots are not evenly spaced all the way along (clamped knots repeat at the ends), so the polynomials and the numbers they are divided by can change from span to span. With uniform knots every span has the same polynomials.'}</p>
     <p>Multiplying the point values in and collecting powers of τ gives, for span ${s},</p>
-    <div data-cp><p class="eq" data-l><span class="tm">x(τ) = ${polyH(XT,'τ')}</span></p><p class="eq" data-l><span class="tm">y(τ) = ${polyH(YT,'τ')}</span></p>${CPB(`multiplied-out equations of span ${s}`)}</div>
+    <div data-cp><p class="eq" data-l="x"><span class="tm">x(τ) = ${polyH(XT,'τ')}</span></p><p class="eq" data-l="y"><span class="tm">y(τ) = ${polyH(YT,'τ')}</span></p>${CPB(`multiplied out, span ${s}`,'τ')}</div>
     <p>The span starts at C(τ = 0) = (${f3(pev(XT,0))}, ${f3(pev(YT,0))}) and ends at C(τ = 1) = (${f3(pev(XT,1))}, ${f3(pev(YT,1))}).</p>
     <p class="hint" style="margin:0"><b>Check:</b> at t = ${nf(t)} the equation gives (${f3(pev(Xp,t))}, ${f3(pev(Yp,t))}), the same point as step 4. Every span has its own equation; they are all listed under Piecewise polynomials below, with this one highlighted, and the tables there show how smoothly neighbouring spans meet at their shared knot.</p>`};
 
@@ -583,7 +583,7 @@ $('dg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b
 $('np').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(n===S.pts.length)return;S.pts=layout(n);if(S.kt==='custom')S.U=null;S.f=0;draw()});
 $('kt').addEventListener('change',e=>{if(e.target.value==='custom'){$('kt').value=S.kt;return}S.kt=e.target.value;S.U=null;S.f=0;setMsg('');draw()});
 $('l5').addEventListener('pointerdown',e=>{if(e.target.closest('button'))stopPlay()}); // so a redraw can't swallow the click
-$('l5').addEventListener('click',e=>{const cb=e.target.closest('[data-copy]');if(cb){copyEq(cb.closest('[data-cp]')).then(ok=>{cb.textContent=ok?'Copied':'Copy failed';clearTimeout(cb.tm);cb.tm=setTimeout(()=>cb.textContent='Copy',1800)});return}if(e.target.closest('[data-all]')){sAll=!sAll;draw();$('l5').querySelector('[data-all]').focus({preventScroll:true});return}if(!e.target.closest('[data-uni]'))return;S.kt='uniform';S.U=null;setMsg('');draw()});
+$('l5').addEventListener('click',e=>{const cb=e.target.closest('[data-copy]');if(cb){const lab=cb.lab=cb.lab||cb.textContent;copyEq(cb.closest('[data-cp]').querySelector(`[data-l="${cb.dataset.copy}"]`)).then(ok=>{cb.textContent=ok?'Copied':'Copy failed';clearTimeout(cb.tm);cb.tm=setTimeout(()=>cb.textContent=lab,1800)});return}if(e.target.closest('[data-all]')){sAll=!sAll;draw();$('l5').querySelector('[data-all]').focus({preventScroll:true});return}if(!e.target.closest('[data-uni]'))return;S.kt='uniform';S.U=null;setMsg('');draw()});
 $('fm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.form=b.dataset.f;draw()});
 $('rl').addEventListener('click',()=>{S.pts=layout(S.pts.length);draw()});
 ['sel','sel2'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sel=+b.dataset.i;draw()}));
