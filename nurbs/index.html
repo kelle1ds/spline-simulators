@@ -49,6 +49,9 @@
 .peq .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}
 .peq .pc.on{border-left-color:var(--acc)}
 .peq .pc .eq{margin:0;line-height:2}
+.eqb{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+.eqb .eq{flex:1 1 220px;margin:8px 0}
+.eqb button{margin:4px 0}
 .sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
 .sg small{font-size:11px}.sg b{font-size:22px;font-weight:400}
 @media(max-width:700px){#cv,#db,#ki{height:auto;aspect-ratio:1.45}}
@@ -447,6 +450,19 @@ const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i==
   return N};
 const pw=(b,k)=>k===0?'':k===1?` ${b}`:` ${b}<sup>${k}</sup>`;
 const polyH=a=>{let h='';a.forEach((c,j)=>{if(Math.abs(c)<5e-4)return;const neg=c<0;h+=(h?(neg?' − ':' + '):(neg?'−':''))+`<span class="tm">${f3(Math.abs(c))}${pw('t',j)}</span>`});return h||'0'};
+// Copy buttons, one per coordinate. Each copies the [data-l] line of its [data-cp] block, once as typed maths (plain text) and once with
+// real subscripts and superscripts (for Word, Docs, mail).
+const eqB=(what,c,rhs)=>`<div class="eqb"><p class="eq" data-l="${c}">${c}(t) = ${rhs}</p><button data-copy="${c}" aria-label="Copy ${c}(t), ${what}">Copy ${c}(t)</button></div>`;
+const eqText=(n,rich)=>n.nodeType===3?(rich?n.data.replace(/</g,'&lt;'):n.data):n.tagName==='SUP'?(rich?`<sup>${n.textContent}</sup>`:'^'+n.textContent):n.tagName==='SUB'?(rich?`<sub>${n.textContent}</sub>`:'_'+n.textContent):[...n.childNodes].map(c=>eqText(c,rich)).join('');
+const eqLine=(bk,c,rich)=>{const h=eqText(bk.querySelector(`[data-l="${c}"]`),rich).replace(/\s+/g,' ').trim().replace(/(\.\d*?)0+(?!\d)/g,'$1').replace(/\.(?!\d)/g,'').replace(/([ (])1 (?=t)/g,'$1'); // 7.260 t becomes 7.26 t
+  return rich?h:h.replace(/−/g,'-').replace(/ · (-[\d.]+)/g,'*($1)').replace(/ · /g,'*').replace(/([\d)]) (?=t|N_)/g,'$1*')};
+const copyEq=async(bk,c)=>{const text=eqLine(bk,c,false),html=`<p>${eqLine(bk,c,true)}</p>`;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
+  let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true}; // older browsers and embedded pages
+  document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
+$('pq').addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-copy]'))$('pt').click()}); // pause, so a redraw can't swallow the click
+$('pq').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;
+  copyEq(b.closest('[data-cp]'),b.dataset.copy).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})});
 const drawP=()=>{const g=G(),P=S.pts,cs=[P.map(q=>wd(q)[0]),P.map(q=>wd(q)[1])],rw=weighted(),w=P.map((_,i)=>Wt(i));
   const spans=[];for(let j=g.p;j<g.m-g.p;j++)if(g.U[j]<g.U[j+1])spans.push(j);
   $('pqh').textContent=`This curve: degree ${g.p}, ${g.n+1} control points, ${spans.length} piece${spans.length>1?'s':''}`;
@@ -459,14 +475,13 @@ const drawP=()=>{const g=G(),P=S.pts,cs=[P.map(q=>wd(q)[0]),P.map(q=>wd(q)[1])],
   const end=j=>j===spans[spans.length-1]?']':')';
   let h=`<div class="terms">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}, w${sb(i)} = ${wFmt(w[i])}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div>`;
   h+=`<h4>The piece that holds t = ${fmt(g.t)}: [${un(g.s)}, ${un(g.s+1)}${end(g.s)} = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}${end(g.s)}</h4>`;
-  h+=`<p class="eq">x(t) = (${num(0)}) / (${den})</p><p class="eq">y(t) = (${num(1)}) / (${den})</p>`;
+  h+=`<div data-cp>${['x','y'].map((c,q)=>eqB('basis function form of the piece that holds t',c,`(${num(q)}) / (${den})`)).join('')}</div>`;
   h+=`<p class="hint" style="margin:0">Each term is w${sb('i')} · coordinate · ${Nn('i',g.p)}(t). Only ${Nn(act[0],g.p)} … ${Nn(act[act.length-1],g.p)} are non-zero on this span, so only P${sb(act[0])}–P${sb(act[act.length-1])} appear.</p>`;
   h+=`<h4>Every piece, multiplied out into powers of t</h4>`;
   if(!rw)h+=`<p class="hint" style="margin:0">All weights are equal, so the denominator is the constant ${f3(w[0])}, it cancels, and each piece is an ordinary polynomial, exactly as on the B-spline page.</p>`;
   spans.forEach(j=>{const N=polyN(g.U,g.p,j),X=comb(N,cs[0].map((v,i)=>w[i]*v)),Y=comb(N,cs[1].map((v,i)=>w[i]*v)),W=comb(N,w);
-    h+=`<div class="pc${j===g.s?' on':''}"><b>${fmt(g.U[j])} ≤ t ${end(j)===']'?'≤':'&lt;'} ${fmt(g.U[j+1])}</b>`;
-    if(rw)h+=`<p class="eq">x(t) = (${polyH(X)}) / (${polyH(W)})</p><p class="eq">y(t) = (${polyH(Y)}) / (${polyH(W)})</p>`;
-    else{const d=w[0];h+=`<p class="eq">x(t) = ${polyH(X.map(c=>c/d))}</p><p class="eq">y(t) = ${polyH(Y.map(c=>c/d))}</p>`}
+    const pn=`piece from t = ${fmt(g.U[j])} to ${fmt(g.U[j+1])}`;h+=`<div class="pc${j===g.s?' on':''}" data-cp><b>${fmt(g.U[j])} ≤ t ${end(j)===']'?'≤':'&lt;'} ${fmt(g.U[j+1])}</b>`;
+    [['x',X],['y',Y]].forEach(([c,q])=>{h+=eqB(pn,c,rw?`(${polyH(q)}) / (${polyH(W)})`:polyH(q.map(a=>a/w[0])))});
     h+='</div>'});
   const C=pt(g.t,g.s);
   h+=`<div class="terms"><div class="res"><span>At t = ${fmt(g.t)}: C(t) = (x(t), y(t))</span><b>${xyT(C)}</b></div></div>
