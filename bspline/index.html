@@ -27,16 +27,30 @@
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css?v=4">
 <style>
-.peq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
-.peq .card{position:static}
+.peq{display:grid;gap:20px}
+.peq .card{position:static;padding:22px 26px 24px}
+.peq .card>p{max-width:78ch}
+.st2{display:grid;gap:4px 40px;align-items:start}
+.st2>div>:first-child{margin-top:0}
+.sec{border-top:1px solid var(--line);margin-top:18px;padding-top:2px}
+.eqb{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+.eqb .eq{flex:1 1 220px}
+.eqb .cpr{margin:4px 0}
+.brk{display:none}
+.rg2{margin-top:26px}
+@media(min-width:1000px){.st2,.rg2{grid-template-columns:repeat(2,minmax(0,1fr))}.st2.tx{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+
+#ev{height:clamp(340px,60vh,560px)}.brk{display:block;flex-basis:100%;margin-top:-14px}}
+@media(min-width:1250px){.terms.two,#evx .terms{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}#evx .terms .res{grid-column:1/-1}}
+@media(max-width:700px){.peq .card{padding:16px 16px 18px}}
+.alt #ki{background:var(--bg)}
 .peq .eq{white-space:normal;line-height:2.2;overflow:visible}
 .peq .eq .tm{white-space:nowrap;display:inline-block}
-.peq h3{margin:0 0 6px}
+.peq h3{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:20px}
 .peq h4{margin:14px 0 2px;font-size:15px}
 .peq .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:8px 0}
 .peq .pc.on{border-left-color:var(--acc)}
 .peq .pc .eq{margin:0;line-height:2}
-#pquc{grid-column:1/-1}
 .ux{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline;margin:6px 0 14px}
 .ux>span{line-height:2.6}
 .ux .nm{white-space:nowrap}
@@ -52,7 +66,7 @@
 #rcard{position:static}
 .rq h3{margin:20px 0 6px}
 .rsh{margin:0 0 4px;font-size:15px}
-.ks{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px}
+.ks{display:flex;flex-wrap:wrap;gap:6px 4px;padding:2px 0 8px;margin-bottom:4px}
 .kc,.kt{flex:none;display:grid;text-align:center;min-width:46px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);line-height:1.25}
 .kc small,.kt small{font-size:12px;color:var(--mute)}
 .kc b,.kt b{font:500 14px "Red Hat Mono",monospace}
@@ -60,7 +74,7 @@
 .kc.rd{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
 .kt{border:0;background:transparent;color:var(--acc);min-width:40px}
 .kt small{color:var(--acc);font-weight:700}
-#rg{width:100%;height:200px;display:block}
+#rg{width:100%;height:300px;display:block}
 .rp{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:5 4;opacity:.8}
 .rpl{font-size:13px;font-weight:700;fill:var(--acc)}
 .rpd{fill:var(--bg);stroke:var(--acc);stroke-width:2}
@@ -81,7 +95,7 @@
 .rn.zs{border-style:dashed}
 .rn.now{background:var(--acc);border-color:var(--acc);color:#fff}
 .rn.now i{color:#fff}
-.rcode{font:500 13px/1.7 "Red Hat Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 0;margin:0 0 14px;overflow-x:auto}
+.rcode{font:500 12px/1.75 "Red Hat Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 0;margin:0 0 14px;overflow-x:auto}
 .rcode span{display:block;padding:0 12px;border-left:3px solid transparent}
 .rcode span.on{background:color-mix(in srgb,var(--acc) 14%,transparent);border-left-color:var(--acc)}
 .rcode i{color:var(--mute);font-style:normal}
@@ -106,9 +120,10 @@
   <p>Choose 2 to 10 control points, drag them into shape, and pick a degree from 1 to 4. The basis functions decide how hard each point pulls on the curve at every parameter value t, and the Cox–de Boor recursion is how they are computed.</p>
   <div class="bar">
     <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-p="1">1</button><button data-p="2">2</button><button data-p="3">3</button><button data-p="4">4</button></div></div>
-    <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (dragged, inserted or elevated)</option></select></div>
-    <div class="grp"><span class="lab">Curve type</span><div class="row"><button id="nw" aria-pressed="false">NURBS weights</button></div></div>
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button><button data-n="10">10</button></div></div>
+    <div class="grp"><label class="lab" for="kt">Knot vector</label><select id="kt"><option value="clamped">Clamped uniform</option><option value="uniform">Uniform (unclamped)</option><option value="custom">Custom (dragged, inserted or elevated)</option></select></div>
+    <span class="brk"></span>
+    <div class="grp"><span class="lab">Curve type</span><div class="row"><button id="nw" aria-pressed="false">NURBS weights</button></div></div>
     <div class="grp"><span class="lab">Edit</span><div class="row"><button id="gs" aria-pressed="false">Grid Snap Off</button><button id="un">Undo</button><button id="rl">Reset layout</button></div></div>
   </div>
 </div></header>
@@ -160,14 +175,17 @@
   <div class="peq">
     <div class="card">
       <h3>Explicit definition</h3>
+      <div class="st2"><div>
       <p class="eq">C(t) = <span class="tm"><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,k</sub>(t) P<sub>i</sub>,</span> <span class="tm">u<sub>k</sub> ≤ t ≤ u<sub>m − k</sub></span></p>
       <p class="eq">N<sub>i,0</sub>(t) = <span class="tm">1 if u<sub>i</sub> ≤ t &lt; u<sub>i+1</sub>,</span> <span class="tm">0 otherwise</span></p>
       <p class="eq">N<sub>i,k</sub>(t) = <span class="tm"><span class="fr"><span>t − u<sub>i</sub></span><span>u<sub>i+k</sub> − u<sub>i</sub></span></span> N<sub>i,k−1</sub>(t)</span> + <span class="tm"><span class="fr"><span>u<sub>i+k+1</sub> − t</span><span>u<sub>i+k+1</sub> − u<sub>i+1</sub></span></span> N<sub>i+1,k−1</sub>(t)</span></p>
+      </div><div>
       <p>With P<sub>i</sub> = (x<sub>i</sub>, y<sub>i</sub>), the definition splits into one equation per coordinate:</p>
       <p class="eq"><span class="tm">x(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,k</sub>(t) x<sub>i</sub></span>&ensp; <span class="tm">y(t) = <span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> N<sub>i,k</sub>(t) y<sub>i</sub></span></p>
       <div id="pqr" hidden><p>With NURBS weights w<sub>i</sub> the sum is divided by the weighted sum of the basis functions, so each piece is a ratio of two polynomials:</p>
       <p class="eq">C(t) = <span class="fr"><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,k</sub>(t) P<sub>i</sub></span><span><span class="sg"><small>n</small><b>Σ</b><small>i = 0</small></span> w<sub>i</sub> N<sub>i,k</sub>(t)</span></span></p></div>
-      <p class="hint" id="pq0"></p>
+      </div></div>
+      <p class="hint" id="pq0" style="max-width:none;margin:10px 0 0"></p>
     </div>
     <div class="card">
       <h3 id="pqh">This curve</h3>
@@ -236,20 +254,28 @@
     <div class="rq">
       <h3 style="margin-top:0">What goes into the function</h3>
       <div id="rin"></div>
-      <svg id="rg" aria-label="The basis function being computed, with its knots"></svg>
-      <p class="hint">Pink curve: the function this call computes, with its support shaded. Dashed grey: the two lower-degree functions it blends. Dashed pink lines: the factors a and b. Dots on the axis are knots; the pink ones are read by this call.</p>
       <h3>Call tree</h3>
       <div class="tw"><div id="rt"></div></div>
       <p class="hint">Each box is one call, and it calls the two boxes to its left. Pink outline: waiting on the call stack. Dashed box: t is outside its support, so it returns 0. ↻: the same function was already computed on another branch. Click a box to jump to it.</p>
-      <h3>The same values in the Cox–de Boor triangle</h3>
-      <div class="tw"><div id="rtri"></div></div>
-      <p class="hint">A copy of the Cox–de Boor triangle, following the steps here. Every box in the call tree is one cell; a function the tree computes twice (↻) has only one cell, because the triangle stores each value once. Faded cells are not needed for this function. Click a cell to jump to its call.</p>    </div>
+    </div>
     <div class="card" id="rcard">
       <div class="steps"><button id="rrs">Start over</button><button id="rbk">Back</button><button id="rnx">Next</button><button id="rps" aria-pressed="false">Play</button><button id="ral">Show all</button><span id="rstp"></span></div>
       <pre class="rcode" id="rcode" aria-label="The recursion written as code"></pre>
       <h3 class="rsh">Call stack</h3>
       <div id="rstk"></div>
       <div id="rex" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="cx rg2">
+    <div class="rq">
+      <h3 style="margin-top:0">The function being computed</h3>
+      <svg id="rg" aria-label="The basis function being computed, with its knots"></svg>
+      <p class="hint">Pink curve: the function this call computes, with its support shaded. Dashed grey: the two lower-degree functions it blends. Dashed pink lines: the factors a and b. Dots on the axis are knots; the pink ones are read by this call.</p>
+    </div>
+    <div class="rq">
+      <h3 style="margin-top:0">The same values in the Cox–de Boor triangle</h3>
+      <div class="tw"><div id="rtri"></div></div>
+      <p class="hint">A copy of the Cox–de Boor triangle, following the steps here. Every box in the call tree is one cell; a function the tree computes twice (↻) has only one cell, because the triangle stores each value once. Faded cells are not needed for this function. Click a cell to jump to its call.</p>
     </div>
   </div>
 </div></section>
@@ -488,8 +514,8 @@ const drawU=()=>{$('pqall').setAttribute('aria-pressed',String(uAll));$('pquni')
   sp.filter(j=>uAll||j===g.s).forEach(j=>{const F=locN(g.U,g.p,j),act=[];for(let i=j-g.p;i<=j;i++)act.push(i);
     const a=g.U[j],w=g.U[j+1]-a;
     const block=(nm,val,c)=>`<div class="ux" data-l="${c}">${act.map((i,q)=>`<span class="nm">${q?'':nm+' ='}</span><span>${q?'+ ':''}${rw?`${nT3(Wt(i))} · `:''}${val?`<b style="color:${PAL[i%10]}">${nT3(val(i))}</b> · `:''}${basH(F[i],comD(F[i]))}<small>${Nn(i,g.p)}${val?`, P${sb(i)}`:''}</small></span>`).join('')}</div>${c==='w'?'':CPB(`textbook form of span ${sp.indexOf(j)+1}`,'τ',[c])}`;
-    h+=`<h4>Span ${sp.indexOf(j)+1} of ${sp.length}, points P${sb(j-g.p)} to P${sb(j)}${j===g.s?`: holds t = ${fmt(g.t)}, where τ = ${fmt((g.t-a)/w)}`:''}</h4><p class="hint" style="margin:0">τ goes from 0 to 1 as t goes from ${fmt(a)} to ${fmt(g.U[j+1])}.</p>`;
-    h+='<div data-cp>'+(rw?`<p class="eq">x(τ) = X(τ) ⁄ W(τ), &ensp; y(τ) = Y(τ) ⁄ W(τ), &ensp; with</p>${block('X(τ)',i=>W[i][0],'x')}${block('Y(τ)',i=>W[i][1],'y')}${block('W(τ)',null,'w')}`:block('x(τ)',i=>W[i][0],'x')+block('y(τ)',i=>W[i][1],'y'))+'</div>'});
+    h+=`${uAll?`<div class="pc${j===g.s?' on':''}">`:'<div>'}<h4>Span ${sp.indexOf(j)+1} of ${sp.length}, points P${sb(j-g.p)} to P${sb(j)}${j===g.s?`: holds t = ${fmt(g.t)}, where τ = ${fmt((g.t-a)/w)}`:''}</h4><p class="hint" style="margin:0">τ goes from 0 to 1 as t goes from ${fmt(a)} to ${fmt(g.U[j+1])}.</p>`;
+    h+='<div data-cp>'+(rw?`<p class="eq">x(τ) = X(τ) ⁄ W(τ), &ensp; y(τ) = Y(τ) ⁄ W(τ), &ensp; with</p><div class="st2"><div>${block('X(τ)',i=>W[i][0],'x')}</div><div>${block('Y(τ)',i=>W[i][1],'y')}</div></div>${block('W(τ)',null,'w')}`:`<div class="st2"><div>${block('x(τ)',i=>W[i][0],'x')}</div><div>${block('y(τ)',i=>W[i][1],'y')}</div></div>`)+'</div></div>'});
   h+=`<p class="hint" style="margin:0">${S.kt==='uniform'?`With evenly spaced knots every span has the same ${g.p+1} basis polynomials, all divided by k! = ${[1,1,2,6,24,120,720][g.p]||'k!'}; only the points change from span to span.`:'These knots are not evenly spaced all the way along (clamped knots repeat at the ends), so the polynomials and the numbers they are divided by can change from span to span. Press Use uniform knots for the textbook form, where every span has the same polynomials.'}${uAll?'':' Move t to see another span.'}</p>`;
   $('pqu').innerHTML=h};
 $('pqall').addEventListener('click',()=>{uAll=!uAll;drawU()});
@@ -506,19 +532,17 @@ const drawP=()=>{drawU();if(!ok()){$('pq').innerHTML='<p class="hint">Add at lea
   const basis=c=>act.map(i=>nT(i,cs[c][i])).join(' + ');
   const wden=act.map(i=>`<span class="tm">${f3(w[i])} ${Nn(i,g.p)}(t)</span>`).join(' + ');
   const end=j=>j===spans[spans.length-1]?']':')';
-  let h=`<div class="terms">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}${S.nurbs?`, w${sb(i)} = ${wFmt(w[i])}`:''}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div>`;
+  let h=`<div class="st2 tx"><div><div class="terms${S.nurbs?'':' two'}">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}${S.nurbs?`, w${sb(i)} = ${wFmt(w[i])}`:''}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div></div><div>`;
   h+=`<h4>The piece that holds t = ${fmt(g.t)}: [${un(g.s)}, ${un(g.s+1)}${end(g.s)} = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}${end(g.s)}</h4>`;
   h+=rw?`<p class="eq">x(t) = (${basis(0)}) / (${wden})</p><p class="eq">y(t) = (${basis(1)}) / (${wden})</p>`
        :`<p class="eq">x(t) = ${basis(0)}</p><p class="eq">y(t) = ${basis(1)}</p>`;
-  h+=`<p class="hint" style="margin:0">Only ${Nn(act[0],g.p)} … ${Nn(act[act.length-1],g.p)} are non-zero on this span, so only P${sb(act[0])}–P${sb(act[act.length-1])} appear.</p>`;
-  h+=`<h4>Every piece, multiplied out into powers of t</h4>`;
+  h+=`<p class="hint" style="margin:0">Only ${Nn(act[0],g.p)} … ${Nn(act[act.length-1],g.p)} are non-zero on this span, so only P${sb(act[0])}–P${sb(act[act.length-1])} appear.</p></div></div>`;
+  h+=`<div class="sec"></div><h4>Every piece, multiplied out into powers of t</h4>`;
   spans.forEach(j=>{const N=polyN(g.U,g.p,j),X=comb(N,cs[0].map((v,i)=>w[i]*v)),Y=comb(N,cs[1].map((v,i)=>w[i]*v)),W=comb(N,w);
     h+=`<div class="pc${j===g.s?' on':''}" data-cp><b>${fmt(g.U[j])} ≤ t ${end(j)===']'?'≤':'&lt;'} ${fmt(g.U[j+1])}</b>`;
-    h+=rw?`<p class="eq" data-l="x">x(t) = (${polyH(X)}) / (${polyH(W)})</p><p class="eq" data-l="y">y(t) = (${polyH(Y)}) / (${polyH(W)})</p>`
-         :`<p class="eq" data-l="x">x(t) = ${polyH(X)}</p><p class="eq" data-l="y">y(t) = ${polyH(Y)}</p>`;
-    h+=CPB(`piece from t = ${fmt(g.U[j])} to ${fmt(g.U[j+1])}`,'t')+'</div>'});
+    h+=`<div class="st2">${[['x',X],['y',Y]].map(([c,q])=>`<div class="eqb"><p class="eq" data-l="${c}">${c}(t) = ${rw?`(${polyH(q)}) / (${polyH(W)})`:polyH(q)}</p>${CPB(`piece from t = ${fmt(g.U[j])} to ${fmt(g.U[j+1])}`,'t',[c])}</div>`).join('')}</div></div>`});
   const C=pt(g.t,g.s);
-  h+=`<div class="terms"><div class="res"><span>At t = ${fmt(g.t)}: C(t) = (x(t), y(t))</span><b>${xyT(C)}</b></div></div>
+  h+=`<div class="terms" style="margin-top:14px"><div class="res"><span>At t = ${fmt(g.t)}: C(t) = (x(t), y(t))</span><b>${xyT(C)}</b></div></div>
   <p class="hint" style="margin:0">The highlighted piece holds t. Coordinates are read off the grid (x from 0 to 10, y from 0 to 6, measured upward) and are rounded to three decimals; power terms that round to zero are left out. Neighbouring pieces meet at the knots between them.</p>`;
   $('pq').innerHTML=h};
 const groups=U=>{const r=[];U.forEach((v,j)=>{const l=r[r.length-1];if(l&&l[0]===v)l[1].push(j);else r.push([v,[j]])});return r};
