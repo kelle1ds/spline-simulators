@@ -57,6 +57,9 @@
 .peq .eq{white-space:normal;line-height:2.2;overflow:visible}
 .peq .eq .tm{white-space:nowrap;display:inline-block}
 .peq h3{margin:0 0 6px}
+.eqb{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+.eqb .eq{flex:1 1 220px;margin:8px 0}
+.eqb button{margin:4px 0}
 .sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
 .intro h2{font-size:24px}
 .intro p{margin:0;max-width:110ch}
@@ -498,6 +501,21 @@ const xDone=(Tb,n,t)=>{const rows=Tb[n].map((v,i)=>`<div><span>${Bn(i,n)}(t) →
 /* ---------- parametric equations ---------- */
 const pw=(b,k)=>k===0?'':k===1?` ${b}`:` ${b}<sup>${k}</sup>`;
 const bern=(v,n)=>v.map((c,i)=>{const b=binom(n,i);return `<span class="tm">${b>1?b+' · ':''}<b style="color:${PAL[i]}">${f3(c)}</b>${pw('t',i)}${pw('(1 − t)',n-i)}</span>`}).join(' + ');
+// Copy buttons, one per coordinate. Each copies the [data-l] line of its [data-cp] block, once as typed maths (plain text) and once with
+// real superscripts (for Word, Docs, mail). A rational block also has a w line, and the whole fraction is copied.
+const eqB=(what,c,eq)=>`<div class="eqb"><p class="eq">${eq}</p><button data-copy="${c}" aria-label="Copy ${c}(t), ${what}">Copy ${c}(t)</button></div>`;
+const eqText=(n,rich)=>n.nodeType===3?(rich?n.data.replace(/</g,'&lt;'):n.data):n.tagName==='SUP'?(rich?`<sup>${n.textContent}</sup>`:'^'+n.textContent):[...n.childNodes].map(c=>eqText(c,rich)).join('');
+const eqLine=(bk,c,rich)=>{const get=k=>{const e=bk.querySelector(`[data-l="${k}"]`);return e&&eqText(e,rich).replace(/\s+/g,' ').trim()},w=get('w');
+  const h=(`${c}(t) = `+(w?`(${get(c)})/(${w})`:get(c))).replace(/(\.\d*?)0+(?!\d)/g,'$1').replace(/\.(?!\d)/g,'').replace(/([ (])1 (?=t)/g,'$1'); // 7.260 t becomes 7.26 t
+  return rich?h:h.replace(/−/g,'-').replace(/ · /g,'*').replace(/([\dt]) (?=[t(])/g,'$1*')};
+const copyEq=async(bk,c)=>{const text=eqLine(bk,c,false),html=`<p>${eqLine(bk,c,true)}</p>`;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
+  let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true}; // older browsers and embedded pages
+  document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
+['pq','rq'].forEach(id=>{
+  $(id).addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-copy]'))$('pt').click()}); // pause, so a redraw can't swallow the click
+  $(id).addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;
+    copyEq(b.closest('[data-cp]'),b.dataset.copy).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})})});
 const drawP=()=>{const P=S.pts,n=deg(),t=T(),cs=[P.map(q=>q[0]),P.map(q=>q[1])];
   const pcoef=v=>Array.from({length:n+1},(_,j)=>{let s=0;for(let i=0;i<=j;i++)s+=(((j-i)%2)?-1:1)*binom(j,i)*v[i];return binom(n,j)*s});
   const power=v=>{const a=pcoef(v);let h='';a.forEach((c,j)=>{if(j>0&&Math.abs(c)<5e-4)return;const neg=c<0&&j>0;h+=(j===0?'':neg?' − ':' + ')+`<span class="tm">${f3(j===0?c:Math.abs(c))}${pw('t',j)}</span>`});return h};
@@ -507,9 +525,9 @@ const drawP=()=>{const P=S.pts,n=deg(),t=T(),cs=[P.map(q=>q[0]),P.map(q=>q[1])];
   if(S.rat){const C=rpoint(P,S.w,t);$('pq').innerHTML=pts+`<p style="margin:0">Rational is on, so x(t) and y(t) are quotients of two polynomials. Their live equations are in <a href="#rational">Rational Bézier curves</a> near the end of the page.</p><div class="terms"><div class="res"><span>At t = ${fmt(t)}: C(t)</span><b>${xy(C)}</b></div></div>`;return}
   const C=rpoint(P,ones(n+1),t);
   $('pq').innerHTML=pts+`<p style="margin:0">Bernstein form: each control point's coordinate times its Bernstein polynomial.</p>
-  <p class="eq">x(t) = ${bern(cs[0],n)}</p><p class="eq">y(t) = ${bern(cs[1],n)}</p>
+  <div data-cp>${['x','y'].map((c,q)=>eqB('Bernstein form',c,`${c}(t) = <span data-l="${c}">${bern(cs[q],n)}</span>`)).join('')}</div>
   <p style="margin:0">Multiplied out into powers of t:</p>
-  <p class="eq">x(t) = ${power(cs[0])}</p><p class="eq">y(t) = ${power(cs[1])}</p>
+  <div data-cp>${['x','y'].map((c,q)=>eqB('multiplied out',c,`${c}(t) = <span data-l="${c}">${power(cs[q])}</span>`)).join('')}</div>
   <div class="terms"><div class="res"><span>At t = ${fmt(t)}: C(t) = (x(t), y(t))</span><b>${xy(C)}</b></div></div>
   <p class="hint" style="margin:0">Coordinates are read from the grid, with y measured upward, and are rounded; power terms that round to zero are left out.</p>`};
 
@@ -521,8 +539,9 @@ const drawR=()=>{const P=S.pts,n=deg(),t=T();
   const w=S.w,{d}=rbasis(t,w),nx=P.map((q,i)=>w[i]*q[0]),ny=P.map((q,i)=>w[i]*q[1]),bt=bernstein(t,n)[n],Nx=nx.reduce((a,c,i)=>a+c*bt[i],0),Ny=ny.reduce((a,c,i)=>a+c*bt[i],0);
   $('rqh').textContent=`This curve: degree ${n}, ${n+1} weighted points`;
   $('rq').innerHTML=`<p style="margin:0">Each coefficient is a weight w${sb('i')} times a coordinate, multiplied by the Bernstein coefficient. The denominator is the same for x and y:</p>
-  <p class="eq">w(t) = ${bern(w,n)}</p>
-  <p class="eq">x(t) = [ ${bern(nx,n)} ] / w(t)</p><p class="eq">y(t) = [ ${bern(ny,n)} ] / w(t)</p>
+  <div data-cp><p class="eq">w(t) = <span data-l="w">${bern(w,n)}</span></p>
+  ${[['x',nx],['y',ny]].map(([c,q])=>eqB('rational form',c,`${c}(t) = [ <span data-l="${c}">${bern(q,n)}</span> ] / w(t)`)).join('')}</div>
+  <p class="hint" style="margin:0">The Copy buttons write w(t) out in full, so each copied equation works on its own.</p>
   <div class="terms"><div><span>At t = ${fmt(t)}: w(t)</span><b>${f3(d)}</b></div><div><span>x(t) = ${f3(Nx)} / ${f3(d)}</span><b>${f3(Nx/d)}</b></div><div><span>y(t) = ${f3(Ny)} / ${f3(d)}</span><b>${f3(Ny/d)}</b></div><div class="res"><span>C(t) = (x(t), y(t))</span><b>${xy([Nx/d,Ny/d])}</b></div></div>`;
   if(n!==2){$('rc').innerHTML=`<p class="hint">The current curve has ${n+1} control points. Choose 3 control points, or press Parabola, Ellipse or Hyperbola, to see its conic type.</p>`;return}
   const c=conic();
