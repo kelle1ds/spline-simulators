@@ -493,12 +493,13 @@ const basH=(c,d)=>{let h='';for(let j=c.length-1;j>=0;j--){const a=c[j]*(d||1);i
 const CPB=(what,v,ax=['x','y'])=>`<div class="row cpr">${ax.map(c=>`<button data-copy="${c}" aria-label="Copy ${c}(${v}), ${what}">Copy ${c}(${v})</button>`).join('')}</div>`;
 const eqText=(n,rich)=>{if(n.nodeType===3)return rich?n.data.replace(/</g,'&lt;'):n.data;if(n.nodeType!==1||n.tagName==='SMALL')return '';
   const kids=e=>[...e.childNodes].map(c=>eqText(c,rich)).join('');
+  if(n.tagName==='SUB')return rich?`<sub>${n.textContent}</sub>`:'_'+n.textContent;
   if(n.tagName==='SUP')return rich?`<sup>${n.textContent}</sup>`:'^'+n.textContent;
   if(n.classList.contains('fr')){const a=kids(n.children[0]).trim();return (/\s/.test(a)||/^[-−]/.test(a)?`(${a})`:a)+'/'+kids(n.children[1]).trim()}
   return kids(n)+(n.parentElement&&n.parentElement.classList.contains('ux')?' ':'')};
 const eqLine=(bk,c,rich)=>{const get=k=>{const e=bk.querySelector(`[data-l="${k}"]`);return e&&eqText(e,rich).replace(/\s+/g,' ').replace(/τ/g,'t').trim()},rhs=t=>t.slice(t.indexOf(' = ')+3),w=get('w');
   const h=(w?`${c}(t) = (${rhs(get(c))})/(${rhs(w)})`:get(c)).replace(/(\.\d*?)0+(?!\d)/g,'$1').replace(/\.(?!\d)/g,'').replace(/([ (])1 (?=t)/g,'$1'); // 648.000 t becomes 648 t
-  return rich?h:h.replace(/−/g,'-').replace(/·/g,'*').replace(/(\d) ?(?=t)/g,'$1*')};
+  return rich?h:h.replace(/−/g,'-').replace(/·/g,'*').replace(/(\d) ?(?=t)/g,'$1*').replace(/(\d) (?=N_)/g,'$1*')};
 const copyEq=async(bk,c)=>{const text=eqLine(bk,c,false),html=`<p>${eqLine(bk,c,true)}</p>`;
   try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
   let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true}; // older browsers and embedded pages
@@ -534,8 +535,7 @@ const drawP=()=>{drawU();if(!ok()){$('pq').innerHTML='<p class="hint">Add at lea
   const end=j=>j===spans[spans.length-1]?']':')';
   let h=`<div class="st2 tx"><div><div class="terms${S.nurbs?'':' two'}">${P.map((q,i)=>`<div><span style="color:${PAL[i]};font-weight:700">P${sb(i)}${S.nurbs?`, w${sb(i)} = ${wFmt(w[i])}`:''}</span><b>(${f3(cs[0][i])}, ${f3(cs[1][i])})</b></div>`).join('')}</div></div><div>`;
   h+=`<h4>The piece that holds t = ${fmt(g.t)}: [${un(g.s)}, ${un(g.s+1)}${end(g.s)} = [${fmt(g.U[g.s])}, ${fmt(g.U[g.s+1])}${end(g.s)}</h4>`;
-  h+=rw?`<p class="eq">x(t) = (${basis(0)}) / (${wden})</p><p class="eq">y(t) = (${basis(1)}) / (${wden})</p>`
-       :`<p class="eq">x(t) = ${basis(0)}</p><p class="eq">y(t) = ${basis(1)}</p>`;
+  h+=`<div data-cp>${['x','y'].map((c,q)=>`<div class="eqb"><p class="eq" data-l="${c}">${c}(t) = ${rw?`(${basis(q)}) / (${wden})`:basis(q)}</p>${CPB('basis function form of the piece that holds t','t',[c])}</div>`).join('')}</div>`;
   h+=`<p class="hint" style="margin:0">Only ${Nn(act[0],g.p)} … ${Nn(act[act.length-1],g.p)} are non-zero on this span, so only P${sb(act[0])}–P${sb(act[act.length-1])} appear.</p></div></div>`;
   h+=`<div class="sec"></div><h4>Every piece, multiplied out into powers of t</h4>`;
   spans.forEach(j=>{const N=polyN(g.U,g.p,j),X=comb(N,cs[0].map((v,i)=>w[i]*v)),Y=comb(N,cs[1].map((v,i)=>w[i]*v)),W=comb(N,w);
