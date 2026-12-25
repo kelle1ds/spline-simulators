@@ -58,9 +58,8 @@
 .peq .eq .tm{white-space:nowrap;display:inline-block}
 .peq h3{margin:0 0 6px}
 .sg{display:inline-grid;text-align:center;line-height:1;vertical-align:middle;margin:0 3px}
-.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px 48px}
 .intro h2{font-size:24px}
-.intro p{margin:0;max-width:72ch}
+.intro p{margin:0;max-width:110ch}
 .intro a{color:inherit}
 .sg small{font-size:11px}.sg b{font-size:22px;font-weight:400}
 .peq .num{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:15px}
@@ -73,6 +72,7 @@
 </div></nav>
 <header class="band"><div class="in">
   <h1>Bézier curve simulator</h1>
+  <p style="margin-bottom:12px">A Bézier curve is a smooth curve shaped by a short list of control points. It starts at the first point and ends at the last; the points in between pull the curve toward themselves, usually without lying on it. That makes it easy to design with: move a point and the curve follows. Bézier curves draw the outlines of letters in fonts, paths in illustration software, motion in animation and shapes in computer-aided design.</p>
   <p>Choose 2 to 8 control points and drag them on the x–y grid. A Bézier curve with k + 1 points has degree k; its Bernstein polynomials decide how hard each point pulls on the curve at every parameter value t, and de Casteljau's algorithm finds the same point by repeated straight-line interpolation. Turn on <b>Rational</b> to give each point a weight and try the conic examples.</p>
   <div class="bar">
     <div class="grp"><span class="lab">Control points</span><div class="row" id="np"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button></div></div>
@@ -84,8 +84,6 @@
 </div></header>
 
 <section class="band" id="intro" style="padding-bottom:0"><div class="in intro">
-  <div><h2>What is a Bézier curve?</h2>
-    <p>A Bézier curve is a smooth curve shaped by a short list of control points. It starts at the first point and ends at the last; the points in between pull the curve toward themselves, usually without lying on it. That makes it easy to design with: move a point and the curve follows. Bézier curves draw the outlines of letters in fonts, paths in illustration software, motion in animation and shapes in computer-aided design.</p></div>
   <div><h2>A little history</h2>
     <p>Paul de Casteljau worked these curves out at Citroën in 1959, but the company kept his work confidential; Pierre Bézier developed them independently at Renault in the 1960s and published them, so they carry his name (<a href="#references">Bézier, 1968; de Faget de Casteljau, 1999; Farin, 2002b; Müller, 2024</a>). The polynomials behind them are older: Sergei Bernstein introduced them in 1912 for a proof in pure mathematics (<a href="#references">Bernstein, 1912; Farouki, 2012</a>).</p></div>
 </div></section>
