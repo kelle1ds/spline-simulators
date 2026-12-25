@@ -322,7 +322,8 @@ const eqText=(n,rich)=>{if(n.nodeType===3)return rich?n.data.replace(/</g,'&lt;'
   if(n.tagName==='SUP')return rich?`<sup>${n.textContent}</sup>`:'^'+n.textContent;
   if(n.classList.contains('fr')){const a=kids(n.children[0]).trim();return (/\s/.test(a)||/^[-−]/.test(a)?`(${a})`:a)+'/'+kids(n.children[1]).trim()}
   return kids(n)+(n.parentElement&&n.parentElement.classList.contains('ux')?' ':'')};
-const eqLine=(el,rich)=>{const h=eqText(el,rich).replace(/\s+/g,' ').trim();return rich?h:h.replace(/−/g,'-').replace(/·/g,'*').replace(/(\d) ?(?=[tτ])/g,'$1*')};
+const eqLine=(el,rich)=>{const h=eqText(el,rich).replace(/\s+/g,' ').replace(/τ/g,'t').trim(); // τ is for display only: copy a plain t
+  return rich?h:h.replace(/−/g,'-').replace(/·/g,'*').replace(/(\d) ?(?=t)/g,'$1*')};
 const copyEq=async el=>{const text=eqLine(el,false),html=`<p>${eqLine(el,true)}</p>`;
   try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
   let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true}; // older browsers and embedded pages
