@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NACA airfoil simulator</title>
 <meta name="claude:search" content="An interactive B-spline application: design a NACA 4-digit airfoil with one B-spline for the upper profile and one for the lower profile. Sliders set the camber, its position and the thickness; the page fits both B-splines, shows the largest error, joins them at the nose with G0, G1 or G2 continuity, and lets you drag control points. Copy buttons give the control points, knot vectors and each span's x(t) and y(t) for CAD. Includes classroom exercises with answers and an APA reference list.">
-<meta name="description" content="Free interactive NACA airfoil simulator for students: fit B-splines to the upper and lower profiles of a NACA 4-digit airfoil, join them at the nose with G0, G1 or G2 continuity, drag control points, and copy the points, knots and equations into CAD.">
+<meta name="description" content="Free interactive NACA airfoil simulator for students: fit B-splines to the upper and lower profiles of a NACA 4-digit airfoil, join them at the nose with G0, G1 or G2 continuity, drag control points, download the points and copy the equations into CAD.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/airfoil/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NACA airfoil simulator">
-<meta property="og:description" content="Fit B-splines to the upper and lower profiles of a NACA airfoil, join them smoothly at the nose, and copy the result into CAD. Free, with classroom exercises.">
+<meta property="og:description" content="Fit B-splines to the upper and lower profiles of a NACA airfoil, join them smoothly at the nose, and take the result into CAD. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/airfoil/">
 <meta property="og:image" content="https://spline-simulator.com/airfoil/og-image.png?v=1">
 <meta property="og:image:width" content="1200">
@@ -122,7 +122,7 @@
 </div></section>
 
 <section class="band alt"><div class="in">
-  <div class="hd2"><div><h2>From the NACA formula to B-splines</h2><p>The first box is the true shape. The second is the pair of B-splines that stands in for it, ready to copy. The third explains the join between them.</p></div></div>
+  <div class="hd2"><div><h2>From the NACA formula to B-splines</h2><p>The first box is the true shape. The second is the pair of B-splines that stands in for it, with the points ready to download. The third explains the join between them.</p></div></div>
   <div class="peq">
     <div class="card"><h3>The NACA 4-digit formula</h3><div id="nq"></div></div>
     <div class="card"><h3>Control points and knot vectors</h3><div class="st2" id="tb"></div></div>
@@ -183,7 +183,7 @@
     <article>
       <h3>Take it into CAD</h3>
       <p><b>Set up:</b> Any airfoil you like, with a chord length of your choice.</p>
-      <p><b>Ask:</b> Copy the control points and knots into your CAD system and make one degree-3 curve for each profile. How can you check that they match this page?</p>
+      <p><b>Ask:</b> Download the control points, take them into your CAD system with the knot vectors shown on this page, and make one degree-3 curve for each profile. How can you check that they match this page?</p>
       <details><summary>Answer</summary><p>Multiply the points by the chord length first. Then compare the knot vector, a few points at the knots, and the curvature comb at the nose. If your CAD system does not accept knots, use the equations: one curve per span, with t from 0 to 1.</p></details>
     </article>
   </div>
@@ -376,7 +376,12 @@ const drawN=()=>{const f=F,x=sOf(0,S.f)**2,x2=sOf(1,S.f)**2,n5=v=>mn(nz(v,5)),de
 const drawT=()=>{$('tb').innerHTML=C.map((c,sd)=>`<div><h4 class="${CL[sd]}">${NAME[sd]} profile: degree ${S.k}, ${c.P.length} points, ${c.sp.length} span${c.sp.length>1?'s':''}</h4>
   <div class="terms">${c.P.map((q,i)=>row(`<span class="${CL[sd]}">${PT[sd]}${sb(i)}</span>`,`(${mn(q[0].toFixed(6))}, ${mn(q[1].toFixed(6))})`)).join('')}</div>
   <p class="kvv">U = [ ${c.U.map(v=>nz(v,4)).join(', ')} ]</p>
-  <div class="row">${cpb('Copy points',`Copy the control points of the ${NAME[sd].toLowerCase()} profile`,c.P.map(q=>q.map(v=>nz(v,6)).join('\t')).join('\n'),`<table>${c.P.map(q=>`<tr><td>${nz(q[0],6)}</td><td>${nz(q[1],6)}</td></tr>`).join('')}</table>`)}${cpb('Copy knots',`Copy the knot vector of the ${NAME[sd].toLowerCase()} profile`,c.U.map(v=>nz(v,6)).join(', '))}</div></div>`).join('')};
+  <div class="row"><button data-dl="${sd}" aria-label="Download the control points of the ${NAME[sd].toLowerCase()} profile as a CSV file">Download points</button></div></div>`).join('')};
+// one CSV file per profile: point name, x and y in chords
+const ptsCsv=sd=>'point,x,y\r\n'+C[sd].P.map((q,i)=>`${PT[sd]}${i},${q.map(v=>+v.toFixed(6)+0).join(',')}`).join('\r\n')+'\r\n';
+const ptsName=sd=>`${F.name.toLowerCase().replace(/\s+/g,'')}${S.ed?'-edited':''}-${NAME[sd].toLowerCase()}-points.csv`;
+$('tb').addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-dl]'))play()}); // pause, so a redraw can't swallow the click
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const sd=+b.dataset.dl,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ptsCsv(sd)],{type:'text/csv'}));a.download=ptsName(sd);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
 const drawE=()=>{$('qa').setAttribute('aria-pressed',S.all);$('qb').setAttribute('aria-pressed',S.basis);
   $('eq').innerHTML=C.map((c,sd)=>{const cur=spOf(sd,S.f);return `<div><h4 class="${CL[sd]}">${NAME[sd]} profile</h4>`+c.sp.map((s,q)=>{if(!S.all&&s!==cur)return '';const k=S.k,who=`${NAME[sd].toLowerCase()} profile, span ${q+1}`;
       let h=`<div class="pc${s===cur?' on':''}"><h4 style="margin-top:0">Span ${q+1} of ${c.sp.length}: t from ${nz(s.a,4)} to ${nz(s.a+s.w,4)}</h4>`;
@@ -439,7 +444,7 @@ $('cv').addEventListener('pointerup',drop);$('cv').addEventListener('pointercanc
 const copy=async([text,html])=>{try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
   let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true};
   document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
-['tb','eq'].forEach(id=>{$(id).addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-copy]'))play()});
+['eq'].forEach(id=>{$(id).addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-copy]'))play()});
   $(id).addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;copy(COP[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})})});
 
 window.claude?.hot?.snapshot?.(()=>({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed,f:S.f,view:S.view,show:S.show,snap:S.snap,all:S.all,basis:S.basis}));
