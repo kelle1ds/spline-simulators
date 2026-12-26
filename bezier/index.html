@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=2">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 #bg{height:280px}
 #cv{height:clamp(340px,58vh,560px)}
@@ -315,7 +315,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=2"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{bernstein,binom,hull,fmt,f3,layout}=SplineCore;
@@ -355,16 +355,9 @@ const relev=(P,w)=>{const n=P.length-1,Q=P.map((q,i)=>[q[0]*w[i],q[1]*w[i],w[i]]
 
 /* ---------- Cartesian grid ---------- */
 const PL=40,PR=18,PT=22,PB=34;
-const gMap=sv=>{const Wd=sv.clientWidth,Hh=sv.clientHeight,u=Math.max(1,Math.min((Wd-PL-PR)/XR,(Hh-PT-PB)/YR)),ox=PL+((Wd-PL-PR)-u*XR)/2,oy=PT+((Hh-PT-PB)+u*YR)/2;
-  return{W:Wd,H:Hh,u,ox,oy,X:x=>ox+x*u,Y:y=>oy-y*u}};
-const grid=(m,id)=>{const{X,Y,u}=m,st=u<30?2:1;let h=`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahp"/></marker></defs>`;
-  for(let q=0;q<=XR*2;q++)h+=`<line class="${q%2?'gmn':'gmj'}" x1="${X(q/2)}" x2="${X(q/2)}" y1="${Y(0)}" y2="${Y(YR)}"/>`;
-  for(let q=0;q<=YR*2;q++)h+=`<line class="${q%2?'gmn':'gmj'}" x1="${X(0)}" x2="${X(XR)}" y1="${Y(q/2)}" y2="${Y(q/2)}"/>`;
-  h+=`<line class="axl" x1="${X(0)}" y1="${Y(0)}" x2="${X(XR)+12}" y2="${Y(0)}" marker-end="url(#${id})"/><line class="axl" x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(YR)-12}" marker-end="url(#${id})"/>`;
-  for(let v=0;v<=XR;v+=st)h+=`<text class="ax" x="${X(v)}" y="${Y(0)+18}" text-anchor="middle">${v}</text>`;
-  for(let v=st;v<=YR;v+=st)h+=`<text class="ax" x="${X(0)-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-  h+=`<text class="axn" x="${X(XR)-4}" y="${Y(0)-7}" text-anchor="end">x</text><text class="axn" x="${X(0)+9}" y="${Y(YR)+4}">y</text>`;
-  return h};
+const ZM=SplineCore.zoomer($('cv'),()=>draw()); // zoom out: shared by the curve and the de Casteljau picture
+const gMap=sv=>{const m=SplineCore.plane(sv,{x0:0,x1:XR,y0:0,y1:YR},ZM.z);return{...m,ox:m.WX(0),oy:m.WY(0),X:m.WX,Y:m.WY}};
+const grid=(m,id)=>SplineCore.grid(m,id);
 const pathR=(P,w,X,Y,N=200)=>{let d='';for(let q=0;q<=N;q++){const c=rpoint(P,w,q/N);d+=(q?'L':'M')+X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)}return d};
 const poly=(P,X,Y)=>P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
 const rad=i=>S.rat?Math.max(5,Math.min(16,9+3*Math.log2(S.w[i]))):9;
@@ -405,7 +398,7 @@ const drawW=()=>{const n=deg(),t=T(),w=W(),{R}=rbasis(t,w),B=bernstein(t,n)[n],L
   $('pas').innerHTML=Array.from({length:MAXN},(_,k)=>`<div class="r${k===n?' on':''}"><b>k = ${k}</b>${Array.from({length:k+1},(_,i)=>`<span style="${k===n?'color:'+PAL[i]:''}" title="${k}! / (${i}! ${k-i}!)">${binom(k,i)}</span>`).join('')}</div>`).join('');
   $('sp').hidden=!S.split;
   if(S.split)$('spx').innerHTML=`The curve is cut at t = ${fmt(t)} into two ${S.rat?'rational ':''}Bézier curves of degree ${n}. The left half (green) uses b${sb(0)}<sup>0</sup> … b${sb(0)}<sup>${n}</sup>, the first point of each de Casteljau level; the right half (orange) uses the last point of each level.${S.rat?' Each new point keeps the weight it got in the de Casteljau panel.':''}`;
-  $('cvh').innerHTML=`Drag any point to reshape the curve; the grid is the x–y plane, with one unit between the darker lines. Raise degree adds a point without changing the curve; Split at t cuts it into two curves at the pink point.${S.rat?' Scroll the mouse wheel over a point, or use the sliders, to change its weight; bigger dots are heavier, and the dashed grey curve is the same curve with every weight 1.':''}`};
+  $('cvh').innerHTML=`Drag any point to reshape the curve; the grid is the x–y plane, with one unit between the darker lines at 100% zoom. Raise degree adds a point without changing the curve; Split at t cuts it into two curves at the pink point.${S.rat?' Scroll the mouse wheel over a point, or use the sliders, to change its weight; bigger dots are heavier, and the dashed grey curve is the same curve with every weight 1.':''}`};
 
 /* ---------- Bernstein graph ---------- */
 let bgM=null;
@@ -560,14 +553,15 @@ const draw=()=>{drawUI();drawC();drawW();drawP();drawB();drawD();drawX();drawR()
 
 let drag=null;
 const local=e=>{const sv=$('cv'),r=sv.getBoundingClientRect(),m=gMap(sv),px=e.clientX-r.left,py=e.clientY-r.top;return[(px-m.ox)/m.u,(m.oy-py)/m.u,px,py]};
-const fit=(x,y)=>{if(S.snap){x=Math.round(x*2)/2;y=Math.round(y*2)/2}return[+Math.max(0,Math.min(XR,x)).toFixed(3),+Math.max(0,Math.min(YR,y)).toFixed(3)]};
+const fit=(x,y)=>{if(S.snap){x=Math.round(x*2)/2;y=Math.round(y*2)/2}return[+x.toFixed(3),+y.toFixed(3)]};
+const inView=(x,y)=>{const{R}=gMap($('cv'));return[Math.max(R.x0,Math.min(R.x1,x)),Math.max(R.y0,Math.min(R.y1,y))]};
 const hit=(px,py,r=16)=>{const{X,Y}=gMap($('cv'));return SplineCore.nearest(S.pts.map(q=>[X(q[0]),Y(q[1])]),px,py,r)};
 const readout=s=>{const e=$('rd');if(e)e.textContent=s};
 const ptTxt=i=>`P${i} = (${f2(S.pts[i][0])}, ${f2(S.pts[i][1])})${S.rat?`, w = ${wf(S.w[i])}`:''}`;
 $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[,,px,py]=local(e),i=hit(px,py,SplineCore.grabRadius(e));if(i>=0){save();drag=i;$('cv').setPointerCapture(e.pointerId)}});
 $('cv').addEventListener('pointermove',e=>{const[x,y,px,py]=local(e);
-  if(drag==null){const i=hit(px,py);$('cv').style.cursor=i>=0?'grab':'default';readout(i>=0?ptTxt(i):x>=0&&x<=XR&&y>=0&&y<=YR?`x = ${f2(x)}, y = ${f2(y)}`:'');return}
-  S.pts[drag]=fit(x,y);draw();readout(ptTxt(drag))});
+  if(drag==null){const i=hit(px,py);$('cv').style.cursor=i>=0?'grab':'default';readout(i>=0?ptTxt(i):inView(x,y).join()===[x,y].join()?`x = ${f2(x)}, y = ${f2(y)}`:'');return}
+  S.pts[drag]=fit(...inView(x,y));draw();readout(ptTxt(drag))});
 $('cv').addEventListener('pointerleave',()=>{if(drag==null)readout('')});
 const end=()=>{drag=null};$('cv').addEventListener('pointerup',end);$('cv').addEventListener('pointercancel',end);
 let wheelSaved=0;
@@ -633,7 +627,7 @@ const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));ro.observe($('db'));
 window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,rat:S.rat,shape:S.shape,f:S.f,hull:S.hull,split:S.split,snap:S.snap,step:S.step,db:S.db}));
 // Accept only world-coordinate snapshots (with weights), not ones saved by the older 0-to-1 canvas.
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=MAXN&&Array.isArray(d.w)&&d.w.length===d.pts.length)Object.assign(S,d);draw()};
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=MAXN&&Array.isArray(d.w)&&d.w.length===d.pts.length)Object.assign(S,d);ZM.fit(S.pts.map(q=>[q[0]/XR,q[1]/YR]));draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
