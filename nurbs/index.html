@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=4">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 #hv,#cn{width:100%;height:clamp(320px,50vh,480px);display:block;background:var(--panel);border-radius:14px;touch-action:none;user-select:none}
 #hv{cursor:grab}
@@ -293,7 +293,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=4"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{knots,spanD,coxDeBoor:table,fmt,f3,layout}=SplineCore;
@@ -327,7 +327,8 @@ const weighted=()=>S.w.some(w=>Math.abs(w-S.w[0])>1e-9);
 const PD=30;
 /* The canvas is the part of the x-y plane with −5 ≤ x ≤ 5 and −3 ≤ y ≤ 3, origin at the centre, drawn with square grid cells. */
 const PLN={x0:-5,x1:5,y0:-3,y1:3},PXR=PLN.x1-PLN.x0,PYR=PLN.y1-PLN.y0,toW=q=>[PLN.x0+q[0]*PXR,PLN.y1-q[1]*PYR];
-const cvMap=()=>SplineCore.plane($('cv'),PLN);
+const ZM=SplineCore.zoomer($('cv'),()=>draw()); // zoom out: shared by every picture of these points
+const cvMap=()=>SplineCore.plane($('cv'),PLN,ZM.z);
 const wd=toW;
 const xyT=q=>{const r=wd(q);return `(${f3(r[0])}, ${f3(r[1])})`};
 const hT=h=>`(${f3(h[0]*PXR+h[2]*PLN.x0)}, ${f3(h[2]*PLN.y1-h[1]*PYR)}, ${f3(h[2])})`;
@@ -497,8 +498,8 @@ const drawH=()=>{const sv=$('hv'),W=sv.clientWidth,Hh=sv.clientHeight,g=G(),k=hI
   const pc=spans(g,(t,j)=>{const r=wd(pt(t,j));return[r[0],r[1],1]},32);
   const N=table(g.t,g.U,g.p,g.s)[g.p];let Cw=[0,0,0];LP.forEach((L,i)=>{Cw=Cw.map((v,c)=>v+N[i]*L[c])});const C=[Cw[0]/Cw[2],Cw[1]/Cw[2],1];
   const top=Math.max(1.3,...S.w.map(w=>w*1.08));
-  const plane=[[PLN.x0,PLN.y0,1],[PLN.x1,PLN.y0,1],[PLN.x1,PLN.y1,1],[PLN.x0,PLN.y1,1]];
-  const fitPts=[[0,0,0],[0,0,top],...plane,...(k>=1?LP:[])];
+  const VR=cvMap().R,plane=[[VR.x0,VR.y0,1],[VR.x1,VR.y0,1],[VR.x1,VR.y1,1],[VR.x0,VR.y1,1]];
+  const fitPts=[[0,0,0],[0,0,top],...plane,...S.pts.map(q=>[...wd(q),1]),...(k>=1?LP:[])];
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;fitPts.map(pr).forEach(([a,b])=>{x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b)});
   const M=34,sc=Math.min((W-2*M)/(x1-x0||1),(Hh-2*M)/(y1-y0||1)),ox=W/2-sc*(x0+x1)/2,oy=Hh/2+sc*(y0+y1)/2;
   const V=p=>{const[a,b]=pr(p);return[ox+sc*a,oy-sc*b]};
@@ -533,7 +534,8 @@ const hExplain=(g,k,N,LP,Cw,C)=>{const lo=Math.max(0,g.s-g.p),act=[];for(let i=l
   return `<p class="eq">C(t) = ${fr('(X, Y)','W')} where C<sup>w</sup>(t) = (X, Y, W)</p><p>Follow the ray from O through C<sup>w</sup>(t) down (or up) to the plane: divide by the height.</p><div class="terms"><div><span>C<sup>w</sup>(t)</span><b>(${f3(Cw[0])}, ${f3(Cw[1])}, ${f3(Cw[2])})</b></div><div class="res"><span>C(t) = (X ÷ W, Y ÷ W)</span><b>(${f3(C[0])}, ${f3(C[1])})</b></div><div><span>Σ ${Rn('i','k')}(t) P${sb('i')}</span><b>(${f3(sx)}, ${f3(sy)})</b></div></div><p class="hint">Projection gives the same point as the rational weights. Dividing by a weighted sum is exactly what a perspective view from O does, so NURBS keep their shape under perspective.</p>`};
 
 /* ---------- conic panel ---------- */
-const cnMap=()=>{const sv=$('cn'),W=sv.clientWidth,H=sv.clientHeight,s=Math.max(10,Math.min(W,H)-2*PD),ox=(W-s)/2,oy=(H-s)/2;return{W,H,s,ox,oy,X:x=>ox+x*s,Y:y=>oy+y*s,ix:px=>(px-ox)/s,iy:py=>(py-oy)/s}};
+const ZC=SplineCore.zoomer($('cn'),()=>drawK());
+const cnMap=()=>{const sv=$('cn'),W=sv.clientWidth,H=sv.clientHeight,s=Math.max(10,Math.min(W,H)-2*PD)/ZC.z,ox=(W-s)/2,oy=(H-s)/2;return{W,H,s,ox,oy,X:x=>ox+x*s,Y:y=>oy+y*s,ix:px=>(px-ox)/s,iy:py=>(py-oy)/s}};
 const rq=(P,w,t)=>{const a=(1-t)**2,b=2*t*(1-t)*w,c=t*t,d=a+b+c;return Math.abs(d)<1e-9?null:[(a*P[0][0]+b*P[1][0]+c*P[2][0])/d,(a*P[0][1]+b*P[1][1]+c*P[2][1])/d,d]};
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const cnGeo=()=>{const P=S.cn.P,w=S.cn.w,d0=dist(P[0],P[1]),d2=dist(P[2],P[1]),iso=Math.abs(d0-d2)/Math.max(d0,d2,1e-9)<.01;
@@ -575,7 +577,7 @@ const dH=(j,r)=>`d${sb(j)}<sup>${r}</sup>`;
 let tw=null,twRaf=0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const ease=a=>a<.5?2*a*a:1-((-2*a+2)**2)/2;
-const drawD=()=>{const sv=$('db'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN),{X,Y}=GMP,P=S.pts;
+const drawD=()=>{const sv=$('db'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN,ZM.z),{X,Y}=GMP,P=S.pts;
   const g=G(),{lv,al}=deBoor(g),{sq,L,k}=dInfo(g),done=S.db==null,cur=!done&&k>0?sq[k-1]:null,vis=new Set(sq.slice(0,k).map(([r,j])=>r+','+j));
   let ta=1;if(tw&&cur&&tw.k===k)ta=Math.min(1,(performance.now()-tw.t0)/650);
   const pos=(r,j)=>{let h=lv[r][j];if(cur&&r===cur[0]&&j===cur[1]&&ta<1){const A=lv[r-1][j-1],B=lv[r-1][j],a=al[r+','+j]*ease(ta);h=[0,1,2].map(c=>(1-a)*A[c]+a*B[c])}const q=prj(h);return[X(q[0]),Y(q[1])]};
@@ -621,7 +623,7 @@ const boehm=g=>{const p=g.p,U=g.U,ub=g.t,k=g.s,mult=U.filter(u=>Math.abs(u-ub)<1
   let dev=0;if(!why){for(let q=0;q<=150;q++){const t=g.a+(g.b-g.a)*q/150,o=evalH(Pw,U,p,t),nw=evalH(Q,U2,p,t);dev=Math.max(dev,Math.hypot((o[0]-nw[0])*PXR,(o[1]-nw[1])*PYR))}}
   return{p,k,ub,mult,Q,U2,al,lo:k-p+1,why,dev}};
 const changed=(b,i)=>i in b.al&&b.al[i]>1e-9&&b.al[i]<1-1e-9;
-const drawI=()=>{const sv=$('ki'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN),{X,Y}=GMP,g=G(),b=boehm(g),P=S.pts;let h=SplineCore.grid(GMP,'g'+sv.id);
+const drawI=()=>{const sv=$('ki'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN,ZM.z),{X,Y}=GMP,g=G(),b=boehm(g),P=S.pts;let h=SplineCore.grid(GMP,'g'+sv.id);
   spans(g,(t,j)=>pt(t,j),40).forEach(([,seg])=>h+=`<path class="cur" d="${dOf(seg,X,Y)}"/>`);
   h+=`<polyline class="lift" points="${P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}"/>`;
   P.forEach((q,i)=>{h+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="7" fill="${PAL[i]}" stroke="var(--bg)" stroke-width="2" opacity="${b.why?1:.55}"/><text class="dl" x="${X(q[0])+9}" y="${Y(q[1])-9}" opacity=".8">P${sb2(i)}</text>`});
@@ -655,7 +657,7 @@ const SNAP=q=>S.snap?cvMap().snap(q,.5):q;
 const draw=()=>{fix();$('sn').setAttribute('aria-pressed',String(!!S.snap));drawUI();drawWt();drawC();drawB();drawW();drawX();drawP();drawH();drawD();drawI();drawK()};
 
 let drag=null;
-const local=e=>{const r=$('cv').getBoundingClientRect(),m=cvMap(),px=e.clientX-r.left,py=e.clientY-r.top;return[Math.max(0,Math.min(1,m.ix(px))),Math.max(0,Math.min(1,m.iy(py))),px,py]};
+const local=e=>{const r=$('cv').getBoundingClientRect(),m=cvMap(),px=e.clientX-r.left,py=e.clientY-r.top;return[...m.lim([m.ix(px),m.iy(py)]),px,py]};
 const hit=(px,py,r=16)=>{const{X,Y}=cvMap();return SplineCore.nearest(S.pts.map(q=>[X(q[0]),Y(q[1])]),px,py,r)};
 $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[,,px,py]=local(e),i=hit(px,py,SplineCore.grabRadius(e));if(i>=0){save();drag=i;$('cv').setPointerCapture(e.pointerId)}});
 $('cv').addEventListener('pointermove',e=>{const[x,y,px,py]=local(e);if(drag==null){$('cv').style.cursor=hit(px,py)>=0?'grab':'default';return}S.pts[drag]=SNAP([x,y]);draw()});
@@ -750,7 +752,7 @@ $('pt').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;$(
 const ro=new ResizeObserver(()=>draw());
 ['cv','bg','hv','db','ki','cn'].forEach(id=>ro.observe($(id)));
 window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,p:S.p,pd:S.pd,kt:S.kt,U:S.U,f:S.f,db:S.db,hs:S.hs,cam:S.cam,cn:S.cn,snap:S.snap}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);draw()};
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);ZM.fit(S.pts);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
