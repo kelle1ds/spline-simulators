@@ -12,7 +12,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 | Curve continuity | `continuity/` | Two Bézier curves joined with G0, G1, C1, G2 or G3 continuity (beta-constraints), curvature combs, curvature and dκ/ds graphs, osculating circle, zebra stripes |
 | Surfaces | `surfaces/` | Bézier patches and B-spline surfaces of degree 2, 3 or 4 in 3D (WebGL), tensor-product construction, G0/G1/C1/G2/G3 seams, zebra stripes, mean and Gaussian curvature maps, cross-section curvature graph |
 | Surface alignment | `alignment/` | A new multi-span B-spline surface aligned to an existing one with G0 to G3: which rows of control points move, span widths, adding spans or a best fit when spans do not line up, seam tolerances, zebra stripes and curvature maps |
-| Applications: NACA airfoil | `airfoil/` | NACA 4-digit airfoils fitted with separate B-splines for the upper and lower profiles, G0/G1/G2 joins at the nose, point spacing, fit error, control points to download and span equations to copy into CAD |
+| Applications: NACA airfoil | `airfoil/` | NACA 4-digit airfoils fitted with separate B-splines for the upper and lower profiles, G0/G1/G2 joins at the nose, point spacing, fit error, a chord length setting (mm, cm, m, in or ft), and control points to download and span equations to copy into CAD |
 
 Each simulator ends with classroom exercises (answers hidden until opened) and an APA reference list.
 
