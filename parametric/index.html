@@ -38,6 +38,7 @@
 .wk{fill:none;stroke:var(--mute);stroke-width:.7;opacity:.3}
 .gl{fill:var(--line);fill-opacity:.45;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round}
 .gc{fill:none;stroke:var(--mute);stroke-width:1.3;stroke-dasharray:6 5}
+.me{fill:none;stroke:#8e5bd8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .wr{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.75}
 .iso{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
@@ -330,9 +331,15 @@ involute:{name:'Gear involute',view:'top',ang:true,open:true,ticks:8,
   labels(q){if(S.whole)return[];const{rb,rp,be}=this.g(q),a=be-PI/q.N,pol=r=>[r*cos(a),r*sin(a),0];return[[pol(rp),'pitch circle',1],[pol(rb),'base circle',-1]]},
   gen:['r<sub>b</sub> = ½ m N cos α &ensp;(base circle)','r<sub>a</sub> = ½ m N + m &ensp;(tip circle)','Φ = (180/π) √((r<sub>a</sub>/r<sub>b</sub>)² − 1) &ensp;(roll angle at the tip)','θ(t) = Φ × t','x(t) = r<sub>b</sub> (cos θ + (π/180) θ sin θ)','y(t) = r<sub>b</sub> (sin θ − (π/180) θ cos θ)','z(t) = 0'],dom:'0 ≤ t ≤ 1, &ensp;from the base circle to the tip of the tooth',
   dgen:'C′(t) = r<sub>b</sub> (πΦ/180)² t (cos θ, sin θ, 0)',imp:'',
-  about:'The curve on the side of a gear tooth. Wrap a string round the base circle and unwind it, keeping it tight: its end draws the involute. θ is the angle unwound, and (π/180) θ r<sub>b</sub> is the length of string that is free. The module m sets the size of the teeth: the pitch circle, where two gears roll on each other, has diameter m N. The pressure angle α sets how far inside it the base circle lies. For more on gear geometry, see Litvin and Fuentes (2004).',
+  about:'The curve on the side of a gear tooth. Wrap a string round the base circle and unwind it, keeping it tight: its end draws the involute. θ is the angle unwound, and (π/180) θ r<sub>b</sub> is the length of string that is free. The module m sets the size of the teeth: the pitch circle, where two gears roll on each other, has diameter m N. The pressure angle α sets how far inside it the base circle lies. The second edge of the tooth, in purple, is this one mirrored in the centre line of the tooth. For more on gear geometry, see Litvin and Fuentes (2004).',
   num(q){const{rb,ra,F}=this.g(q);return[`r<sub>b</sub> = ½ × ${nm(q.m)} × ${nm(q.N)} × cos ${nm(q.al)}° = ${f5(rb)}`,`r<sub>a</sub> = ½ × ${nm(q.m)} × ${nm(q.N)} + ${nm(q.m)} = ${nm(ra)}`,`Φ = (180/π) √((${nm(ra)}/${f5(rb)})² − 1) = ${f5(F*180/PI)}°`,`θ(t) = ${f5(F*180/PI)} × t`,`x(t) = ${f5(rb)} (cos θ + (π/180) θ sin θ)`,`y(t) = ${f5(rb)} (sin θ − (π/180) θ cos θ)`,'z(t) = 0']},
   fin(q){const{rb,F}=this.g(q),a=`${f5(F*180/PI)} × t`,b=`${f5(F)} × t`;return[`x(t) = ${f5(rb)} (cos(${a}) + ${b} × sin(${a}))`,`y(t) = ${f5(rb)} (sin(${a}) − ${b} × cos(${a}))`,'z(t) = 0']},
+  // the other edge of the same tooth: the first one mirrored in the tooth's centre line, at the angle γ/2
+  M(t,q){const{rb,F,be}=this.g(q),a=F*t,b=2*be-a;return[rb*(cos(b)-a*sin(b)),rb*(sin(b)+a*cos(b)),0]},
+  gen2:['γ = 180/N + 2 ((180/π) tan α − α) &ensp;(angle of the tooth at the base circle)','x(t) = r<sub>b</sub> (cos(γ − θ) − (π/180) θ sin(γ − θ))','y(t) = r<sub>b</sub> (sin(γ − θ) + (π/180) θ cos(γ − θ))','z(t) = 0'],
+  num2(q){const{be}=this.g(q);return[`γ = 180/${nm(q.N)} + 2 ((180/π) tan ${nm(q.al)}° − ${nm(q.al)}) = ${f5(2*be*180/PI)}°`]},
+  fin2(q){const{rb,F,be}=this.g(q),a=`${f5(2*be*180/PI)} − ${f5(F*180/PI)} × t`,b=`${f5(F)} × t`;return[`x(t) = ${f5(rb)} (cos(${a}) − ${b} × sin(${a}))`,`y(t) = ${f5(rb)} (sin(${a}) + ${b} × cos(${a}))`,'z(t) = 0']},
+  close(q){const{rb,ra,rr,F}=this.g(q);return `Both edges run from the base circle (t = 0) to the tip (t = 1). To close the tooth, join the two tip ends with an arc of radius ${f5(ra)} about the origin. ${rr<rb?`Then draw a straight line from each base end towards the origin, down to the root radius ${f5(rr)}.`:`Trim both edges at the root radius ${f5(rr)}, which they cross at t = ${f5(sqrt((rr/rb)**2-1)/F)}.`} For the whole gear, copy the tooth ${nm(q.N)} times round the origin, ${f5(360/q.N)}° apart.`},
   ev(t,q,C){const{rb,F}=this.g(q),T=n3(t),a=(F*t*180/PI).toFixed(3)+'°',w=f5(F*t);return[`θ(${T}) = ${f5(F*180/PI)} × ${T} = ${a}, &ensp;(π/180) θ = ${w}`,`x(${T}) = ${f5(rb)} (cos ${a} + ${w} sin ${a}) = ${n3(C[0])}`,`y(${T}) = ${f5(rb)} (sin ${a} − ${w} cos ${a}) = ${n3(C[1])}`,`z(${T}) = 0`]},
   fact(t,q,C,L){const{rp,rb,ra,rr,F}=this.g(q),mn1=2/sin(q.al*PI/180)**2;return `<p>Radii: root ${f3(rr)}, base ${f3(rb)}, pitch ${f3(rp)}, tip ${f3(ra)}. The point is ${f3(Math.hypot(C[0],C[1]))} from the centre.</p><p>The curve crosses the pitch circle at t = ${f3(Math.tan(q.al*PI/180)/F)}. There the string makes the pressure angle α = ${nm(q.al)}° with the tangent to the pitch circle.</p><p>The string always meets the curve at a right angle, so meshing teeth push along one fixed line and the speed ratio stays constant.</p><p>Length r<sub>b</sub>(πΦ/180)²/2 = ${f3(rb*F*F/2)}; measured: ${f3(L.len)}.</p>${q.N<mn1?`<p>Cut with a standard rack, a gear with fewer than 2/sin² α = ${f3(mn1)} teeth loses part of the flank near the base circle (undercutting). That is not drawn here.</p>`:''}${rr>rb?'<p>With this many teeth the root circle is outside the base circle, so the tooth uses the curve only from the root circle outwards.</p>':''}`}},
 helix:{name:'Helix',view:'iso',ang:true,
@@ -429,8 +436,10 @@ const copyEq=async l=>{const text=plainEq(l),html=`<p>${tidy(l)}</p>`;
   document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
 $('nq').addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-copy]'))$('pt').click()}); // pause, so a redraw can't swallow the click
 $('nq').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;
-  copyEq(finalEq()[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})});
-const finalH=()=>finalEq().map((l,i)=>`<div class="eqb"><p class="eq">${l}</p><button data-copy="${i}" aria-label="Copy the final equation ${'xyz'[i]}(t)">Copy ${'xyz'[i]}(t)</button></div>`).join('');
+  copyEq(allEq()[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})});
+const mirrorEq=()=>SH[S.s].fin2?SH[S.s].fin2(S.q[S.s]):[],allEq=()=>finalEq().concat(mirrorEq());
+const eqRow=(l,i)=>`<div class="eqb"><p class="eq">${l}</p><button data-copy="${i}" aria-label="Copy the final equation ${'xyz'[i%3]}(t)${i>2?' of the mirrored edge':''}">Copy ${'xyz'[i%3]}(t)</button></div>`;
+const finalH=()=>{const sh=SH[S.s],q=S.q[S.s];return finalEq().map(eqRow).join('')+(sh.fin2?`<h4>Mirrored edge of the same tooth</h4>${sh.num2(q).map(l=>`<p class="eq">${l}</p>`).join('')}${mirrorEq().map((l,i)=>eqRow(l,i+3)).join('')}<h4>Modelling the whole tooth</h4><p class="hint" style="margin:0 0 6px">${sh.close(q)}</p>`:'')};
 
 /* ---------- side panel controls ---------- */
 const buildPrm=()=>{const sh=SH[S.s];
@@ -488,6 +497,7 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
   }else{
     if(sh.back){const b=sh.back(q),pl=a=>'M'+a.map(P2).join('L');h+=`<path class="gl" d="${pl(b.gear)}Z"/>${b.circles.map(c=>`<path class="gc" d="${pl(c)}"/>`).join('')}`;
       sh.labels(q).forEach(([p,s,d])=>{const e=X(p);h+=`<text class="ax" x="${e[0]+d*6}" y="${e[1]+4}" text-anchor="${d>0?'start':'end'}">${s}</text>`})}
+    if(sh.M){const e=X(sh.M(.55,q)),p=X(sh.M(t,q));h+=`<path class="me" d="M${Array.from({length:41},(_,i)=>P2(sh.M(i/40,q))).join('L')}"/><circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${COL.v}"/>`+(S.whole?'':`<text class="lbl" x="${e[0]+8}" y="${e[1]-12}" style="fill:${COL.v}">mirrored edge</text>`)}
     // a torus knot: the torus it lies on, as a faint see-through wireframe
     if(sh.wire){let wd='';for(const pl of sh.wire(q))wd+='M'+pl.map(P2).join('L');h+=`<path class="wk" d="${wd}"/>`}
     if(sh.onTorus){const T3=(u,w)=>{const a=q.R+q.r*cos(w);return[a*cos(u),a*sin(u),q.r*sin(w)]},pl=(f,N)=>{let d='';for(let i=0;i<=N;i++)d+=(i?'L':'M')+P2(f(i/N*TAU));return d};let wd='';
@@ -517,12 +527,12 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
   $('fx').innerHTML=sh.fact(t,q,C,L,v);
   // equation boxes
   $('gh').textContent=`General form: ${sh.name.toLowerCase()}`;
-  $('gq').innerHTML=`<p class="pm">${sh.about}</p>${sh.gen.map(e=>`<p class="eq">${e}</p>`).join('')}<p class="eq">${sh.dom}</p>`+
+  $('gq').innerHTML=`<p class="pm">${sh.about}</p>${sh.gen.map(e=>`<p class="eq">${e}</p>`).join('')}<p class="eq">${sh.dom}</p>`+(sh.gen2?`<h4>Mirrored edge of the same tooth</h4>${sh.gen2.map(e=>`<p class="eq">${e}</p>`).join('')}`:'')+
     (sh.imp?`<h4>Implicit form</h4><p class="eq">${sh.imp}</p>`:'')+`<h4>${surf?'Tangent vectors':'Tangent vector'}</h4><p class="eq">${sh.dgen}</p>`;
   $('nh').textContent=`This ${sh.name.toLowerCase()}`;
-  $('nq').innerHTML=`<p class="pm">${sh.prm.filter(([k])=>!['nu','nv'].includes(k)).map(([k,lab])=>`${lab.replace(/ \(.*\)/,'')} = ${nm(q[k])}${lab.includes('(°)')?'°':''}`).join(', ')}</p>${sh.num(q).some(helpers)?sh.num(q).map(e=>`<p class="eq">${e}</p>`).join('')+`<h4>Final equations, with ${sh.num(q).filter(helpers).map(l=>l[0]).join(' and ')} put in</h4>`:''}${finalH()}<p class="hint" style="margin:4px 0 0">The angles are in degrees, in the copied equations too, so set the program you paste into to degrees.</p>`+
+  $('nq').innerHTML=`<p class="pm">${sh.prm.filter(([k])=>!['nu','nv'].includes(k)).map(([k,lab])=>`${lab.replace(/ \(.*\)/,'')} = ${nm(q[k])}${lab.includes('(°)')?'°':''}`).join(', ')}</p>${sh.num(q).some(helpers)?sh.num(q).map(e=>`<p class="eq">${e}</p>`).join('')+`<h4>Final equations${sh.fin2?' of the first edge':''}, with ${sh.num(q).filter(helpers).map(l=>l[0]).join(' and ')} put in</h4>`:''}${finalH()}<p class="hint" style="margin:4px 0 0">The angles are in degrees, in the copied equations too, so set the program you paste into to degrees.</p>`+
     `<h4>At ${surf?`u = ${f3(t)}, v = ${f3(v)}`:`t = ${f3(t)}`}</h4>${sh.ev(t,q,C,v).map(e=>`<p class="eq">${e}</p>`).join('')}`+
-    `<div class="terms" style="margin-top:8px"><div class="res"><span>${surf?'S(u, v)':'C(t)'}</span><b>${vec(C)}</b></div></div><p class="hint" style="margin:0">Values are rounded to three decimals; angles are in degrees.</p>`;
+    `<div class="terms" style="margin-top:8px">${sh.M?`<div><span>Mirrored edge at the same t</span><b>${vec(sh.M(t,q))}</b></div>`:''}<div class="res"><span>${surf?'S(u, v)':'C(t)'}</span><b>${vec(C)}</b></div></div><p class="hint" style="margin:0">Values are rounded to three decimals; angles are in degrees.</p>`;
   document.querySelectorAll('#sh button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.s)));
   document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.view)));
   $('tk').setAttribute('aria-pressed',String(S.tk));$('tg').setAttribute('aria-pressed',String(S.tg));$('tk').disabled=surf;$('wg').hidden=!sh.frame;$('wg').setAttribute('aria-pressed',String(S.whole));
