@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=4">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 #kg,#dg{width:100%;height:230px;display:block;touch-action:none;user-select:none}
 .gw{display:grid;gap:6px}
@@ -228,7 +228,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=4"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{bezierPoint,elevate,f3}=SplineCore;
@@ -308,7 +308,8 @@ const atU=u=>u<=1?{c:0,g:geo(evaluator(S.A)(u)),t:u}:{c:1,g:geo(evaluator(S.Q)(u
 /* ---------- canvas ---------- */
 const PD=28;
 /* The canvas is the part of the x-y plane with 0 ≤ x ≤ 1.6 and 0 ≤ y ≤ 1 (y stored downward), drawn with square grid cells. */
-const cvMap=()=>{const m=SplineCore.plane($('cv'),{x0:0,x1:WX,y0:0,y1:WY});return{...m,sc:m.u,X:x=>m.WX(x),Y:y=>m.WY(WY-y),ix:px=>m.ix(px)*WX,iy:py=>m.iy(py)*WY}};
+const ZM=SplineCore.zoomer($('cv'),()=>draw());
+const cvMap=()=>{const m=SplineCore.plane($('cv'),{x0:0,x1:WX,y0:0,y1:WY},ZM.z);return{...m,sc:m.u,X:x=>m.WX(x),Y:y=>m.WY(WY-y),ix:px=>m.ix(px)*WX,iy:py=>m.iy(py)*WY}};
 const sb=s=>`<sub>${s}</sub>`,sb2=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
 const pathOf=(P,X,Y,N=150)=>{let d='';for(let q=0;q<=N;q++){const c=bezierPoint(P,q/N);d+=(q?'L':'M')+X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)}return d};
 const poly=(P,X,Y)=>P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ');
@@ -316,7 +317,7 @@ const J=v=>[-v[1],v[0]];
 const drawC=()=>{const sv=$('cv'),{X,Y,sc}=cvMap(),A=S.A,Q=S.Q,n=A.length-1,m=Q.length-1,r=rank(),E=endA(),sm=SM;let h=SplineCore.grid(cvMap(),'gcv',.2);
   const ln=(p,q,cls,extra='')=>`<line class="${cls}" x1="${X(p[0]).toFixed(1)}" y1="${Y(p[1]).toFixed(1)}" x2="${X(q[0]).toFixed(1)}" y2="${Y(q[1]).toFixed(1)}" ${extra}/>`;
   const u1=len(E.d1)>1e-9?mul(E.d1,1/len(E.d1)):[1,0];
-  if(r>=2)h+=ln(add(A[n],mul(u1,-2)),add(A[n],mul(u1,2)),'tan');
+  if(r>=2)h+=ln(add(A[n],mul(u1,-2*ZM.z)),add(A[n],mul(u1,2*ZM.z)),'tan');
   [2,3].forEach(i=>{if(role(i)==='slide')h+=ln(add(Q[i],mul(u1,-.35)),add(Q[i],mul(u1,.35)),'trk')});
   h+=`<polyline class="poly" points="${poly(A,X,Y)}" style="stroke:${CA}"/><polyline class="poly" points="${poly(Q,X,Y)}" style="stroke:${CB}"/>`;
   if(S.comb){let mx=0;sm.pts.forEach(p=>mx=Math.max(mx,Math.abs(p.k)));const kc=mx>1e-9?Math.min(.22/mx,.25):0;
@@ -489,7 +490,7 @@ const hit=(px,py,rad=16)=>{const{X,Y}=cvMap(),all=S.A.map(q=>[X(q[0]),Y(q[1])]).
   if(i<0)return null;if(i<S.A.length)return{c:0,i};const j=i-S.A.length,ro=role(j);if(ro==='joint')return{c:0,i:S.A.length-1};if(ro==='fixed')return null;return{c:1,i:j,ro}};
 $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=local(e),h=hit(px,py,SplineCore.grabRadius(e));if(h){save();drag=h;$('cv').setPointerCapture(e.pointerId)}});
 $('cv').addEventListener('pointermove',e=>{const[px,py]=local(e);if(!drag){const h=hit(px,py);$('cv').style.cursor=h?(h.ro==='slide'?'move':'grab'):'default';return}
-  const{ix,iy}=cvMap();let w=[clamp(ix(px),0,WX),clamp(iy(py),0,WY)];if(S.snap&&drag.ro!=='slide')w=w.map(v=>Math.round(v*10)/10);
+  const{ix,iy,lim}=cvMap(),l=lim([ix(px)/WX,iy(py)/WY]);let w=[l[0]*WX,l[1]*WY];if(S.snap&&drag.ro!=='slide')w=w.map(v=>Math.round(v*10)/10);
   if(drag.c===0)S.A[drag.i]=w;else if(drag.ro==='slide')slide(drag.i,w);else S.Q[drag.i]=w;draw()});
 const end=()=>{drag=null};$('cv').addEventListener('pointerup',end);$('cv').addEventListener('pointercancel',end);
 
@@ -520,7 +521,7 @@ ro.observe($('cv'));ro.observe($('kg'));ro.observe($('zc'));
 window.SimContinuity={S,checks,draw,apply,fit,slide,role,sample,Z,zebraF,geo,evaluator,zCamera,gl:()=>gl};
 window.claude?.hot?.snapshot?.(()=>({A:S.A,Q:S.Q,lv:S.lv,b:S.b,u:S.u,comb:S.comb,osc:S.osc,dots:S.dots,snap:S.snap}));
 const ok=d=>d&&Array.isArray(d.A)&&Array.isArray(d.Q)&&d.A.length>=3&&d.A.length<=6&&d.Q.length>=3&&d.Q.length<=6&&d.lv in RANK&&!(d.lv==='G3'&&d.Q.length<4);
-const start=d=>{if(ok(d))Object.assign(S,d);else fit(0);draw()};
+const start=d=>{if(ok(d))Object.assign(S,d);else fit(0);ZM.fit(S.A.concat(S.Q).map(q=>[q[0]/WX,q[1]/WY]));draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
