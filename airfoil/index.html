@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NACA airfoil simulator</title>
 <meta name="claude:search" content="An interactive B-spline application: design a NACA 4-digit airfoil with one B-spline for the upper profile and one for the lower profile. Sliders set the camber, its position and the thickness; the page fits both B-splines, shows the largest error, joins them at the nose with G0, G1 or G2 continuity, and lets you drag control points. Copy buttons give the control points, knot vectors and each span's x(t) and y(t) for CAD. Includes classroom exercises with answers and an APA reference list.">
-<meta name="description" content="Free interactive NACA airfoil simulator for students: fit B-splines to the upper and lower profiles of a NACA 4-digit airfoil, join them at the nose with G0, G1 or G2 continuity, drag control points, download the points and copy the equations into CAD.">
+<meta name="description" content="Free interactive NACA airfoil simulator for students: fit B-splines or Bézier curves to the upper and lower profiles of a NACA 4-digit airfoil, join them at the nose with G0, G1 or G2 continuity, drag control points, download the points and copy the equations into CAD.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/airfoil/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NACA airfoil simulator">
-<meta property="og:description" content="Fit B-splines to the upper and lower profiles of a NACA airfoil, join them smoothly at the nose, and take the result into CAD. Free, with classroom exercises.">
+<meta property="og:description" content="Fit B-splines or Bézier curves to the upper and lower profiles of a NACA airfoil, join them smoothly at the nose, and take the result into CAD. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/airfoil/">
 <meta property="og:image" content="https://spline-simulator.com/airfoil/og-image.png?v=1">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="An airfoil drawn with a blue upper B-spline and an orange lower B-spline, with their control points">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NACA airfoil simulator">
-<meta name="twitter:description" content="B-splines for the upper and lower profiles of a NACA 4-digit airfoil, joined at the nose with G0, G1 or G2 continuity.">
+<meta name="twitter:description" content="B-splines or Bézier curves for the upper and lower profiles of a NACA 4-digit airfoil, joined at the nose with G0, G1 or G2 continuity.">
 <meta name="twitter:image" content="https://spline-simulator.com/airfoil/og-image.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,7 @@
 .sl{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;gap:4px 12px;align-items:center;font-size:15px}
 .sl input{min-width:0}
 .sl output{font:500 14px "Red Hat Mono",monospace;text-align:right}
+body[data-ct=bz] .bsO,body:not([data-ct=bz]) .bzO{display:none}
 .rs{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .rs h3{margin:0 0 10px}
 .chd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 14px;align-items:center;margin-bottom:10px}
@@ -86,11 +87,12 @@
 </div></nav>
 <header class="band"><div class="in">
   <h1>NACA airfoil simulator</h1>
-  <p>An airfoil is the cross-section of a wing. The NACA 4-digit airfoils are defined by formulas, but CAD systems store shapes as splines, so the shape has to be converted. Here one B-spline makes the upper profile and a second one makes the lower profile. See how few control points they need, how to join them smoothly at the nose, and what happens when you drag a point.</p>
+  <p>An airfoil is the cross-section of a wing. The NACA 4-digit airfoils are defined by formulas, but CAD systems store shapes as splines, so the shape has to be converted. Here one curve makes the upper profile and a second one makes the lower profile. Choose B-splines, or Bézier curves up to degree 7. See how few control points they need, how to join them smoothly at the nose, and what happens when you drag a point.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
-    <div class="grp"><label class="lab" for="nu">Upper control points</label><select id="nu"></select></div>
-    <div class="grp"><label class="lab" for="nl">Lower control points</label><select id="nl"></select></div>
+    <div class="grp"><span class="lab">Curve type</span><div class="row" id="ct"><button data-v="bs">B-spline</button><button data-v="bz">Bézier</button></div></div>
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"></div></div>
+    <div class="grp bsO"><label class="lab" for="nu">Upper control points</label><select id="nu"></select></div>
+    <div class="grp bsO"><label class="lab" for="nl">Lower control points</label><select id="nl"></select></div>
     <div class="grp"><span class="lab">Join at the nose</span><div class="row" id="jn"><button data-v="0">G0</button><button data-v="1">G1</button><button data-v="2">G2</button></div></div>
     <div class="grp"><span class="lab">Point spacing</span><div class="row" id="sp"><button data-v="nose">Closer at the nose</button><button data-v="even">Even</button></div></div>
     <div class="grp"><span class="lab">Trailing edge</span><div class="row" id="te"><button data-v="open">Open</button><button data-v="closed">Closed</button></div></div>
@@ -102,10 +104,10 @@
 
 <section class="band"><div class="in main">
   <div>
-    <svg id="cv" aria-label="The airfoil, its two B-splines and their control points"></svg>
+    <svg id="cv" aria-label="The airfoil, its two curves and their control points"></svg>
     <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="300"><output id="to">t = 0.3</output></div>
     <p class="hint leg2"><b class="u">Upper profile, points P<sub>i</sub></b><b class="l">Lower profile, points Q<sub>i</sub></b></p>
-    <p class="hint">Drag any point except the nose, which stays at the origin. Only the thick spans change while you drag. Use the Nose view to reach the points that sit close together there. The grid shows real lengths in <span id="gu"></span> and rescales with the chord, the straight line from nose to trailing edge.</p>
+    <p class="hint">Drag any point except the nose, which stays at the origin. <span class="bsO">Only the thick spans change while you drag.</span><span class="bzO">A Bézier curve has a single span, so the whole profile changes while you drag.</span> Use the Nose view to reach the points that sit close together there. The grid shows real lengths in <span id="gu"></span> and rescales with the chord, the straight line from nose to trailing edge.</p>
     <div class="rs"><h3>Real size</h3>
       <div class="chd"><label for="ch">Chord length</label><input id="ch" type="range" min="0" max="1000" step="1" aria-label="Chord length slider"><input id="cn" type="number" min="0" step="any" inputmode="decimal" aria-label="Chord length value"><select id="cu" aria-label="Unit of length"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
       <div class="terms" id="rz"></div>
@@ -130,18 +132,18 @@
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
-  <div class="hd2"><div><h2>Where the fit misses</h2><p>The distance from each B-spline to the true NACA profile, from the nose (t = 0) to the trailing edge (t = 1), as a percentage of the chord. The dots under the graph are the knots, where one span ends and the next begins.</p></div></div>
-  <svg id="eg" aria-label="Graph of the distance between each B-spline and the true profile"></svg>
+  <div class="hd2"><div><h2>Where the fit misses</h2><p>The distance from each curve to the true NACA profile, from the nose (t = 0) to the trailing edge (t = 1), as a percentage of the chord.<span class="bsO"> The dots under the graph are the knots, where one span ends and the next begins.</span></p></div></div>
+  <svg id="eg" aria-label="Graph of the distance between each curve and the true profile"></svg>
 </div></section>
 
 <section class="band alt"><div class="in">
-  <div class="hd2"><div><h2>From the NACA formula to B-splines</h2><p>The first box is the true shape. The second is the pair of B-splines that stands in for it, with the points ready to download. The third explains the join between them.</p></div></div>
+  <div class="hd2"><div><h2>From the NACA formula to <span class="bsO">B-splines</span><span class="bzO">Bézier curves</span></h2><p>The first box is the true shape. The second is the pair of curves that stands in for it, with the points ready to download. The third explains the join between them.</p></div></div>
   <div class="peq">
     <div class="card"><h3>The NACA 4-digit formula</h3><div id="nq"></div></div>
-    <div class="card"><h3>Control points and knot vectors</h3><div class="st2" id="tb"></div></div>
+    <div class="card"><h3>Control points<span class="bsO"> and knot vectors</span></h3><div class="st2" id="tb"></div></div>
     <div class="card"><h3>Equations of the two profiles</h3>
-      <p>Each span has its own parameter τ that runs from 0 to 1. The equations are multiplied out, so they can go straight into a CAD equation curve. The Copy buttons use a plain t in place of τ. Values are in <span id="eu"></span>.</p>
-      <div class="row"><button id="qa" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="false">Show basis functions</button></div>
+      <p><span class="bsO">Each span has its own parameter τ that runs from 0 to 1.</span><span class="bzO">Each profile is one curve with a single pair of equations, and τ runs from 0 to 1 along it.</span> The equations are multiplied out, so they can go straight into a CAD equation curve. The Copy buttons use a plain t in place of τ. Values are in <span id="eu"></span>.</p>
+      <div class="row"><button id="qa" class="bsO" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="false">Show basis functions</button></div>
       <div class="st2" id="eq" style="margin-top:14px"></div>
     </div>
     <div class="card"><h3>Joining the profiles at the nose</h3><div id="jq"></div></div>
@@ -194,17 +196,23 @@
       <details><summary>Answer</summary><p>u<sub>4</sub> = 0.2 and u<sub>5</sub> = 0.4, so κ = ⅔ × ½ × E ⁄ D² = E ⁄ (3D²). With E and D from the last box above, κ ≈ 63.3 and the radius is 1 ⁄ κ ≈ 0.0158 of the chord.</p></details>
     </article>
     <article>
+      <h3>Bézier or B-spline?</h3>
+      <p><b>Set up:</b> NACA 2412, curve type Bézier, G2, points closer at the nose.</p>
+      <p><b>Ask:</b> Raise the degree from 3 to 7 and watch the largest error. Then compare degree 7 with a degree-3 B-spline that has 8 points on each profile. Drag P<sub>5</sub> on both. What is the difference?</p>
+      <details><summary>Answer</summary><p>The error falls from about 0.13% to about 0.013% of the chord. The B-spline also has 8 points and fits about equally well. The difference is control: on the Bézier curve P<sub>5</sub> changes the whole profile, while on the B-spline it changes only spans 3, 4 and 5. The B-spline does this with degree 3 instead of 7.</p></details>
+    </article>
+    <article>
       <h3>Take it into CAD</h3>
       <p><b>Set up:</b> Any airfoil you like, with a chord length of your choice.</p>
-      <p><b>Ask:</b> Set the chord length and unit under the picture. Download the control points, take them into your CAD system with the knot vectors shown on this page, and make one degree-3 curve for each profile. How can you check that they match this page?</p>
+      <p><b>Ask:</b> Set the chord length and unit under the picture. Download the control points, take them into your CAD system and make one curve of the same degree for each profile. For a B-spline, use the knot vectors shown on this page. How can you check that they match this page?</p>
       <details><summary>Answer</summary><p>Check first that your CAD file uses the same unit as this page. Then compare the knot vector, a few points at the knots, and the curvature comb at the nose. If your CAD system does not accept knots, use the equations: one curve per span, with t from 0 to 1.</p></details>
     </article>
   </div>
 </div></section>
 
 <footer class="band"><div class="in notes">
-  <div><h3>Why two curves</h3><p>NACA defines the airfoil as a camber line with thickness added on both sides. Two B-splines follow the same idea, and each can have its own control points.</p></div>
-  <div><h3>Why closer at the nose</h3><p>The nose curves far more tightly than the rest. Setting x close to t² bunches the points and spans there, where the shape needs them.</p></div>
+  <div><h3>Why two curves</h3><p>NACA defines the airfoil as a camber line with thickness added on both sides. Two curves follow the same idea, and each can have its own control points.</p></div>
+  <div><h3>Why closer at the nose</h3><p>The nose curves far more tightly than the rest. Setting x close to t² bunches the points there, where the shape needs them.</p></div>
   <div><h3>Shape only</h3><p>This page is about geometry. It does not calculate lift, drag or pressure, and an edited shape is no longer a NACA airfoil.</p></div>
 </div>
 <div class="in refs" id="references">
@@ -225,10 +233,10 @@
 const{knots,spanD,coxDeBoor,fmt,plane,grid,nearest,grabRadius}=SplineCore;
 const $=id=>document.getElementById(id),PI=Math.PI,hyp=Math.hypot;
 const COL=['var(--up)','var(--lo)'],CL=['u','l'],PT=['P','Q'],NAME=['Upper','Lower'];
-const DEF={m:2,p:40,T:12,k:3,n:[8,8],sp:'nose',jn:2,te:'open',c:1000,u:'mm'};
+const DEF={m:2,p:40,T:12,k:3,n:[8,8],sp:'nose',jn:2,te:'open',c:1000,u:'mm',ct:'bs',alt:{k:5,n:[6,6]}}; // alt: degree and points of the curve type not in use
 const S={...structuredClone(DEF),P:null,ed:false,f:.3,view:'all',show:{exact:true,camber:false,pts:true,comb:false},snap:false,all:false,basis:false};
 const HI=[];
-const save=()=>{HI.push(JSON.stringify({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed,c:S.c,u:S.u}));if(HI.length>80)HI.shift()};
+const save=()=>{HI.push(JSON.stringify({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed,c:S.c,u:S.u,ct:S.ct,alt:S.alt}));if(HI.length>80)HI.shift()};
 const sb=s=>`<sub>${s}</sub>`;
 const nz=(v,d)=>{const s=v.toFixed(d).replace(/\.?0+$/,'');return s==='-0'||s===''?'0':s};
 const mn=s=>String(s).replace(/-/g,'−');
@@ -302,7 +310,7 @@ const compute=()=>{C=[0,1].map(sd=>{const U=UK(sd),k=S.k,P=S.P[sd],sp=[];
       for(let i=j-k;i<=j;i++)for(let q=0;q<=k;q++){const c=N[i][q]||0;X[q]+=c*P[i][0];Y[q]+=c*P[i][1]}
       sp.push({j,a,w,N,X,Y,X1:dv(X),Y1:dv(Y),X2:dv(dv(X)),Y2:dv(dv(Y))})}
     return{U,P,sp}});
-  C.forEach((c,sd)=>{const q=EX[sd].q,M=48,e=[];let mx=0,mt=0,h=0;
+  C.forEach((c,sd)=>{const q=EX[sd].q,M=S.ct==='bz'?240:48,e=[];let mx=0,mt=0,h=0;
     c.sp.forEach((s,si)=>{for(let i=si?1:0;i<=M;i++){const x=ev(s.X,i/M),y=ev(s.Y,i/M);let b=1/0;
         for(let r=0;r<NS;r++){const A=q[r],B=q[r+1],ux=B[0]-A[0],uy=B[1]-A[1],vx=x-A[0],vy=y-A[1],f=Math.max(0,Math.min(1,(vx*ux+vy*uy)/(ux*ux+uy*uy))),d=(vx-f*ux)**2+(vy-f*uy)**2;if(d<b)b=d}
         const d=Math.sqrt(b),t=s.a+s.w*i/M;e.push([t,d]);if(d>mx){mx=d;mt=t;h=x}}});
@@ -327,7 +335,7 @@ const movePt=(sd,i,q)=>{const A=S.P[sd],B=S.P[1-sd],n=A.length-1;
 const enforce=()=>{if(!S.jn)return;const A=S.P[0],B=S.P[1],D=hyp(...A[1]),b=hyp(...B[1]);B[1]=[-A[1][0]/D*b,-A[1][1]/D*b];if(S.jn===2)setK(1,getK(0))};
 
 /* ---------- main picture ---------- */
-const region=()=>{const f=Math.max(1,S.T/12,.8+S.m/12);if(S.view==='nose')return{x0:-.04*f,x1:.26*f,y0:-.075*f,y1:.075*f};if(S.view==='tail')return{x0:.8,x1:1.04,y0:S.show.comb&&S.m<2?-.13:-.06,y1:S.show.comb?.13:.06};return{x0:-.05,x1:1.05,y0:-.25,y1:.25}};
+const region=()=>{const f=Math.max(1,S.T/12,.8+S.m/12);if(S.view==='nose')return{x0:(S.show.comb?-.1:-.04)*f,x1:.26*f,y0:-.075*f,y1:.075*f};if(S.view==='tail')return{x0:.8,x1:1.04,y0:S.show.comb&&S.m<2?-.13:-.06,y1:S.show.comb?.13:.06};return{x0:S.show.comb?-.18:-.05,x1:1.05,y0:-.25,y1:.25}};
 const ZM=SplineCore.zoomer($('cv'),()=>draw());
 const cm=()=>{const m=plane($('cv'),region(),ZM.z),x0=m.WX(m.R.x0),y1=m.WY(m.R.y1);return{...m,wx:px=>m.R.x0+(px-x0)/m.u,wy:py=>m.R.y1-(py-y1)/m.u}};
 const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
@@ -337,12 +345,12 @@ const drawC=()=>{const sv=$('cv'),m=cm(),X=m.WX,Y=m.WY,vis=q=>{const x=X(q[0]),y
   const rm=real(m);let h=grid(rm,'gcv',nice(46/rm.u,true));
   if(S.show.exact)h+=`<path class="af" d="${dP(EX[0].q,X,Y)}${dP(EX[1].q.slice().reverse(),X,Y).replace('M','L')}Z"/>`+EX.map(e=>`<path class="ex0" d="${dP(e.q,X,Y)}"/>`).join('');
   if(S.show.camber)h+=`<path class="cam" d="${dP(Array.from({length:101},(_,i)=>[i/100,F.yc(i/100)]),X,Y)}"/>`;
-  if(S.show.comb){const sm=C.map((c,sd)=>c.sp.flatMap(s=>Array.from({length:25},(_,i)=>{const u=i/24,x=ev(s.X1,u),y=ev(s.Y1,u),v=hyp(x,y)||1,g=sd?1:-1;return{q:[ev(s.X,u),ev(s.Y,u)],n:[y/v*g,-x/v*g],k:curv(sd,s,u)}})));
+  if(S.show.comb){const NC=S.ct==='bz'?100:24,sm=C.map((c,sd)=>c.sp.flatMap(s=>Array.from({length:NC+1},(_,i)=>{const u=i/NC,x=ev(s.X1,u),y=ev(s.Y1,u),v=hyp(x,y)||1,g=sd?1:-1;return{q:[ev(s.X,u),ev(s.Y,u)],n:[y/v*g,-x/v*g],k:curv(sd,s,u)}})));
     let mx=0;sm.flat().forEach(o=>{if(vis(o.q))mx=Math.max(mx,Math.abs(o.k))});const sc=mx?.39*(S.view==='tail'?.12:(m.R.y1-m.R.y0)/ZM.z)*(S.view==='all'?.8:1.5)/mx:0;
     sm.forEach((a,sd)=>{const tip=a.map(o=>[o.q[0]+o.n[0]*o.k*sc,o.q[1]+o.n[1]*o.k*sc]);h+=a.map((o,i)=>`<line class="cb" stroke="${COL[sd]}" x1="${X(o.q[0]).toFixed(1)}" y1="${Y(o.q[1]).toFixed(1)}" x2="${X(tip[i][0]).toFixed(1)}" y2="${Y(tip[i][1]).toFixed(1)}"/>`).join('')+`<path class="cbo" stroke="${COL[sd]}" d="${dP(tip,X,Y)}"/>`})}
   if(S.te==='open'||hyp(C[0].P.at(-1)[0]-C[1].P.at(-1)[0],C[0].P.at(-1)[1]-C[1].P.at(-1)[1])>1e-6){const a=C[0].P.at(-1),b=C[1].P.at(-1);h+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--ink)" stroke-width="2"/>`}
   if(S.view==='all'){const y=Y(-.215),a=X(0),b=X(1);h+=`<path class="dm" d="M${a} ${y-6}V${y+6}M${b} ${y-6}V${y+6}M${a} ${y}H${b}"/><text class="lbl" x="${(a+b)/2}" y="${y+17}" text-anchor="middle" style="fill:var(--mute)">chord ${chTxt()}</text>`}
-  C.forEach((c,sd)=>{c.sp.forEach((s,q)=>{h+=`<path class="cu${lit[sd].has(q)?' on':''}" stroke="${COL[sd]}" d="${dP(Array.from({length:33},(_,i)=>[ev(s.X,i/32),ev(s.Y,i/32)]),X,Y)}"/>`});
+  const NL=S.ct==='bz'?160:32;C.forEach((c,sd)=>{c.sp.forEach((s,q)=>{h+=`<path class="cu${lit[sd].has(q)?' on':''}" stroke="${COL[sd]}" d="${dP(Array.from({length:NL+1},(_,i)=>[ev(s.X,i/NL),ev(s.Y,i/NL)]),X,Y)}"/>`});
     c.sp.slice(1).forEach(s=>{h+=`<circle class="kd" cx="${X(s.X[0])}" cy="${Y(s.Y[0])}" r="3.5"/>`})});
   if(S.show.pts){C.forEach((c,sd)=>{h+=`<path class="pg" stroke="${COL[sd]}" d="${dP(c.P,X,Y)}"/>`});
     const lab=[];C.forEach((c,sd)=>c.P.forEach((q,i)=>{if(!vis(q)||(!i&&sd))return;const x=X(q[0]),y=Y(q[1]);h+=`<circle class="cp" cx="${x}" cy="${y}" r="${i?7:6}" fill="${i?COL[sd]:'var(--ink)'}"/>`;
@@ -383,6 +391,9 @@ const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d
 const basS=(c,mode)=>{const d=comD(c),D=d||1;let h='';for(let q=c.length-1;q>=0;q--){const v=c[q]*D,a=V6(v);if(a==='0')continue;const s=v<0,co=q&&a==='1'?'':a;h+=h?(s?' − ':' + '):s?'−':'';
     h+=mode==='p'?co+(q?(co?'*':'')+'t'+(q>1?'^'+q:''):''):co+(q?`τ${q>1?`<sup>${q}</sup>`:''}`:'')}
   h=h||'0';return mode==='p'?`(${h.replace(/−/g,'-')})${d>1?'/'+d:''}`:d>1?fr(h,d):`(${h})`};
+const BIN=(n,i)=>{let r=1;for(let j=1;j<=i;j++)r=r*(n-j+1)/j;return Math.round(r)};
+const bern=(k,i,plain)=>{const c=BIN(k,i),w=(b,e)=>e?b+(e>1?plain?'^'+e:`<sup>${e}</sup>`:''):'',a=[c>1?String(c):'',w(plain?'t':'τ',i),w(plain?'(1-t)':'(1 − τ)',k-i)].filter(Boolean);return a.join(plain?'*':' ')};
+const basF=(s,i,plain)=>S.ct==='bz'?bern(S.k,i,plain):basS(s.N[i],plain?'p':'');
 const drawN=()=>{const f=F,x=sOf(0,S.f)**2,x2=sOf(1,S.f)**2,n5=v=>mn(nz(v,5)),deg=v=>mn((v*180/PI).toFixed(3))+'°';
   const m=S.m,p=n5(f.p),fwd=x<f.p,q=[f.at(0,Math.sqrt(x)),f.at(1,Math.sqrt(x))],vec=a=>`(${mn(a[0].toFixed(5))}, ${mn(a[1].toFixed(5))})`;
   $('nq').innerHTML=`<div class="st2"><div>
@@ -396,28 +407,28 @@ const drawN=()=>{const f=F,x=sOf(0,S.f)**2,x2=sOf(1,S.f)**2,n5=v=>mn(nz(v,5)),de
     <h4>${f.name} at x = ${n5(x)}</h4>
     <p class="eq">m = ${n5(f.m)}, &ensp;p = ${m?p:'0'}, &ensp;T = ${n5(f.T)}</p>
     <div class="terms">${row(`y${sb('t')}`,n5(f.yt(x)))}${row(`y${sb('c')}${m?` (${fwd?'x &lt; p':'x ≥ p'})`:''}`,m?n5(f.yc(x)):'0')}${row('θ',m?deg(Math.atan(f.dy(x))):'0°')}${row('<span class="u">Upper point</span>',vec(q[0]))}${row('<span class="l">Lower point</span>',vec(q[1]))}</div>
-    <h4>The B-splines at t = ${fmt(S.f)}</h4>
+    <h4>The two curves at t = ${fmt(S.f)}</h4>
     <div class="terms">${[0,1].map(sd=>row(`<span class="${CL[sd]}">${NAME[sd]} profile</span>`,vec(pos(sd,S.f)))).join('')}</div>
     <p class="hint" style="margin:0">${S.sp==='nose'?'The points are matched with x = t², so half of the parameter range covers the first quarter of the chord.':`The points are matched by length along each profile, so x at this t is ${n5(x)} on the upper profile and ${n5(x2)} on the lower one.`} The thickness formula contains √x, so its slope is vertical at the nose. A curve written as y = f(x) cannot handle that, but a parametric curve can.</p>
     ${S.te==='open'?`<p class="hint">With the original coefficient 0.1015 the trailing edge stays open by ${pc(2*f.yt(1))} of the chord. A short straight line closes it.</p>`:'<p class="hint">Changing the last coefficient from 0.1015 to 0.1036 brings the trailing edge to a point. It is a common change, not part of the original definition.</p>'}
   </div></div>`};
-const drawT=()=>{$('tb').innerHTML=C.map((c,sd)=>`<div><h4 class="${CL[sd]}">${NAME[sd]} profile: degree ${S.k}, ${c.P.length} points, ${c.sp.length} span${c.sp.length>1?'s':''}, in ${S.u}</h4>
+const drawT=()=>{$('tb').innerHTML=C.map((c,sd)=>`<div><h4 class="${CL[sd]}">${NAME[sd]} profile: degree ${S.k}, ${c.P.length} points${S.ct==='bz'?'':`, ${c.sp.length} span${c.sp.length>1?'s':''}`}, in ${S.u}</h4>
   <div class="terms">${c.P.map((q,i)=>row(`<span class="${CL[sd]}">${PT[sd]}${sb(i)}</span>`,`(${q.map(v=>mn((v*chord()).toFixed(cdec()))).join(', ')})`)).join('')}</div>
-  <p class="kvv">U = [ ${c.U.map(v=>nz(v,4)).join(', ')} ]</p>
+  ${S.ct==='bz'?'':`<p class="kvv">U = [ ${c.U.map(v=>nz(v,4)).join(', ')} ]</p>`}
   <div class="row"><button data-dl="${sd}" aria-label="Download the control points of the ${NAME[sd].toLowerCase()} profile as a CSV file">Download points</button></div></div>`).join('')};
 // one CSV file per profile: point name, x and y at the chosen chord length
 const ptsCsv=sd=>`point,x (${S.u}),y (${S.u})\r\n`+C[sd].P.map((q,i)=>`${PT[sd]}${i},${q.map(v=>nz(v*chord(),cdec())).join(',')}`).join('\r\n')+'\r\n';
-const ptsName=sd=>`${F.name.toLowerCase().replace(/\s+/g,'')}${S.ed?'-edited':''}-chord-${chTxt().replace(' ','')}-${NAME[sd].toLowerCase()}-points.csv`;
+const ptsName=sd=>`${F.name.toLowerCase().replace(/\s+/g,'')}${S.ct==='bz'?`-bezier${S.k}`:''}${S.ed?'-edited':''}-chord-${chTxt().replace(' ','')}-${NAME[sd].toLowerCase()}-points.csv`;
 $('tb').addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-dl]'))play()}); // pause, so a redraw can't swallow the click
 $('tb').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const sd=+b.dataset.dl,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ptsCsv(sd)],{type:'text/csv'}));a.download=ptsName(sd);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
 const drawE=()=>{$('qa').setAttribute('aria-pressed',S.all);$('qb').setAttribute('aria-pressed',S.basis);
-  $('eq').innerHTML=C.map((c,sd)=>{const cur=spOf(sd,S.f);return `<div><h4 class="${CL[sd]}">${NAME[sd]} profile</h4>`+c.sp.map((s,q)=>{if(!S.all&&s!==cur)return '';const k=S.k,who=`${NAME[sd].toLowerCase()} profile, span ${q+1}`;
-      let h=`<div class="pc${s===cur?' on':''}"><h4 style="margin-top:0">Span ${q+1} of ${c.sp.length}: t from ${nz(s.a,4)} to ${nz(s.a+s.w,4)}</h4>`;
+  $('eq').innerHTML=C.map((c,sd)=>{const cur=spOf(sd,S.f);return `<div><h4 class="${CL[sd]}">${NAME[sd]} profile</h4>`+c.sp.map((s,q)=>{if(!S.all&&s!==cur)return '';const k=S.k,one=S.ct==='bz',who=`${NAME[sd].toLowerCase()} profile${one?'':`, span ${q+1}`}`;
+      let h=`<div class="pc${s===cur?' on':''}"><h4 style="margin-top:0">${one?`One Bézier curve of degree ${k}`:`Span ${q+1} of ${c.sp.length}: t from ${nz(s.a,4)} to ${nz(s.a+s.w,4)}`}</h4>`;
       ['x','y'].forEach((a,z)=>{const K=(z?s.Y:s.X).map(v=>v*chord()),pv=i=>c.P[i][z]*chord();
         if(!S.basis){h+=`<div class="eqb"><p class="eq">${a}(τ) = ${polyS(K)}</p>${cpb(`Copy ${a}(t)`,`Copy ${a}(t), ${who}`,`${a}(t) = ${polyS(K,'p')}`,`<p>${a}(t) = ${polyS(K,'h')}</p>`)}</div>`;return}
-        const ids=[];for(let i=s.j-k;i<=s.j;i++)ids.push(i);const pl=ids.map(i=>{const v=pv(i);return[v,basS(s.N[i],'p')]});
+        const ids=[];for(let i=s.j-k;i<=s.j;i++)ids.push(i);const pl=ids.map(i=>{const v=pv(i);return[v,basF(s,i,true)]});
         const txt=`${a}(t) = `+pl.map(([v,b],i)=>(i?(v<0?' - ':' + '):v<0?'-':'')+V(v)+'*'+b).join('');
-        h+=`<div class="ux">${ids.map((i,r)=>`<span class="nm">${r?'':a+'(τ) ='}</span><span>${r?(pv(i)<0&&V(pv(i))!=='0'?'− ':'+ '):pv(i)<0&&V(pv(i))!=='0'?'−':''}<b class="${CL[sd]}">${V(pv(i))}</b> · ${basS(s.N[i])}<small>N${sb(i+','+k)}, ${PT[sd]}${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${a}(t)`,`Copy ${a}(t) with basis functions, ${who}`,txt)}</div>`});
+        h+=`<div class="ux">${ids.map((i,r)=>`<span class="nm">${r?'':a+'(τ) ='}</span><span>${r?(pv(i)<0&&V(pv(i))!=='0'?'− ':'+ '):pv(i)<0&&V(pv(i))!=='0'?'−':''}<b class="${CL[sd]}">${V(pv(i))}</b> · ${basF(s,i)}<small>${S.ct==='bz'?'B':'N'}${sb(i+','+k)}, ${PT[sd]}${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${a}(t)`,`Copy ${a}(t) with basis functions, ${who}`,txt)}</div>`});
       return h+'</div>'}).join('')+'</div>'}).join('')};
 const drawJ=()=>{const U=[C[0].U,C[1].U],k=S.k,R=(lv,a,b,c)=>`<tr${S.jn===lv?' class="on"':''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
   const D=[0,1].map(sd=>hyp(...S.P[sd][1])),E=[0,1].map(sd=>{const P=S.P[sd],e=eOf(sd,[P[1][0]/D[sd],P[1][1]/D[sd]]);return P[2][0]*e[0]+P[2][1]*e[1]}),n5=v=>mn(nz(v,5));
@@ -425,22 +436,25 @@ const drawJ=()=>{const U=[C[0].U,C[1].U],k=S.k,R=(lv,a,b,c)=>`<tr${S.jn===lv?' c
     ${R(0,'G0',`P${sb(0)} = Q${sb(0)}`,'The profiles meet, but can leave a corner.')}
     ${R(1,'G1',`P${sb(1)}, the nose and Q${sb(1)} on one straight line, with the nose between them`,'No corner, but the curvature can jump.')}
     ${R(2,'G2',`G1, and the same curvature κ from P${sb(1)}, P${sb(2)} as from Q${sb(1)}, Q${sb(2)}`,'Curvature flows smoothly round the nose.')}</table>
-  <div class="st2" style="margin-top:16px"><div><h4>Curvature at the start of a clamped B-spline</h4>
-    <p class="eq">κ = <span class="tm">${fr('k − 1','k')} · ${fr(`u${sb('k+1')}`,`u${sb('k+2')}`)} · ${fr('E','D²')}</span></p>
-    <p class="hint" style="margin:0">D is the distance from the nose to the next control point. E is how far the third control point lies from the tangent line, measured towards the inside of the airfoil. Only the first three points matter, so the rest of the profile can change freely.</p></div>
-  <div><h4>With this airfoil's numbers, for a chord of 1</h4>${[0,1].map(sd=>`<p class="eq"><b class="${CL[sd]}">κ</b> = <span class="tm">${fr(k-1,k)} · ${fr(n5(U[sd][k+1]),n5(U[sd][k+2]))} · ${fr(n5(E[sd]),n5(D[sd])+'²')}</span> = ${mn(noseK(sd).toFixed(2))}</p>`).join('')}
+  <div class="st2" style="margin-top:16px"><div><h4>Curvature at the start of a ${S.ct==='bz'?'Bézier curve':'clamped B-spline'}</h4>
+    <p class="eq">κ = <span class="tm">${fr('k − 1','k')} · ${S.ct==='bz'?'':fr(`u${sb('k+1')}`,`u${sb('k+2')}`)+' · '}${fr('E','D²')}</span></p>
+    <p class="hint" style="margin:0">D is the distance from the nose to the next control point. E is how far the third control point lies from the tangent line, measured towards the inside of the airfoil. Only the first three points matter, so the ${S.ct==='bz'?'other points':'rest of the profile'} can change freely.</p></div>
+  <div><h4>With this airfoil's numbers, for a chord of 1</h4>${[0,1].map(sd=>`<p class="eq"><b class="${CL[sd]}">κ</b> = <span class="tm">${fr(k-1,k)} · ${S.ct==='bz'?'':fr(n5(U[sd][k+1]),n5(U[sd][k+2]))+' · '}${fr(n5(E[sd]),n5(D[sd])+'²')}</span> = ${mn(noseK(sd).toFixed(2))}</p>`).join('')}
     <p class="hint" style="margin:0">${['Drag any point freely: nothing on the other profile moves.','Dragging the point next to the nose turns its partner on the other profile, so the line through the nose stays straight.','Dragging either of the two points next to the nose also moves the matching points on the other profile, so the curvatures stay equal.'][S.jn]} See the <a href="../continuity/">Continuity</a> page for more.</p></div></div>`};
 
 /* ---------- controls ---------- */
 const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
-const drawUI=()=>{press('dg',S.k);press('jn',S.jn);press('sp',S.sp);press('te',S.te);press('vw',S.view);document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
+const DG={bs:[2,3,4],bz:[3,4,5,6,7]};
+const drawUI=()=>{document.body.dataset.ct=S.ct;if($('dg').dataset.ct!==S.ct){$('dg').dataset.ct=S.ct;$('dg').innerHTML=DG[S.ct].map(v=>`<button data-v="${v}">${v}</button>`).join('')}
+  press('ct',S.ct);press('dg',S.k);press('jn',S.jn);press('sp',S.sp);press('te',S.te);press('vw',S.view);document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
   $('nu').value=S.n[0];$('nl').value=S.n[1];$('sm').value=S.m;$('spp').value=S.p;$('st').value=S.T;$('spp').disabled=!S.m;$('smo').textContent=S.m+'%';$('spo').textContent=S.m?S.p+'%':'–';$('sto').textContent=S.T+'%';
   $('ch').value=Math.round(1000*Math.log(S.c/CMIN)/Math.log(CMAX/CMIN));$('ch').setAttribute('aria-valuetext',chTxt());if(document.activeElement!==$('cn'))$('cn').value=nz(chord(),4);$('cu').value=S.u;
   $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length;$('t').value=Math.round(S.f*1000);$('to').textContent='t = '+fmt(S.f)};
 const draw=()=>{if(dirty)compute();COP.length=0;drawUI();drawC();drawG();drawS();drawN();drawT();drawE();drawJ()};
 ['nu','nl'].forEach((id,sd)=>{$(id).innerHTML=Array.from({length:8},(_,i)=>`<option>${i+5}</option>`).join('');$(id).addEventListener('change',e=>{save();S.n[sd]=+e.target.value;refit();draw()})});
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
-pick('dg',v=>{save();S.k=+v;refit();draw()});pick('sp',v=>{save();S.sp=v;refit();draw()});pick('te',v=>{save();S.te=v;refit();draw()});
+pick('ct',v=>{if(v===S.ct)return;save();const o={k:S.k,n:[...S.n]};S.k=S.alt.k;S.n=[...S.alt.n];S.alt=o;S.ct=v;refit();draw()});
+pick('dg',v=>{save();S.k=+v;if(S.ct==='bz')S.n=[S.k+1,S.k+1];refit();draw()});pick('sp',v=>{save();S.sp=v;refit();draw()});pick('te',v=>{save();S.te=v;refit();draw()});
 pick('jn',v=>{save();S.jn=+v;if(S.ed){enforce();dirty=true}else refit();draw()});
 pick('vw',v=>{S.view=v;draw()});pick('so',v=>{S.show[v]=!S.show[v];draw()});
 [['sm','m'],['spp','p'],['st','T']].forEach(([id,k])=>{let sv=false;$(id).addEventListener('input',e=>{if(!sv){save();sv=true}S[k]=+e.target.value;refit();draw()});$(id).addEventListener('change',()=>sv=false)});
