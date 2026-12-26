@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spline and Surface Simulators</title>
-<meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a parametric curve simulator (circle, ellipse, sine waves, Lissajous curves, cycloids, gear involute, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe with their equations), a Bézier curve simulator, a B-spline simulator, a NURBS simulator, a curve continuity simulator (G0 to G3), a 3D surface simulator (Bézier patches and B-spline surfaces) and a surface alignment simulator (aligning multi-span surfaces with G0 to G3, adding spans, tolerances). Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
-<meta name="description" content="Free interactive simulators for learning parametric curves, Bézier and rational Bézier curves, B-splines, NURBS, curve continuity, surfaces and surface alignment: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms, and compare G0 to G3 joins. Includes classroom exercises with answers.">
+<meta name="claude:search" content="A home page for a collection of free interactive spline simulators for students: a parametric curve simulator (circle, ellipse, sine waves, Lissajous curves, cycloids, gear involute, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe with their equations), a Bézier curve simulator, a B-spline simulator, a NURBS simulator, a curve continuity simulator (G0 to G3), a 3D surface simulator (Bézier patches and B-spline surfaces) a surface alignment simulator (aligning multi-span surfaces with G0 to G3, adding spans, tolerances) and a NACA airfoil application (B-splines for the upper and lower profiles). Each simulator lets you drag control points and step through the algorithms behind the curve, with classroom exercises. Like a gallery of teaching applets for computer-aided geometric design.">
+<meta name="description" content="Free interactive simulators for learning parametric curves, Bézier and rational Bézier curves, B-splines, NURBS, curve continuity, surfaces, surface alignment and NACA airfoils: drag control points and step through de Casteljau, Cox–de Boor and de Boor algorithms, and compare G0 to G3 joins. Includes classroom exercises with answers.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -31,13 +31,13 @@
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="./" aria-current="page"><img src="assets/favicon.svg" alt="">Spline and Surface Simulators</a>
-  <div class="lk"><a href="parametric/">Parametric</a><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="bspline-equations/">B-spline equations</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a><a href="alignment/">Alignment</a></div>
+  <div class="lk"><a href="parametric/">Parametric</a><a href="bezier/">Bézier</a><a href="bspline/">B-spline</a><a href="bspline-equations/">B-spline equations</a><a href="nurbs/">NURBS</a><a href="continuity/">Continuity</a><a href="surfaces/">Surfaces</a><a href="alignment/">Alignment</a><a href="airfoil/">Applications</a></div>
 </div></nav>
 
 <header class="band hero"><div class="in">
   <h1>See how splines are built</h1>
   <p>Free interactive simulators for students of computer graphics, CAD and numerical analysis. Drag the control points, then step through the algorithm behind every curve, one calculation at a time.</p>
-  <div class="row"><a class="btn" href="parametric/">Start with parametric curves</a><a class="btn ghost" href="bezier/">Go to Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="bspline-equations/">Go to B-spline equations</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a><a class="btn ghost" href="alignment/">Go to alignment</a></div>
+  <div class="row"><a class="btn" href="parametric/">Start with parametric curves</a><a class="btn ghost" href="bezier/">Go to Bézier curves</a><a class="btn ghost" href="bspline/">Go to B-splines</a><a class="btn ghost" href="bspline-equations/">Go to B-spline equations</a><a class="btn ghost" href="nurbs/">Go to NURBS</a><a class="btn ghost" href="continuity/">Go to continuity</a><a class="btn ghost" href="surfaces/">Go to surfaces</a><a class="btn ghost" href="alignment/">Go to alignment</a><a class="btn ghost" href="airfoil/">Go to applications</a></div>
 </div></header>
 
 <section class="band"><div class="in">
@@ -88,6 +88,12 @@
       <div class="bd"><span class="st">Then · ready</span><h3>Surface alignment</h3>
         <p>Align a new multi-span surface to an existing one with G0 to G3, the way modeling packages do: see which rows of control points move, add spans when they don't line up, and check the seam against tolerances.</p>
         <span class="go">Open the alignment simulator →</span></div>
+    </a>
+    <a class="sim" href="airfoil/">
+      <img src="airfoil/og-image.png?v=1" alt="An airfoil made from an upper and a lower B-spline, with their control points" width="1200" height="630">
+      <div class="bd"><span class="st">Application · ready</span><h3>NACA airfoil</h3>
+        <p>Put B-splines to work: fit one to the upper profile of a wing section and one to the lower, join them smoothly at the nose, reshape them, and copy the points, knots and equations into CAD.</p>
+        <span class="go">Open the airfoil simulator →</span></div>
     </a>
   </div>
 </div></section>
