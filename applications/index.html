@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spline applications in engineering</title>
+<meta name="claude:search" content="A page of engineering applications of splines for students, with links to two interactive simulators: a NACA airfoil built from B-splines or Bézier curves, and cam design with B-spline follower motion.">
+<meta name="description" content="Engineering applications of splines: interactive simulators for NACA airfoils and cam design, with real dimensions, point downloads and equations for CAD, and classroom exercises.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/applications/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Spline applications in engineering">
+<meta property="og:description" content="Interactive simulators that put splines to work: NACA airfoils and cam design, with exercises and CAD output.">
+<meta property="og:url" content="https://spline-simulator.com/applications/">
+<meta property="og:image" content="https://spline-simulator.com/cam/og-image.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A plate cam with a roller follower, beside the follower's displacement curve and its control points">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Spline applications in engineering">
+<meta name="twitter:description" content="Interactive simulators that put splines to work: NACA airfoils and cam design.">
+<meta name="twitter:image" content="https://spline-simulator.com/cam/og-image.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=20">
+<style>.path{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.path .sim{max-width:620px}</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../applications/" aria-current="page">Applications</a></div>
+</div></nav>
+
+<header class="band"><div class="in">
+  <h1>Applications</h1>
+  <p>Splines at work in engineering. Each simulator starts from a real design problem, uses real dimensions, and ends with points and equations for CAD.</p>
+</div></header>
+
+<section class="band"><div class="in">
+  <div class="path">
+    <a class="sim" href="../airfoil/">
+      <img src="../airfoil/og-image.png?v=1" alt="An airfoil made from an upper and a lower B-spline, with their control points" width="1200" height="630">
+      <div class="bd"><span class="st">Application · ready</span><h3>NACA airfoil</h3>
+        <p>Fit B-splines or Bézier curves to the upper and lower profiles of a wing section, join them smoothly at the nose, set the real chord length, then download the points and copy the equations into CAD.</p>
+        <span class="go">Open the airfoil simulator →</span></div>
+    </a>
+    <a class="sim" href="../cam/">
+      <img src="../cam/og-image.png?v=1" alt="A plate cam with a roller follower, beside the follower's displacement curve and its control points" width="1200" height="630">
+      <div class="bd"><span class="st">Application · ready</span><h3>Cam design</h3>
+        <p>Shape a follower's rise and return with B-splines, see how C0 to C3 joins change its velocity, acceleration and jerk, check the pressure angle and undercutting, then take the cam into CAD.</p>
+        <span class="go">Open the cam simulator →</span></div>
+    </a>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <div class="use" style="margin:0">
+    <div><h3>Fitting a known shape</h3><p>The airfoil starts from a formula. The question is how few control points can follow it, and how two curves join smoothly.</p></div>
+    <div><h3>Designing a motion</h3><p>The cam starts from what a machine part must do. The question is how smooth the motion must be, and what shape produces it.</p></div>
+    <div><h3>Before you start</h3><p>Both use ideas from the <a href="../bspline/">B-spline</a> and <a href="../continuity/">Continuity</a> pages: control points, knots, spans and smooth joins.</p></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in">
+  <p class="cr" style="margin:0;border:0;padding:0">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. These simulators are licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>.</p>
+</div></footer>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to '' (use the same code on every page).
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
