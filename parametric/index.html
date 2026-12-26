@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=2">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 #cv{cursor:grab}
 #vr[hidden]{display:none}
@@ -220,7 +220,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=2"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{fmt,f3}=SplineCore;
@@ -450,6 +450,7 @@ $('prm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.
 
 /* ---------- drawing ---------- */
 const niceExt=e=>{const s=[1,1.5,2,2.5,3,4,5,6,8,10,12,15,20];return s.find(v=>v>=e)||e};
+const ZM=SplineCore.zoomer($('cv'),()=>draw());
 const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
   const T=sh.T(q),t=S.f*T,v=S.fv,surf=!!sh.surf;
   // sample the shape for its extent, length and speed range
@@ -467,15 +468,18 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
   if(flatTop){const g0=ext<=3?.5:ext<=6?1:2,x0=Math.floor(min(lo[0],0)/g0)*g0-g0,x1=Math.ceil(max(hi[0],0)/g0)*g0+g0*1.7,y0=Math.floor(min(lo[1],0)/g0)*g0-g0,y1=Math.ceil(max(hi[1],0)/g0)*g0+g0*1.7;
     cc=[(x0+x1)/2,(y0+y1)/2,0];Sc=min(.96*W/(x1-x0),.92*H/(y1-y0),2.5*Sc0);
     if(close){cc=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,0];Sc=min(.8*W/(hi[0]-lo[0]),.92*H/(hi[1]-lo[1]))}} // zoomed in on one tooth
+  Sc/=ZM.z;
   const V=[-sy*cp,-cy*cp,spt],c0=pr(cc);
   const X=p=>{const r=pr(p);return[W/2+(r[0]-c0[0])*Sc,H/2-(r[1]-c0[1])*Sc,r[2]]};
   const P2=p=>{const r=X(p);return r[0].toFixed(1)+' '+r[1].toFixed(1)};
   let h=`<defs>${['ink','x','y','z','u','v'].map(c=>`<marker id="ah_${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c==='ink'?'var(--acc)':COL[c]}"/></marker>`).join('')}</defs>`;
   // grid on the plane z = 0, and the axes
-  const g=ext<=3?.5:ext<=6?1:2,gm=close?Math.ceil(2*ext/g)*g:g,gx0=Math.floor(min(lo[0],0)/g)*g-g,gx1=Math.ceil(max(hi[0],0)/g)*g+gm,gy0=Math.floor(min(lo[1],0)/g)*g-gm,gy1=Math.ceil(max(hi[1],0)/g)*g+gm;
+  let g=ext<=3?.5:ext<=6?1:2;const gm=close?Math.ceil(2*ext/g)*g:g;let gx0=Math.floor(min(lo[0],0)/g)*g-g,gx1=Math.ceil(max(hi[0],0)/g)*g+gm,gy0=Math.floor(min(lo[1],0)/g)*g-gm,gy1=Math.ceil(max(hi[1],0)/g)*g+gm;
+  // zoomed out: carry the grid on over the larger area, with bigger cells when they get small
+  if(ZM.z>1){const wx=(gx1-gx0)*(ZM.z-1)/2,wy=(gy1-gy0)*(ZM.z-1)/2;while(g*Sc<18)g*=g===2?2.5:2;gx0=Math.floor((gx0-wx)/g)*g;gx1=Math.ceil((gx1+wx)/g)*g;gy0=Math.floor((gy0-wy)/g)*g;gy1=Math.ceil((gy1+wy)/g)*g}
   for(let x=gx0;x<=gx1+1e-9;x+=g)h+=`<path class="gr" d="M${P2([x,gy0,0])}L${P2([x,gy1,0])}"/>`;
   for(let y=gy0;y<=gy1+1e-9;y+=g)h+=`<path class="gr" d="M${P2([gx0,y,0])}L${P2([gx1,y,0])}"/>`;
-  const zt=max(hi[2],0)+g,zb=min(lo[2],0);
+  const zt=max(hi[2],0)*ZM.z+g,zb=min(lo[2],0);
   const axis=(a,b,c,lab)=>{const s=X(a),e=X(b);if(Math.hypot(e[0]-s[0],e[1]-s[1])<10)return;h+=`<path d="M${P2(a)}L${P2(b)}" stroke="${COL[c]}" stroke-width="1.6" marker-end="url(#ah_${c})"/><text class="axt" x="${e[0]+6}" y="${e[1]-6}" style="fill:${COL[c]}">${lab}</text>`};
   axis([gx0,0,0],[gx1+g*.4,0,0],'x','x');axis([0,gy0,0],[0,gy1+g*.4,0],'y','y');axis([0,0,zb],[0,0,zt],'z','z');
   const lstep=g<1?1:g,lab=(p,s)=>{const e=X(p);return `<text class="ax" x="${e[0]}" y="${e[1]+15}" text-anchor="middle">${s}</text>`};
