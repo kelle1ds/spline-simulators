@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=4">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 #bg{height:360px}
 .ke{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-bottom:4px}
@@ -283,7 +283,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=5"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{knots,spanD,coxDeBoor:table,f3,layout,grabRadius,nearest}=SplineCore;
@@ -359,13 +359,14 @@ const pieceCache={};
 const PN=(g,j)=>{const k=g.U.join(',')+'|'+g.p+'|'+j;return pieceCache[k]||(pieceCache[k]=polyN(g.U,g.p,j))};
 /* The canvas is the part of the x-y plane with 0 ≤ x ≤ 10 and 0 ≤ y ≤ 6, drawn with square grid cells. */
 const PLN={x0:0,x1:10,y0:0,y1:6},PXR=PLN.x1-PLN.x0,PYR=PLN.y1-PLN.y0,toW=q=>[PLN.x0+q[0]*PXR,PLN.y1-q[1]*PYR];
+const ZM=SplineCore.zoomer($('cv'),()=>draw()); // zoom out: shared by every picture of these points
 const coords=()=>[S.pts.map(q=>toW(q)[0]),S.pts.map(q=>toW(q)[1])];
 const curveAt=(g,t,s)=>{const N=table(t,g.U,g.p,s)[g.p];let x=0,y=0;S.pts.forEach((q,i)=>{x+=N[i]*q[0];y+=N[i]*q[1]});return[x,y]};
 
 /* ---------- curve view ---------- */
 const PD=30;
 let cvM=null;
-const drawC=g=>{const sv=$('cv'),GMP=SplineCore.plane(sv,PLN),{X,Y}=GMP,P=S.pts;cvM={X,Y};let h=SplineCore.grid(GMP,'gcv');
+const drawC=g=>{const sv=$('cv'),GMP=SplineCore.plane(sv,PLN,ZM.z),{X,Y}=GMP,P=S.pts;cvM={X,Y};let h=SplineCore.grid(GMP,'gcv');
   const path=(t0,t1,j)=>{let d='';for(let q=0;q<=48;q++){const t=t0+(t1-t0)*q/48,r=curveAt(g,t,j);d+=(q?'L':'M')+X(r[0]).toFixed(1)+' '+Y(r[1]).toFixed(1)}return d};
   const i=S.sel,lo=Math.max(g.a,g.U[i]),hi=Math.min(g.b,g.U[i+g.p+1]);
   for(let j=g.p;j<g.m-g.p;j++){if(!(g.U[j]<g.U[j+1]))continue;const a=Math.max(lo,g.U[j]),b=Math.min(hi,g.U[j+1]);if(a<b)h+=`<path class="cvsel" stroke="${PAL[i]}" d="${path(a,b,j)}"/>`}
@@ -589,13 +590,13 @@ const drawUI=g=>{$('dg').querySelectorAll('button').forEach(b=>{b.setAttribute('
     $(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===S.sel)))});
   ['','2'].forEach(k=>{if(document.activeElement!==$('t'+k))$('t'+k).value=Math.round(S.f*1000);$('to'+k).textContent=`t = ${nf(g.t)}`})};
 /* Snap to grid: points land on the half-unit grid lines (every 0.5). */
-const SNAP=q=>S.snap?SplineCore.plane($('cv'),PLN).snap(q,.5):q;
+const SNAP=q=>S.snap?SplineCore.plane($('cv'),PLN,ZM.z).snap(q,.5):q;
 /* Shared with the B-spline page: degree, number of control points and their positions.
    Both pages go up to degree MAXD = 4; a higher degree from that page's Raise degree tool is shown here as degree 4
    but passed on unchanged. */
 let SH=null,SHpd=3;
 const shState=()=>({pts:S.pts,pd:SHpd});
-const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S.pts.length,p0=SHpd;S.pts=v.pts.map(q=>[+q[0],+q[1]]);
+const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S.pts.length,p0=SHpd;S.pts=v.pts.map(q=>[+q[0],+q[1]]);ZM.fit(S.pts);
   SHpd=Math.max(1,v.pd|0);const d=Math.min(MAXD,SHpd);
   if(S.pts.length!==n0||d!==S.pd){if(S.kt==='custom')S.U=null;S.f=0}S.pd=d;
   if(SHpd!==p0)note=SHpd>MAXD?`The B-spline page is set to degree ${SHpd}. This page goes up to degree ${MAXD}, so it shows the same control points at degree ${MAXD}.`:'';
@@ -635,7 +636,7 @@ const cvXY=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e
 $('cv').addEventListener('pointerdown',e=>{if(!cvM)return;const[x,y]=cvXY(e),k=nearest(S.pts.map(q=>[cvM.X(q[0]),cvM.Y(q[1])]),x,y,grabRadius(e));if(k<0)return;
   pd={k,x,y,moved:false};$('cv').setPointerCapture(e.pointerId);e.preventDefault()});
 $('cv').addEventListener('pointermove',e=>{if(!pd)return;const[x,y]=cvXY(e);if(!pd.moved&&Math.hypot(x-pd.x,y-pd.y)<4)return;pd.moved=true;
-  const m=SplineCore.plane($('cv'),PLN);S.pts[pd.k]=SNAP([Math.max(0,Math.min(1,m.ix(x))),Math.max(0,Math.min(1,m.iy(y)))]);draw()});
+  const m=SplineCore.plane($('cv'),PLN,ZM.z);S.pts[pd.k]=SNAP(m.lim([m.ix(x),m.iy(y)]));draw()});
 const cvUp=()=>{if(pd&&!pd.moved){S.sel=pd.k;draw()}pd=null};
 $('cv').addEventListener('pointerup',cvUp);$('cv').addEventListener('pointercancel',()=>{pd=null});
 
@@ -661,7 +662,7 @@ $('bg').addEventListener('pointerup',bgUp);$('bg').addEventListener('pointercanc
 const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));
 window.claude?.hot?.snapshot?.(()=>({pts:S.pts,pd:S.pd,kt:S.kt,U:S.U,f:S.f,sel:S.sel,form:S.form,snap:S.snap}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);S.f=0;fix();SHpd=S.pd;SH=SplineCore.share('spline-bspline-shared',shState(),shApply);draw()};
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);ZM.fit(S.pts);S.f=0;fix();SHpd=S.pd;SH=SplineCore.share('spline-bspline-shared',shState(),shApply);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
