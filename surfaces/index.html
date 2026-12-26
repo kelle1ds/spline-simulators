@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=2">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 #sc{width:100%;height:clamp(320px,min(62vh,80vw + 120px),620px);display:block;background:#0b1f4b;border-radius:14px;touch-action:none;user-select:none}
 #kg{width:100%;height:240px;display:block;touch-action:none;user-select:none}
@@ -83,7 +83,7 @@
     <div class="grp" id="wc"><div class="row" id="ckind"><button data-v="H">Mean</button><button data-v="K">Gaussian</button></div>
       <div class="ws" style="margin-top:6px"><label for="cs">Colour scale</label><input id="cs" type="range" min="0" max="100" step="1"><output id="cso"></output></div>
       <div class="cbar"></div><div class="cbl"><span id="cbn"></span><span>0</span><span id="cbp"></span></div></div>
-    <div class="ws"><label for="cd">Distance</label><input id="cd" type="range" min="1.6" max="7" step="0.05"><output id="cdo"></output></div>
+    <div class="ws"><label for="cd">Distance</label><input id="cd" type="range" min="1.6" max="10.4" step="0.05"><output id="cdo"></output></div>
     <div class="row"><button id="cr">Reset camera</button></div>
     <div id="bsw"><hr style="margin:6px 0 12px"><h3>Shape values</h3>
       <p class="hint" style="margin:0 0 8px">β<sub>1</sub> sets how fast B leaves the seam compared with A; β<sub>2</sub> moves B's third column without breaking G2, and β<sub>3</sub> moves its fourth column without breaking G3.</p>
@@ -216,7 +216,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=2"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{grabRadius}=SplineCore;
@@ -422,9 +422,11 @@ const drawUI=()=>{const two=S.mode==='two',c=checks();
   $('ck').innerHTML=[['G0','edge',c.g0],['G1','normal',c.g1],['C1','speed',c.c1],['G2','curvature',c.g2],['C2','2nd deriv.',c.c2],['G3','curv. rate',c.g3]].map(([k,t,y])=>`<div class="${y?'y':'n'}">${k}<small>${y?'✓':'✗'} ${t}</small></div>`).join('');
   $('key').innerHTML=two?'<span><i style="background:#3a6ee8"></i>Patch A, free point</span><span><i style="background:#f08a24"></i>Patch B, free point</span><span><i style="background:#9ea6bd"></i>Fixed by the seam condition</span><span><i style="background:#73f2ff;border-radius:2px"></i>Seam</span>':'<span><i style="background:#13a89e"></i>B-spline control point</span><span><i style="background:#73f2ff;border-radius:2px"></i>Knot lines: seams between the four Bézier patches</span>';
   const p=S.deg,DN={2:'quadratic',3:'cubic',4:'quartic'}[p];
-  $('lvh').textContent=(two?HINT[S.lv]+freeNote():`A ${DN} B-spline surface with ${p+4} × ${p+1} control points. Its knot lines split it into four Bézier patches of degree ${p} that join with C${p-1} continuity automatically.`)+' Drag empty space to turn the view; scroll or use Distance to zoom.';
+  $('lvh').textContent=(two?HINT[S.lv]+freeNote():`A ${DN} B-spline surface with ${p+4} × ${p+1} control points. Its knot lines split it into four Bézier patches of degree ${p} that join with C${p-1} continuity automatically.`)+' Drag empty space to turn the view; scroll, or use the Zoom buttons or Distance, to zoom.';
   $('bph').textContent=S.bp?(two?'The construction uses the patch that contains u: u from 0 to 0.5 is patch A, 0.5 to 1 is patch B.':'The construction uses the Bézier patch that contains u.'):'Press Build a point to show the construction in the 3D view.'};
-const draw=()=>{apply();drawUI();draw3();drawG()};
+const DMAX=10.4,zDist=d=>{S.cam.dist=clamp(d,1.6,DMAX);draw()};
+const zShow=SplineCore.zoomBar($('sc'),{out:()=>zDist(S.cam.dist*1.25),in:()=>zDist(S.cam.dist/1.25),reset:()=>zDist(CAM.dist),label:()=>Math.round(100*CAM.dist/S.cam.dist)+'%',atMin:()=>S.cam.dist>=DMAX-1e-6,atMax:()=>S.cam.dist<=1.6+1e-6});
+const draw=()=>{apply();drawUI();zShow();draw3();drawG()};
 
 /* ---------- interaction ---------- */
 const local=e=>{const r=$('sc').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -434,13 +436,13 @@ $('sc').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=l
   if(q){save();const cv=$('sc'),[,,w]=project(q.p,cv.clientWidth,cv.clientHeight);drag={q,px,py,p0:q.p.slice(),w}}else drag={orbit:true,px,py,az:S.cam.az,el:S.cam.el};draw3()});
 $('sc').addEventListener('pointermove',e=>{const[px,py]=local(e),cv=$('sc');if(!drag){cv.style.cursor=pick(px,py,16)?'grab':'default';return}
   if(drag.orbit){S.cam.az=drag.az-(px-drag.px)*.4;S.cam.el=clamp(drag.el+(py-drag.py)*.4,-85,85);draw3();return}
-  const q=drag.q,G=netOf(q.s),p0=drag.p0;let p;
-  if(S.move==='z'){const k=2*drag.w*Math.tan(FOV/2)/cv.clientHeight;p=[p0[0],p0[1],clamp(p0[2]-(py-drag.py)*k,-1.2,1.2)]}
+  const q=drag.q,G=netOf(q.s),p0=drag.p0,zf=Math.max(1,S.cam.dist/CAM.dist);let p; // zoomed out, points may travel further
+  if(S.move==='z'){const k=2*drag.w*Math.tan(FOV/2)/cv.clientHeight;p=[p0[0],p0[1],clamp(p0[2]-(py-drag.py)*k,-1.2*zf,1.2*zf)]}
   else{const c=camB,a=cv.clientWidth/cv.clientHeight,t=Math.tan(FOV/2),nx=px/cv.clientWidth*2-1,ny=1-py/cv.clientHeight*2,d=v3.a(c.f,v3.m(c.rt,nx*t*a),v3.m(c.up,ny*t));
-    if(Math.abs(d[2])<1e-4)return;const s=(p0[2]-c.eye[2])/d[2];if(s<=0)return;const h=v3.a(c.eye,v3.m(d,s));p=[clamp(h[0],-.6,2.6),clamp(h[1],-.6,1.6),p0[2]]}
+    if(Math.abs(d[2])<1e-4)return;const s=(p0[2]-c.eye[2])/d[2];if(s<=0)return;const h=v3.a(c.eye,v3.m(d,s));p=[clamp(h[0],1-1.6*zf,1+1.6*zf),clamp(h[1],.5-1.1*zf,.5+1.1*zf),p0[2]]}
   G[q.i][q.j]=p.map(v=>+v.toFixed(4));q.p=G[q.i][q.j];draw()});
 const end=()=>{if(drag){drag=null;draw3()}};$('sc').addEventListener('pointerup',end);$('sc').addEventListener('pointercancel',end);
-$('sc').addEventListener('wheel',e=>{e.preventDefault();S.cam.dist=clamp(S.cam.dist*Math.exp(e.deltaY*.001),1.6,7);drawUI();draw3()},{passive:false});
+$('sc').addEventListener('wheel',e=>{e.preventDefault();S.cam.dist=clamp(S.cam.dist*Math.exp(e.deltaY*.001),1.6,DMAX);drawUI();zShow();draw3()},{passive:false});
 $('md').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===S.mode)return;save();S.mode=b.dataset.m;draw()});
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;save();S.lv=b.dataset.v;draw()});
 // A new degree loads that degree's starting layout (Undo brings the old one back). G3 needs degree 3 or more.
