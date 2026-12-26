@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=4">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 :root{--up:#3a6ee8;--lo:#d9720b}
 @media (prefers-color-scheme:dark){:root{--up:#7da2ff;--lo:#ffa64d}}
@@ -206,7 +206,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=5"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{knots,spanD,coxDeBoor,fmt,plane,grid,nearest,grabRadius}=SplineCore;
@@ -303,7 +303,8 @@ const enforce=()=>{if(!S.jn)return;const A=S.P[0],B=S.P[1],D=hyp(...A[1]),b=hyp(
 
 /* ---------- main picture ---------- */
 const region=()=>{const f=Math.max(1,S.T/12,.8+S.m/12);if(S.view==='nose')return{x0:-.04*f,x1:.26*f,y0:-.075*f,y1:.075*f};if(S.view==='tail')return{x0:.8,x1:1.04,y0:-.06,y1:.06};return{x0:-.05,x1:1.05,y0:-.25,y1:.25}};
-const cm=()=>{const m=plane($('cv'),region()),x0=m.WX(m.R.x0),y1=m.WY(m.R.y1);return{...m,wx:px=>m.R.x0+(px-x0)/m.u,wy:py=>m.R.y1-(py-y1)/m.u}};
+const ZM=SplineCore.zoomer($('cv'),()=>draw());
+const cm=()=>{const m=plane($('cv'),region(),ZM.z),x0=m.WX(m.R.x0),y1=m.WY(m.R.y1);return{...m,wx:px=>m.R.x0+(px-x0)/m.u,wy:py=>m.R.y1-(py-y1)/m.u}};
 const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
 let lit=[new Set(),new Set()];
 const sbT=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
@@ -312,7 +313,7 @@ const drawC=()=>{const sv=$('cv'),m=cm(),X=m.WX,Y=m.WY,vis=q=>{const x=X(q[0]),y
   if(S.show.exact)h+=`<path class="af" d="${dP(EX[0].q,X,Y)}${dP(EX[1].q.slice().reverse(),X,Y).replace('M','L')}Z"/>`+EX.map(e=>`<path class="ex0" d="${dP(e.q,X,Y)}"/>`).join('');
   if(S.show.camber)h+=`<path class="cam" d="${dP(Array.from({length:101},(_,i)=>[i/100,F.yc(i/100)]),X,Y)}"/>`;
   if(S.show.comb){const sm=C.map((c,sd)=>c.sp.flatMap(s=>Array.from({length:25},(_,i)=>{const u=i/24,x=ev(s.X1,u),y=ev(s.Y1,u),v=hyp(x,y)||1,g=sd?1:-1;return{q:[ev(s.X,u),ev(s.Y,u)],n:[y/v*g,-x/v*g],k:curv(sd,s,u)}})));
-    let mx=0;sm.flat().forEach(o=>{if(vis(o.q))mx=Math.max(mx,Math.abs(o.k))});const sc=mx?.13*(m.R.y1-m.R.y0)*(S.view==='all'?.8:1.5)/mx:0;
+    let mx=0;sm.flat().forEach(o=>{if(vis(o.q))mx=Math.max(mx,Math.abs(o.k))});const sc=mx?.13*(m.R.y1-m.R.y0)/ZM.z*(S.view==='all'?.8:1.5)/mx:0;
     sm.forEach((a,sd)=>{const tip=a.map(o=>[o.q[0]+o.n[0]*o.k*sc,o.q[1]+o.n[1]*o.k*sc]);h+=a.map((o,i)=>`<line class="cb" stroke="${COL[sd]}" x1="${X(o.q[0]).toFixed(1)}" y1="${Y(o.q[1]).toFixed(1)}" x2="${X(tip[i][0]).toFixed(1)}" y2="${Y(tip[i][1]).toFixed(1)}"/>`).join('')+`<path class="cbo" stroke="${COL[sd]}" d="${dP(tip,X,Y)}"/>`})}
   if(S.te==='open'||hyp(C[0].P.at(-1)[0]-C[1].P.at(-1)[0],C[0].P.at(-1)[1]-C[1].P.at(-1)[1])>1e-6){const a=C[0].P.at(-1),b=C[1].P.at(-1);h+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--ink)" stroke-width="2"/>`}
   C.forEach((c,sd)=>{c.sp.forEach((s,q)=>{h+=`<path class="cu${lit[sd].has(q)?' on':''}" stroke="${COL[sd]}" d="${dP(Array.from({length:33},(_,i)=>[ev(s.X,i/32),ev(s.Y,i/32)]),X,Y)}"/>`});
@@ -429,7 +430,7 @@ $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=l
 $('cv').addEventListener('pointermove',e=>{const[px,py]=loc(e);if(!drag){$('cv').style.cursor=hit(px,py,16)?'grab':'default';return}
   if(!drag.saved){save();drag.saved=true}
   const m=cm();let q=[m.wx(px+drag.ox),m.wy(py+drag.oy)];if(S.snap)q=q.map(v=>+(Math.round(v/.005)*.005).toFixed(3));
-  q=[Math.max(-.1,Math.min(1.1,q[0])),Math.max(-.4,Math.min(.4,q[1]))];movePt(drag.sd,drag.i,q);S.ed=true;dirty=true;
+  q=[Math.max(Math.min(-.1,m.R.x0),Math.min(Math.max(1.1,m.R.x1),q[0])),Math.max(Math.min(-.4,m.R.y0),Math.min(Math.max(.4,m.R.y1),q[1]))];movePt(drag.sd,drag.i,q);S.ed=true;dirty=true;
   lit=[0,1].map(sd=>{const s=new Set();S.P[sd].forEach((q,i)=>{const o=drag.base[sd][i];if(hyp(q[0]-o[0],q[1]-o[1])>1e-7)for(let j=Math.max(0,i-S.k);j<=Math.min(i,S.P[sd].length-1-S.k);j++)s.add(j)});return s});draw()});
 const drop=()=>{if(!drag)return;drag=null;lit=[new Set(),new Set()];draw()};
 $('cv').addEventListener('pointerup',drop);$('cv').addEventListener('pointercancel',drop);
