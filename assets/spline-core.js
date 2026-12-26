@@ -107,23 +107,55 @@
 
   /* Cartesian plane. R = {x0, x1, y0, y1} is a rectangle of the x-y plane drawn at one scale (square grid cells)
      inside an SVG. Points are stored normalized: nx from 0 to 1 left to right, ny from 0 to 1 top to bottom.
-     X, Y map normalized points to pixels; WX, WY map plane coordinates; ix, iy invert X, Y; toW gives plane coordinates. */
-  const plane = (sv, R) => {
+     X, Y map normalized points to pixels; WX, WY map plane coordinates; ix, iy invert X, Y; toW gives plane coordinates.
+     z is how many times larger than R0 the visible rectangle R is (zooming out, about the centre); normalized
+     coordinates always refer to R0, so points beyond it run below 0 or above 1. */
+  const ZMAX = 4;
+  const plane = (sv, R0, z = 1) => {
+    const X0 = R0.x1 - R0.x0, Y0 = R0.y1 - R0.y0, ex = X0 * (z - 1) / 2, ey = Y0 * (z - 1) / 2;
+    const R = { x0: R0.x0 - ex, x1: R0.x1 + ex, y0: R0.y0 - ey, y1: R0.y1 + ey };
+    const lim = (q, k) => q.map(v => Math.max(.5 - k / 2, Math.min(.5 + k / 2, v)));
     const W = sv.clientWidth, H = sv.clientHeight, L = 40, Rt = 18, T = 22, B = 34, XR = R.x1 - R.x0, YR = R.y1 - R.y0;
     const u = Math.max(1, Math.min((W - L - Rt) / XR, (H - T - B) / YR));
     const ox = L + ((W - L - Rt) - u * XR) / 2, oy = T + ((H - T - B) - u * YR) / 2;
-    return { W, H, u, R, X: nx => ox + nx * XR * u, Y: ny => oy + ny * YR * u,
-      ix: px => (px - ox) / (XR * u), iy: py => (py - oy) / (YR * u),
-      WX: x => ox + (x - R.x0) * u, WY: y => oy + (R.y1 - y) * u,
-      toW: q => [R.x0 + q[0] * XR, R.y1 - q[1] * YR],
+    const WX = x => ox + (x - R.x0) * u, WY = y => oy + (R.y1 - y) * u, bx = WX(R0.x0), by = WY(R0.y1);
+    return { W, H, u, R, X: nx => bx + nx * X0 * u, Y: ny => by + ny * Y0 * u,
+      ix: px => (px - bx) / (X0 * u), iy: py => (py - by) / (Y0 * u), WX, WY,
+      toW: q => [R0.x0 + q[0] * X0, R0.y1 - q[1] * Y0],
+      /* Keep a normalized point inside the visible rectangle. */
+      lim: q => lim(q, z),
       /* Snap a normalized point to the nearest multiple of st in plane coordinates. */
-      snap: (q, st) => { const x = Math.round((R.x0 + q[0] * XR) / st) * st, y = Math.round((R.y1 - q[1] * YR) / st) * st;
-        return [Math.max(0, Math.min(1, +((x - R.x0) / XR).toFixed(6))), Math.max(0, Math.min(1, +((R.y1 - y) / YR).toFixed(6)))]; } };
+      snap: (q, st) => { const x = Math.round((R0.x0 + q[0] * X0) / st) * st, y = Math.round((R0.y1 - q[1] * Y0) / st) * st;
+        return lim([+((x - R0.x0) / X0).toFixed(6), +((R0.y1 - y) / Y0).toFixed(6)], ZMAX); } };
+  };
+  /* Zoom buttons (minus, percentage, plus) in the control row under a picture. o = {out, in, reset, label, atMin, atMax};
+     returns a function that refreshes the percentage and the disabled buttons. */
+  const zoomBar = (sv, o) => {
+    let row = sv.nextElementSibling;
+    if (!row || !row.classList.contains('tr')) { row = document.createElement('div'); row.className = 'tr'; sv.after(row); }
+    const b = document.createElement('div'); b.className = 'zoombar'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Zoom');
+    b.innerHTML = '<span class="hint">Zoom</span><button type="button" aria-label="Zoom out" title="Zoom out">\u2212</button><button type="button" class="zl" title="Back to 100%"></button><button type="button" aria-label="Zoom in" title="Zoom in">+</button>';
+    row.append(b);
+    const [m, l, p] = b.querySelectorAll('button');
+    const show = () => { l.textContent = o.label(); l.setAttribute('aria-label', 'Zoom ' + o.label() + ', back to 100%'); m.disabled = o.atMin(); p.disabled = o.atMax(); };
+    m.addEventListener('click', () => { o.out(); show(); }); p.addEventListener('click', () => { o.in(); show(); }); l.addEventListener('click', () => { o.reset(); show(); });
+    show(); return show;
+  };
+  /* Zoom state for a plane: .z is the factor to pass to plane(). fit(pts) zooms out just far enough to show every
+     normalized point; it never zooms in and does not redraw. */
+  const zoomer = (sv, redraw) => {
+    const Z = [1, 1.5, 2, 3, ZMAX]; let i = 0, show = null;
+    const go = k => { i = Math.max(0, Math.min(Z.length - 1, k)); redraw(); };
+    show = zoomBar(sv, { out: () => go(i + 1), in: () => go(i - 1), reset: () => go(0), label: () => Math.round(100 / Z[i]) + '%', atMin: () => i === Z.length - 1, atMax: () => i === 0 });
+    return { get z() { return Z[i]; },
+      fit: pts => { const need = Math.max(0, ...pts.flat().map(v => Math.abs(v - .5) * 2)); while (i < Z.length - 1 && Z[i] < need - 1e-6) i++; show(); } };
   };
   /* Grid for a plane: lines every step / 2, darker every step, axes with arrows (through the origin when it is inside),
      and numbers every step (every 2 steps when the cells are small). id names the arrow marker; it must be unique on the page. */
   const grid = (m, id, step = 1) => {
-    const { WX, WY, R, u } = m, hs = step / 2, e = 1e-9, num = v => String(+v.toFixed(6)).replace('-', '\u2212');
+    const { WX, WY, R, u } = m;
+    while (u * step < 20) step *= Math.round(step / 10 ** Math.floor(Math.log10(step) + 1e-9)) === 2 ? 2.5 : 2; // 1, 2, 5, 10 when zoomed out
+    const hs = step / 2, e = 1e-9, num = v => String(+v.toFixed(6)).replace('-', '\u2212');
     const ax = R.x0 <= 0 && R.x1 >= 0 ? 0 : R.x0, ay = R.y0 <= 0 && R.y1 >= 0 ? 0 : R.y0;
     let h = `<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="gah"/></marker></defs>`;
     for (let q = Math.ceil(R.x0 / hs - e); q * hs <= R.x1 + e; q++) h += `<line class="${q % 2 ? 'gmn' : 'gmj'}" x1="${WX(q * hs)}" x2="${WX(q * hs)}" y1="${WY(R.y0)}" y2="${WY(R.y1)}"/>`;
@@ -157,5 +189,5 @@
     return v => { const s = JSON.stringify(v); if (s === last) return; last = s; ts = Math.max(Date.now(), ts + 1); const m = { ts, v }; keep(m); if (ch) ch.postMessage(m); };
   };
 
-  window.SplineCore = { knots, span, spanD, coxDeBoor, bernstein, binom, deCasteljau, bezierPoint, split, elevate, hull, PALETTE, fmt, f3, layout, grabRadius, nearest, plane, grid, share };
+  window.SplineCore = { knots, span, spanD, coxDeBoor, bernstein, binom, deCasteljau, bezierPoint, split, elevate, hull, PALETTE, fmt, f3, layout, grabRadius, nearest, plane, grid, zoomBar, zoomer, share };
 })();

@@ -168,3 +168,8 @@ a.sim:hover{border-color:var(--acc)}
 .gah{fill:var(--mute)}
 .gtx{font:12px "Red Hat Text",system-ui,sans-serif;fill:var(--mute)}
 .gnm{font:italic 700 15px "Red Hat Text",system-ui,sans-serif;fill:var(--mute)}
+/* Zoom buttons under a picture (SplineCore.zoomBar) */
+.zoombar{display:flex;align-items:center;gap:6px;margin-left:auto}
+.zoombar .hint{margin:0 4px 0 0}
+.zoombar button{padding:0 12px}
+.zoombar .zl{min-width:68px}
