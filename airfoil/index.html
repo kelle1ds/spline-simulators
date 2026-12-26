@@ -36,6 +36,14 @@
 .sl{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;gap:4px 12px;align-items:center;font-size:15px}
 .sl input{min-width:0}
 .sl output{font:500 14px "Red Hat Mono",monospace;text-align:right}
+.rs{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.rs h3{margin:0 0 10px}
+.chd{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px 14px;align-items:center;margin-bottom:10px}
+.chd input,.chd select{min-width:0}
+.chd input[type=number],.chd select{font:500 15px "Red Hat Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;height:42px}
+.chd input[type=number]{width:7.5em;text-align:right}
+.rs .terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.dm{stroke:var(--mute);stroke-width:1.2;fill:none}
 .af{fill:var(--mute);opacity:.13}
 .ex0{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 4}
 .cam{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:1 5;stroke-linecap:round}
@@ -68,7 +76,7 @@
 .leg2{display:flex;flex-wrap:wrap;gap:4px 18px}
 .leg2 b::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
 @media(min-width:1000px){.st2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.peq .card{padding:16px 16px 18px}.ux{grid-template-columns:minmax(0,1fr)}.ux>span:not(.nm){overflow-x:auto}.ux .nm:empty{display:none}#cv{height:auto;aspect-ratio:1.6}}
+@media(max-width:700px){.rs .terms{grid-template-columns:minmax(0,1fr)}.chd{grid-template-columns:minmax(0,1fr) auto auto}.chd input[type=range]{grid-column:1/-1;grid-row:2}.peq .card{padding:16px 16px 18px}.ux{grid-template-columns:minmax(0,1fr)}.ux>span:not(.nm){overflow-x:auto}.ux .nm:empty{display:none}#cv{height:auto;aspect-ratio:1.6}}
 </style>
 </head>
 <body>
@@ -97,7 +105,12 @@
     <svg id="cv" aria-label="The airfoil, its two B-splines and their control points"></svg>
     <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="300"><output id="to">t = 0.3</output></div>
     <p class="hint leg2"><b class="u">Upper profile, points P<sub>i</sub></b><b class="l">Lower profile, points Q<sub>i</sub></b></p>
-    <p class="hint">Drag any point except the nose, which stays at the origin. Only the thick spans change while you drag. Use the Nose view to reach the points that sit close together there. Lengths are fractions of the chord, the straight line from nose to trailing edge.</p>
+    <p class="hint">Drag any point except the nose, which stays at the origin. Only the thick spans change while you drag. Use the Nose view to reach the points that sit close together there. The grid shows real lengths in <span id="gu"></span> and rescales with the chord, the straight line from nose to trailing edge.</p>
+    <div class="rs"><h3>Real size</h3>
+      <div class="chd"><label for="ch">Chord length</label><input id="ch" type="range" min="0" max="1000" step="1" aria-label="Chord length slider"><input id="cn" type="number" min="0" step="any" inputmode="decimal" aria-label="Chord length value"><select id="cu" aria-label="Unit of length"><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select></div>
+      <div class="terms" id="rz"></div>
+      <p class="hint" style="margin:8px 0 0">The chord sets the size. Camber and thickness are percentages of it, so they grow and shrink with it. The control points, the download and the equations below use this chord length and unit.</p>
+    </div>
   </div>
   <div class="side">
     <h3 id="nm">NACA 2412</h3>
@@ -110,7 +123,7 @@
     <hr>
     <h3 id="fh">How close is the fit?</h3>
     <div class="terms" id="fi"></div>
-    <h3>At the nose</h3>
+    <h3>At the nose, for a chord of 1</h3>
     <div class="terms" id="no"></div>
     <p class="hint" id="nt" style="margin:0"></p>
   </div>
@@ -127,7 +140,7 @@
     <div class="card"><h3>The NACA 4-digit formula</h3><div id="nq"></div></div>
     <div class="card"><h3>Control points and knot vectors</h3><div class="st2" id="tb"></div></div>
     <div class="card"><h3>Equations of the two profiles</h3>
-      <p>Each span has its own parameter τ that runs from 0 to 1. The equations are multiplied out, so they can go straight into a CAD equation curve. The Copy buttons use a plain t in place of τ. Values are in chords: multiply them by the chord length you need.</p>
+      <p>Each span has its own parameter τ that runs from 0 to 1. The equations are multiplied out, so they can go straight into a CAD equation curve. The Copy buttons use a plain t in place of τ. Values are in <span id="eu"></span>.</p>
       <div class="row"><button id="qa" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="false">Show basis functions</button></div>
       <div class="st2" id="eq" style="margin-top:14px"></div>
     </div>
@@ -142,7 +155,7 @@
       <h3>Read the number</h3>
       <p><b>Set up:</b> NACA 2412. The wing has a chord of 2 m.</p>
       <p><b>Ask:</b> How large is the maximum camber, where is it, and how thick is the wing?</p>
-      <details><summary>Answer</summary><p>The first digit is the camber: 2% of 2 m = 40 mm. The second is its position in tenths of the chord: 0.4 × 2 m = 0.8 m from the nose. The last two are the thickness: 12% of 2 m = 240 mm.</p></details>
+      <details><summary>Answer</summary><p>The first digit is the camber: 2% of 2 m = 40 mm. The second is its position in tenths of the chord: 0.4 × 2 m = 0.8 m from the nose. The last two are the thickness: 12% of 2 m = 240 mm. Set the chord length to 2 m under the picture to check.</p></details>
     </article>
     <article>
       <h3>Where should the points go?</h3>
@@ -183,8 +196,8 @@
     <article>
       <h3>Take it into CAD</h3>
       <p><b>Set up:</b> Any airfoil you like, with a chord length of your choice.</p>
-      <p><b>Ask:</b> Download the control points, take them into your CAD system with the knot vectors shown on this page, and make one degree-3 curve for each profile. How can you check that they match this page?</p>
-      <details><summary>Answer</summary><p>Multiply the points by the chord length first. Then compare the knot vector, a few points at the knots, and the curvature comb at the nose. If your CAD system does not accept knots, use the equations: one curve per span, with t from 0 to 1.</p></details>
+      <p><b>Ask:</b> Set the chord length and unit under the picture. Download the control points, take them into your CAD system with the knot vectors shown on this page, and make one degree-3 curve for each profile. How can you check that they match this page?</p>
+      <details><summary>Answer</summary><p>Check first that your CAD file uses the same unit as this page. Then compare the knot vector, a few points at the knots, and the curvature comb at the nose. If your CAD system does not accept knots, use the equations: one curve per span, with t from 0 to 1.</p></details>
     </article>
   </div>
 </div></section>
@@ -212,14 +225,26 @@
 const{knots,spanD,coxDeBoor,fmt,plane,grid,nearest,grabRadius}=SplineCore;
 const $=id=>document.getElementById(id),PI=Math.PI,hyp=Math.hypot;
 const COL=['var(--up)','var(--lo)'],CL=['u','l'],PT=['P','Q'],NAME=['Upper','Lower'];
-const DEF={m:2,p:40,T:12,k:3,n:[8,8],sp:'nose',jn:2,te:'open'};
+const DEF={m:2,p:40,T:12,k:3,n:[8,8],sp:'nose',jn:2,te:'open',c:1000,u:'mm'};
 const S={...structuredClone(DEF),P:null,ed:false,f:.3,view:'all',show:{exact:true,camber:false,pts:true,comb:false},snap:false,all:false,basis:false};
 const HI=[];
-const save=()=>{HI.push(JSON.stringify({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed}));if(HI.length>80)HI.shift()};
+const save=()=>{HI.push(JSON.stringify({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed,c:S.c,u:S.u}));if(HI.length>80)HI.shift()};
 const sb=s=>`<sub>${s}</sub>`;
 const nz=(v,d)=>{const s=v.toFixed(d).replace(/\.?0+$/,'');return s==='-0'||s===''?'0':s};
 const mn=s=>String(s).replace(/-/g,'−');
 const pc=v=>(v*100).toFixed(3)+'%';
+/* ---------- real size ----------
+   The chord S.c is kept in mm. The shape itself is worked out for a chord of 1 and only scaled for display. */
+const UN={mm:1,cm:10,m:1000,in:25.4,ft:304.8},CMIN=20,CMAX=10000;
+const chord=()=>S.c/UN[S.u];
+const cdec=()=>Math.max(0,Math.min(9,6-Math.floor(Math.log10(chord())+1e-9))); // decimals that keep a millionth of the chord
+const V=v=>nz(Math.abs(v),cdec());
+const len=v=>{const a=Math.abs(v*chord());return mn(a&&a<1e-3?(v*chord()).toPrecision(2):nz(v*chord(),a>=100?1:a>=10?2:a>=1?3:4))+' '+S.u};
+// 1, 2, 5, 10, ...: the largest such number up to v, or with up the smallest one from v
+const nice=(v,up)=>{const p=10**Math.floor(Math.log10(v)+1e-9),a=[1,2,5,10].map(q=>q*p);return up?a.find(q=>q>=v*(1-1e-9)):a.filter(q=>q<=v*(1+1e-9)).pop()};
+// the same picture measured in the chosen unit, for the grid
+const real=m=>{const c=chord(),R=m.R;return{...m,u:m.u/c,WX:x=>m.WX(x/c),WY:y=>m.WY(y/c),R:{x0:R.x0*c,x1:R.x1*c,y0:R.y0*c,y1:R.y1*c}}};
+const chTxt=()=>nz(chord(),4)+' '+S.u;
 
 /* ---------- the true NACA profile ----------
    s = √x keeps everything smooth at the nose: the thickness becomes a polynomial in s. */
@@ -309,13 +334,14 @@ const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixe
 let lit=[new Set(),new Set()];
 const sbT=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
 const drawC=()=>{const sv=$('cv'),m=cm(),X=m.WX,Y=m.WY,vis=q=>{const x=X(q[0]),y=Y(q[1]);return x>-5&&x<m.W+5&&y>-5&&y<m.H+5};
-  let h=grid(m,'gcv',S.view==='all'?.1:.05);
+  const rm=real(m);let h=grid(rm,'gcv',nice(46/rm.u,true));
   if(S.show.exact)h+=`<path class="af" d="${dP(EX[0].q,X,Y)}${dP(EX[1].q.slice().reverse(),X,Y).replace('M','L')}Z"/>`+EX.map(e=>`<path class="ex0" d="${dP(e.q,X,Y)}"/>`).join('');
   if(S.show.camber)h+=`<path class="cam" d="${dP(Array.from({length:101},(_,i)=>[i/100,F.yc(i/100)]),X,Y)}"/>`;
   if(S.show.comb){const sm=C.map((c,sd)=>c.sp.flatMap(s=>Array.from({length:25},(_,i)=>{const u=i/24,x=ev(s.X1,u),y=ev(s.Y1,u),v=hyp(x,y)||1,g=sd?1:-1;return{q:[ev(s.X,u),ev(s.Y,u)],n:[y/v*g,-x/v*g],k:curv(sd,s,u)}})));
     let mx=0;sm.flat().forEach(o=>{if(vis(o.q))mx=Math.max(mx,Math.abs(o.k))});const sc=mx?.39*(S.view==='tail'?.12:(m.R.y1-m.R.y0)/ZM.z)*(S.view==='all'?.8:1.5)/mx:0;
     sm.forEach((a,sd)=>{const tip=a.map(o=>[o.q[0]+o.n[0]*o.k*sc,o.q[1]+o.n[1]*o.k*sc]);h+=a.map((o,i)=>`<line class="cb" stroke="${COL[sd]}" x1="${X(o.q[0]).toFixed(1)}" y1="${Y(o.q[1]).toFixed(1)}" x2="${X(tip[i][0]).toFixed(1)}" y2="${Y(tip[i][1]).toFixed(1)}"/>`).join('')+`<path class="cbo" stroke="${COL[sd]}" d="${dP(tip,X,Y)}"/>`})}
   if(S.te==='open'||hyp(C[0].P.at(-1)[0]-C[1].P.at(-1)[0],C[0].P.at(-1)[1]-C[1].P.at(-1)[1])>1e-6){const a=C[0].P.at(-1),b=C[1].P.at(-1);h+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--ink)" stroke-width="2"/>`}
+  if(S.view==='all'){const y=Y(-.215),a=X(0),b=X(1);h+=`<path class="dm" d="M${a} ${y-6}V${y+6}M${b} ${y-6}V${y+6}M${a} ${y}H${b}"/><text class="lbl" x="${(a+b)/2}" y="${y+17}" text-anchor="middle" style="fill:var(--mute)">chord ${chTxt()}</text>`}
   C.forEach((c,sd)=>{c.sp.forEach((s,q)=>{h+=`<path class="cu${lit[sd].has(q)?' on':''}" stroke="${COL[sd]}" d="${dP(Array.from({length:33},(_,i)=>[ev(s.X,i/32),ev(s.Y,i/32)]),X,Y)}"/>`});
     c.sp.slice(1).forEach(s=>{h+=`<circle class="kd" cx="${X(s.X[0])}" cy="${Y(s.Y[0])}" r="3.5"/>`})});
   if(S.show.pts){C.forEach((c,sd)=>{h+=`<path class="pg" stroke="${COL[sd]}" d="${dP(c.P,X,Y)}"/>`});
@@ -339,7 +365,9 @@ const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
 const drawS=()=>{$('nm').textContent=S.ed?`Edited from ${F.name}`:F.name;
   $('nd').innerHTML=S.m?`${F.name}: ${S.m}% camber at ${S.p}% of the chord, and ${S.T}% thickness.`:`${F.name}: no camber, so the airfoil is symmetric and the position has no effect. Thickness ${S.T}%.`;
   $('fh').textContent=S.ed?`How far is it from ${F.name}?`:'How close is the fit?';
-  $('fi').innerHTML=[0,1].map(sd=>row(`<span class="${CL[sd]}">${NAME[sd]}</span>: largest distance, at x = ${C[sd].mxx.toFixed(2)}`,pc(C[sd].mx))).join('')+`<div><span>For a 1 m chord</span><b>${(Math.max(C[0].mx,C[1].mx)*1000).toFixed(2)} mm</b></div>`;
+  $('fi').innerHTML=[0,1].map(sd=>row(`<span class="${CL[sd]}">${NAME[sd]}</span>: largest distance, at x = ${len(+C[sd].mxx.toFixed(2))}`,pc(C[sd].mx))).join('')+row(`With a chord of ${chTxt()}`,len(Math.max(C[0].mx,C[1].mx)));
+  $('rz').innerHTML=row('Greatest thickness',len(F.T))+row('Greatest camber',S.m?len(F.m):'none')+row('Camber position, from the nose',S.m?len(F.p):'–')+row('Nose radius',len(1/F.k0))+row('Trailing edge gap',S.te==='open'?len(2*F.yt(1)):'closed')+(S.ed?row('These sizes are for',F.name+', before editing'):'');
+  $('gu').textContent=S.u;$('eu').textContent=`${S.u}, for a chord of ${chTxt()}`;
   const a=noseA(),k=[noseK(0),noseK(1)],r=v=>Math.abs(v)<1e-6?'flat':mn((1/v).toFixed(4));
   $('no').innerHTML=row('Corner between the profiles',(a<.005?0:a).toFixed(2)+'°')+[0,1].map(sd=>row(`<span class="${CL[sd]}">${NAME[sd]}</span> radius of curvature`,r(k[sd]))).join('')+row('True NACA nose radius',(1/F.k0).toFixed(4));
   const same=Math.abs(k[0]-k[1])<=1e-4*Math.max(Math.abs(k[0]),Math.abs(k[1]));
@@ -350,7 +378,7 @@ const COP=[]; // text for each copy button: [plain, html]
 const cpb=(lab,aria,plain,html)=>{COP.push([plain,html||plain.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
 const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 const V6=v=>nz(Math.abs(v),6);
-const polyS=(c,rich)=>{let h='';c.forEach((v,q)=>{const a=V6(v);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=rich==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${rich==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return rich==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
+const polyS=(c,rich)=>{let h='';c.forEach((v,q)=>{const a=V(v);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=rich==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${rich==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return rich==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
 const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
 const basS=(c,mode)=>{const d=comD(c),D=d||1;let h='';for(let q=c.length-1;q>=0;q--){const v=c[q]*D,a=V6(v);if(a==='0')continue;const s=v<0,co=q&&a==='1'?'':a;h+=h?(s?' − ':' + '):s?'−':'';
     h+=mode==='p'?co+(q?(co?'*':'')+'t'+(q>1?'^'+q:''):''):co+(q?`τ${q>1?`<sup>${q}</sup>`:''}`:'')}
@@ -373,23 +401,23 @@ const drawN=()=>{const f=F,x=sOf(0,S.f)**2,x2=sOf(1,S.f)**2,n5=v=>mn(nz(v,5)),de
     <p class="hint" style="margin:0">${S.sp==='nose'?'The points are matched with x = t², so half of the parameter range covers the first quarter of the chord.':`The points are matched by length along each profile, so x at this t is ${n5(x)} on the upper profile and ${n5(x2)} on the lower one.`} The thickness formula contains √x, so its slope is vertical at the nose. A curve written as y = f(x) cannot handle that, but a parametric curve can.</p>
     ${S.te==='open'?`<p class="hint">With the original coefficient 0.1015 the trailing edge stays open by ${pc(2*f.yt(1))} of the chord. A short straight line closes it.</p>`:'<p class="hint">Changing the last coefficient from 0.1015 to 0.1036 brings the trailing edge to a point. It is a common change, not part of the original definition.</p>'}
   </div></div>`};
-const drawT=()=>{$('tb').innerHTML=C.map((c,sd)=>`<div><h4 class="${CL[sd]}">${NAME[sd]} profile: degree ${S.k}, ${c.P.length} points, ${c.sp.length} span${c.sp.length>1?'s':''}</h4>
-  <div class="terms">${c.P.map((q,i)=>row(`<span class="${CL[sd]}">${PT[sd]}${sb(i)}</span>`,`(${mn(q[0].toFixed(6))}, ${mn(q[1].toFixed(6))})`)).join('')}</div>
+const drawT=()=>{$('tb').innerHTML=C.map((c,sd)=>`<div><h4 class="${CL[sd]}">${NAME[sd]} profile: degree ${S.k}, ${c.P.length} points, ${c.sp.length} span${c.sp.length>1?'s':''}, in ${S.u}</h4>
+  <div class="terms">${c.P.map((q,i)=>row(`<span class="${CL[sd]}">${PT[sd]}${sb(i)}</span>`,`(${q.map(v=>mn((v*chord()).toFixed(cdec()))).join(', ')})`)).join('')}</div>
   <p class="kvv">U = [ ${c.U.map(v=>nz(v,4)).join(', ')} ]</p>
   <div class="row"><button data-dl="${sd}" aria-label="Download the control points of the ${NAME[sd].toLowerCase()} profile as a CSV file">Download points</button></div></div>`).join('')};
-// one CSV file per profile: point name, x and y in chords
-const ptsCsv=sd=>'point,x,y\r\n'+C[sd].P.map((q,i)=>`${PT[sd]}${i},${q.map(v=>+v.toFixed(6)+0).join(',')}`).join('\r\n')+'\r\n';
-const ptsName=sd=>`${F.name.toLowerCase().replace(/\s+/g,'')}${S.ed?'-edited':''}-${NAME[sd].toLowerCase()}-points.csv`;
+// one CSV file per profile: point name, x and y at the chosen chord length
+const ptsCsv=sd=>`point,x (${S.u}),y (${S.u})\r\n`+C[sd].P.map((q,i)=>`${PT[sd]}${i},${q.map(v=>nz(v*chord(),cdec())).join(',')}`).join('\r\n')+'\r\n';
+const ptsName=sd=>`${F.name.toLowerCase().replace(/\s+/g,'')}${S.ed?'-edited':''}-chord-${chTxt().replace(' ','')}-${NAME[sd].toLowerCase()}-points.csv`;
 $('tb').addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-dl]'))play()}); // pause, so a redraw can't swallow the click
 $('tb').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const sd=+b.dataset.dl,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ptsCsv(sd)],{type:'text/csv'}));a.download=ptsName(sd);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
 const drawE=()=>{$('qa').setAttribute('aria-pressed',S.all);$('qb').setAttribute('aria-pressed',S.basis);
   $('eq').innerHTML=C.map((c,sd)=>{const cur=spOf(sd,S.f);return `<div><h4 class="${CL[sd]}">${NAME[sd]} profile</h4>`+c.sp.map((s,q)=>{if(!S.all&&s!==cur)return '';const k=S.k,who=`${NAME[sd].toLowerCase()} profile, span ${q+1}`;
       let h=`<div class="pc${s===cur?' on':''}"><h4 style="margin-top:0">Span ${q+1} of ${c.sp.length}: t from ${nz(s.a,4)} to ${nz(s.a+s.w,4)}</h4>`;
-      ['x','y'].forEach((a,z)=>{const K=z?s.Y:s.X;
+      ['x','y'].forEach((a,z)=>{const K=(z?s.Y:s.X).map(v=>v*chord()),pv=i=>c.P[i][z]*chord();
         if(!S.basis){h+=`<div class="eqb"><p class="eq">${a}(τ) = ${polyS(K)}</p>${cpb(`Copy ${a}(t)`,`Copy ${a}(t), ${who}`,`${a}(t) = ${polyS(K,'p')}`,`<p>${a}(t) = ${polyS(K,'h')}</p>`)}</div>`;return}
-        const ids=[];for(let i=s.j-k;i<=s.j;i++)ids.push(i);const pl=ids.map(i=>{const v=c.P[i][z];return[v,basS(s.N[i],'p')]});
-        const txt=`${a}(t) = `+pl.map(([v,b],i)=>(i?(v<0?' - ':' + '):v<0?'-':'')+V6(v)+'*'+b).join('');
-        h+=`<div class="ux">${ids.map((i,r)=>`<span class="nm">${r?'':a+'(τ) ='}</span><span>${r?(c.P[i][z]<0&&V6(c.P[i][z])!=='0'?'− ':'+ '):c.P[i][z]<0&&V6(c.P[i][z])!=='0'?'−':''}<b class="${CL[sd]}">${V6(c.P[i][z])}</b> · ${basS(s.N[i])}<small>N${sb(i+','+k)}, ${PT[sd]}${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${a}(t)`,`Copy ${a}(t) with basis functions, ${who}`,txt)}</div>`});
+        const ids=[];for(let i=s.j-k;i<=s.j;i++)ids.push(i);const pl=ids.map(i=>{const v=pv(i);return[v,basS(s.N[i],'p')]});
+        const txt=`${a}(t) = `+pl.map(([v,b],i)=>(i?(v<0?' - ':' + '):v<0?'-':'')+V(v)+'*'+b).join('');
+        h+=`<div class="ux">${ids.map((i,r)=>`<span class="nm">${r?'':a+'(τ) ='}</span><span>${r?(pv(i)<0&&V(pv(i))!=='0'?'− ':'+ '):pv(i)<0&&V(pv(i))!=='0'?'−':''}<b class="${CL[sd]}">${V(pv(i))}</b> · ${basS(s.N[i])}<small>N${sb(i+','+k)}, ${PT[sd]}${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${a}(t)`,`Copy ${a}(t) with basis functions, ${who}`,txt)}</div>`});
       return h+'</div>'}).join('')+'</div>'}).join('')};
 const drawJ=()=>{const U=[C[0].U,C[1].U],k=S.k,R=(lv,a,b,c)=>`<tr${S.jn===lv?' class="on"':''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
   const D=[0,1].map(sd=>hyp(...S.P[sd][1])),E=[0,1].map(sd=>{const P=S.P[sd],e=eOf(sd,[P[1][0]/D[sd],P[1][1]/D[sd]]);return P[2][0]*e[0]+P[2][1]*e[1]}),n5=v=>mn(nz(v,5));
@@ -400,13 +428,14 @@ const drawJ=()=>{const U=[C[0].U,C[1].U],k=S.k,R=(lv,a,b,c)=>`<tr${S.jn===lv?' c
   <div class="st2" style="margin-top:16px"><div><h4>Curvature at the start of a clamped B-spline</h4>
     <p class="eq">κ = <span class="tm">${fr('k − 1','k')} · ${fr(`u${sb('k+1')}`,`u${sb('k+2')}`)} · ${fr('E','D²')}</span></p>
     <p class="hint" style="margin:0">D is the distance from the nose to the next control point. E is how far the third control point lies from the tangent line, measured towards the inside of the airfoil. Only the first three points matter, so the rest of the profile can change freely.</p></div>
-  <div><h4>With this airfoil's numbers</h4>${[0,1].map(sd=>`<p class="eq"><b class="${CL[sd]}">κ</b> = <span class="tm">${fr(k-1,k)} · ${fr(n5(U[sd][k+1]),n5(U[sd][k+2]))} · ${fr(n5(E[sd]),n5(D[sd])+'²')}</span> = ${mn(noseK(sd).toFixed(2))}</p>`).join('')}
+  <div><h4>With this airfoil's numbers, for a chord of 1</h4>${[0,1].map(sd=>`<p class="eq"><b class="${CL[sd]}">κ</b> = <span class="tm">${fr(k-1,k)} · ${fr(n5(U[sd][k+1]),n5(U[sd][k+2]))} · ${fr(n5(E[sd]),n5(D[sd])+'²')}</span> = ${mn(noseK(sd).toFixed(2))}</p>`).join('')}
     <p class="hint" style="margin:0">${['Drag any point freely: nothing on the other profile moves.','Dragging the point next to the nose turns its partner on the other profile, so the line through the nose stays straight.','Dragging either of the two points next to the nose also moves the matching points on the other profile, so the curvatures stay equal.'][S.jn]} See the <a href="../continuity/">Continuity</a> page for more.</p></div></div>`};
 
 /* ---------- controls ---------- */
 const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
 const drawUI=()=>{press('dg',S.k);press('jn',S.jn);press('sp',S.sp);press('te',S.te);press('vw',S.view);document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
   $('nu').value=S.n[0];$('nl').value=S.n[1];$('sm').value=S.m;$('spp').value=S.p;$('st').value=S.T;$('spp').disabled=!S.m;$('smo').textContent=S.m+'%';$('spo').textContent=S.m?S.p+'%':'–';$('sto').textContent=S.T+'%';
+  $('ch').value=Math.round(1000*Math.log(S.c/CMIN)/Math.log(CMAX/CMIN));$('ch').setAttribute('aria-valuetext',chTxt());if(document.activeElement!==$('cn'))$('cn').value=nz(chord(),4);$('cu').value=S.u;
   $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length;$('t').value=Math.round(S.f*1000);$('to').textContent='t = '+fmt(S.f)};
 const draw=()=>{if(dirty)compute();COP.length=0;drawUI();drawC();drawG();drawS();drawN();drawT();drawE();drawJ()};
 ['nu','nl'].forEach((id,sd)=>{$(id).innerHTML=Array.from({length:8},(_,i)=>`<option>${i+5}</option>`).join('');$(id).addEventListener('change',e=>{save();S.n[sd]=+e.target.value;refit();draw()})});
@@ -415,6 +444,13 @@ pick('dg',v=>{save();S.k=+v;refit();draw()});pick('sp',v=>{save();S.sp=v;refit()
 pick('jn',v=>{save();S.jn=+v;if(S.ed){enforce();dirty=true}else refit();draw()});
 pick('vw',v=>{S.view=v;draw()});pick('so',v=>{S.show[v]=!S.show[v];draw()});
 [['sm','m'],['spp','p'],['st','T']].forEach(([id,k])=>{let sv=false;$(id).addEventListener('input',e=>{if(!sv){save();sv=true}S[k]=+e.target.value;refit();draw()});$(id).addEventListener('change',()=>sv=false)});
+// chord slider: equal steps multiply the length, and the result is rounded to two figures in the chosen unit
+{let sv=false;const keep=()=>{if(!sv){save();sv=true}},done=()=>sv=false;
+$('ch').addEventListener('input',e=>{keep();const v=CMIN*(CMAX/CMIN)**(e.target.value/1000)/UN[S.u],p=10**(Math.floor(Math.log10(v))-1);S.c=Math.round(v/p)*p*UN[S.u];draw();e.target.setAttribute('aria-valuetext',chTxt())});
+$('ch').addEventListener('change',done);
+$('cn').addEventListener('input',e=>{const v=+e.target.value*UN[S.u];if(v>=1&&v<=1e5){keep();S.c=v;draw()}});
+$('cn').addEventListener('change',e=>{done();e.target.value=nz(chord(),4)});
+$('cu').addEventListener('change',e=>{save();S.u=e.target.value;$('cn').value=nz(chord(),4);draw()})}
 $('gs').addEventListener('click',()=>{S.snap=!S.snap;draw()});
 $('rl').addEventListener('click',()=>{save();refit();draw()});
 const undo=()=>{if(!HI.length)return;Object.assign(S,JSON.parse(HI.pop()));prepare();dirty=true;draw()};
@@ -434,7 +470,7 @@ const hit=(px,py,r)=>{if(!S.show.pts)return null;const m=cm(),a=[];S.P.forEach((
 $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=loc(e),h=hit(px,py,grabRadius(e));if(!h)return;drag={sd:h[0],i:h[1],ox:h[2]-px,oy:h[3]-py,base:structuredClone(S.P),saved:false};$('cv').setPointerCapture(e.pointerId)});
 $('cv').addEventListener('pointermove',e=>{const[px,py]=loc(e);if(!drag){$('cv').style.cursor=hit(px,py,16)?'grab':'default';return}
   if(!drag.saved){save();drag.saved=true}
-  const m=cm();let q=[m.wx(px+drag.ox),m.wy(py+drag.oy)];if(S.snap)q=q.map(v=>+(Math.round(v/.005)*.005).toFixed(3));
+  const m=cm();let q=[m.wx(px+drag.ox),m.wy(py+drag.oy)];if(S.snap){const c=chord(),st=nice(.005*c);q=q.map(v=>Math.round(v*c/st)*st/c)}
   q=[Math.max(Math.min(-.1,m.R.x0),Math.min(Math.max(1.1,m.R.x1),q[0])),Math.max(Math.min(-.4,m.R.y0),Math.min(Math.max(.4,m.R.y1),q[1]))];movePt(drag.sd,drag.i,q);S.ed=true;dirty=true;
   lit=[0,1].map(sd=>{const s=new Set();S.P[sd].forEach((q,i)=>{const o=drag.base[sd][i];if(hyp(q[0]-o[0],q[1]-o[1])>1e-7)for(let j=Math.max(0,i-S.k);j<=Math.min(i,S.P[sd].length-1-S.k);j++)s.add(j)});return s});draw()});
 const drop=()=>{if(!drag)return;drag=null;lit=[new Set(),new Set()];draw()};
