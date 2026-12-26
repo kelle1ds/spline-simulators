@@ -83,7 +83,7 @@ body[data-ct=bz] .bsO,body:not([data-ct=bz]) .bzO{display:none}
 <body>
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
-  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../airfoil/" aria-current="page">Applications</a></div>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../applications/" aria-current="page">Applications</a></div>
 </div></nav>
 <header class="band"><div class="in">
   <h1>NACA airfoil simulator</h1>
@@ -415,12 +415,12 @@ const drawN=()=>{const f=F,x=sOf(0,S.f)**2,x2=sOf(1,S.f)**2,n5=v=>mn(nz(v,5)),de
 const drawT=()=>{$('tb').innerHTML=C.map((c,sd)=>`<div><h4 class="${CL[sd]}">${NAME[sd]} profile: degree ${S.k}, ${c.P.length} points${S.ct==='bz'?'':`, ${c.sp.length} span${c.sp.length>1?'s':''}`}, in ${S.u}</h4>
   <div class="terms">${c.P.map((q,i)=>row(`<span class="${CL[sd]}">${PT[sd]}${sb(i)}</span>`,`(${q.map(v=>mn((v*chord()).toFixed(cdec()))).join(', ')})`)).join('')}</div>
   ${S.ct==='bz'?'':`<p class="kvv">U = [ ${c.U.map(v=>nz(v,4)).join(', ')} ]</p>`}
-  <div class="row"><button data-dl="${sd}" aria-label="Download the control points of the ${NAME[sd].toLowerCase()} profile as a CSV file">Download points</button></div></div>`).join('')};
-// one CSV file per profile: point name, x and y at the chosen chord length
-const ptsCsv=sd=>`point,x (${S.u}),y (${S.u})\r\n`+C[sd].P.map((q,i)=>`${PT[sd]}${i},${q.map(v=>nz(v*chord(),cdec())).join(',')}`).join('\r\n')+'\r\n';
-const ptsName=sd=>`${F.name.toLowerCase().replace(/\s+/g,'')}${S.ct==='bz'?`-bezier${S.k}`:''}${S.ed?'-edited':''}-chord-${chTxt().replace(' ','')}-${NAME[sd].toLowerCase()}-points.csv`;
+  <div class="row"><button data-dl="${sd}" aria-label="Download the control points of the ${NAME[sd].toLowerCase()} profile as an ASC file">Download points</button></div><p class="hint">ASC file: one point per line as x y z, with z = 0, in ${S.u}.</p></div>`).join('')};
+// one ASC file per profile: x y z on each line at the chosen chord length, z = 0, no heading
+const ptsAsc=sd=>C[sd].P.map(q=>[...q.map(v=>nz(v*chord(),cdec())),'0'].join(' ')).join('\r\n')+'\r\n';
+const ptsName=sd=>`${F.name.toLowerCase().replace(/\s+/g,'')}${S.ct==='bz'?`-bezier${S.k}`:''}${S.ed?'-edited':''}-chord-${chTxt().replace(' ','')}-${NAME[sd].toLowerCase()}-points.asc`;
 $('tb').addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-dl]'))play()}); // pause, so a redraw can't swallow the click
-$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const sd=+b.dataset.dl,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ptsCsv(sd)],{type:'text/csv'}));a.download=ptsName(sd);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
+$('tb').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const sd=+b.dataset.dl,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ptsAsc(sd)],{type:'text/plain'}));a.download=ptsName(sd);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
 const drawE=()=>{$('qa').setAttribute('aria-pressed',S.all);$('qb').setAttribute('aria-pressed',S.basis);
   $('eq').innerHTML=C.map((c,sd)=>{const cur=spOf(sd,S.f);return `<div><h4 class="${CL[sd]}">${NAME[sd]} profile</h4>`+c.sp.map((s,q)=>{if(!S.all&&s!==cur)return '';const k=S.k,one=S.ct==='bz',who=`${NAME[sd].toLowerCase()} profile${one?'':`, span ${q+1}`}`;
       let h=`<div class="pc${s===cur?' on':''}"><h4 style="margin-top:0">${one?`One Bézier curve of degree ${k}`:`Span ${q+1} of ${c.sp.length}: t from ${nz(s.a,4)} to ${nz(s.a+s.w,4)}`}</h4>`;
