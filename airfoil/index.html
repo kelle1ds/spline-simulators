@@ -302,7 +302,7 @@ const movePt=(sd,i,q)=>{const A=S.P[sd],B=S.P[1-sd],n=A.length-1;
 const enforce=()=>{if(!S.jn)return;const A=S.P[0],B=S.P[1],D=hyp(...A[1]),b=hyp(...B[1]);B[1]=[-A[1][0]/D*b,-A[1][1]/D*b];if(S.jn===2)setK(1,getK(0))};
 
 /* ---------- main picture ---------- */
-const region=()=>{const f=Math.max(1,S.T/12,.8+S.m/12);if(S.view==='nose')return{x0:-.04*f,x1:.26*f,y0:-.075*f,y1:.075*f};if(S.view==='tail')return{x0:.8,x1:1.04,y0:-.06,y1:.06};return{x0:-.05,x1:1.05,y0:-.25,y1:.25}};
+const region=()=>{const f=Math.max(1,S.T/12,.8+S.m/12);if(S.view==='nose')return{x0:-.04*f,x1:.26*f,y0:-.075*f,y1:.075*f};if(S.view==='tail')return{x0:.8,x1:1.04,y0:S.show.comb&&S.m<2?-.13:-.06,y1:S.show.comb?.13:.06};return{x0:-.05,x1:1.05,y0:-.25,y1:.25}};
 const ZM=SplineCore.zoomer($('cv'),()=>draw());
 const cm=()=>{const m=plane($('cv'),region(),ZM.z),x0=m.WX(m.R.x0),y1=m.WY(m.R.y1);return{...m,wx:px=>m.R.x0+(px-x0)/m.u,wy:py=>m.R.y1-(py-y1)/m.u}};
 const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
@@ -313,7 +313,7 @@ const drawC=()=>{const sv=$('cv'),m=cm(),X=m.WX,Y=m.WY,vis=q=>{const x=X(q[0]),y
   if(S.show.exact)h+=`<path class="af" d="${dP(EX[0].q,X,Y)}${dP(EX[1].q.slice().reverse(),X,Y).replace('M','L')}Z"/>`+EX.map(e=>`<path class="ex0" d="${dP(e.q,X,Y)}"/>`).join('');
   if(S.show.camber)h+=`<path class="cam" d="${dP(Array.from({length:101},(_,i)=>[i/100,F.yc(i/100)]),X,Y)}"/>`;
   if(S.show.comb){const sm=C.map((c,sd)=>c.sp.flatMap(s=>Array.from({length:25},(_,i)=>{const u=i/24,x=ev(s.X1,u),y=ev(s.Y1,u),v=hyp(x,y)||1,g=sd?1:-1;return{q:[ev(s.X,u),ev(s.Y,u)],n:[y/v*g,-x/v*g],k:curv(sd,s,u)}})));
-    let mx=0;sm.flat().forEach(o=>{if(vis(o.q))mx=Math.max(mx,Math.abs(o.k))});const sc=mx?.13*(m.R.y1-m.R.y0)/ZM.z*(S.view==='all'?.8:1.5)/mx:0;
+    let mx=0;sm.flat().forEach(o=>{if(vis(o.q))mx=Math.max(mx,Math.abs(o.k))});const sc=mx?.39*(S.view==='tail'?.12:(m.R.y1-m.R.y0)/ZM.z)*(S.view==='all'?.8:1.5)/mx:0;
     sm.forEach((a,sd)=>{const tip=a.map(o=>[o.q[0]+o.n[0]*o.k*sc,o.q[1]+o.n[1]*o.k*sc]);h+=a.map((o,i)=>`<line class="cb" stroke="${COL[sd]}" x1="${X(o.q[0]).toFixed(1)}" y1="${Y(o.q[1]).toFixed(1)}" x2="${X(tip[i][0]).toFixed(1)}" y2="${Y(tip[i][1]).toFixed(1)}"/>`).join('')+`<path class="cbo" stroke="${COL[sd]}" d="${dP(tip,X,Y)}"/>`})}
   if(S.te==='open'||hyp(C[0].P.at(-1)[0]-C[1].P.at(-1)[0],C[0].P.at(-1)[1]-C[1].P.at(-1)[1])>1e-6){const a=C[0].P.at(-1),b=C[1].P.at(-1);h+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--ink)" stroke-width="2"/>`}
   C.forEach((c,sd)=>{c.sp.forEach((s,q)=>{h+=`<path class="cu${lit[sd].has(q)?' on':''}" stroke="${COL[sd]}" d="${dP(Array.from({length:33},(_,i)=>[ev(s.X,i/32),ev(s.Y,i/32)]),X,Y)}"/>`});
