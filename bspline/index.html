@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=4">
+<link rel="stylesheet" href="../assets/style.css?v=20">
 <style>
 .peq{display:grid;gap:20px}
 .peq .card{position:static;padding:22px 26px 24px}
@@ -391,7 +391,7 @@
   <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
 </div></footer>
 
-<script src="../assets/spline-core.js?v=5"></script>
+<script src="../assets/spline-core.js?v=6"></script>
 <script>
 {
 const{knots,span,spanD,coxDeBoor:table,fmt,f3,layout}=SplineCore;
@@ -421,7 +421,8 @@ const seqOf=g=>{const r=[];for(let k=0;k<=g.p;k++)for(let i=g.s-k;i<=g.s;i++)if(
 const PD=30;
 /* The canvas is the part of the x-y plane with 0 ≤ x ≤ 10 and 0 ≤ y ≤ 6, drawn with square grid cells. */
 const PLN={x0:0,x1:10,y0:0,y1:6},PXR=PLN.x1-PLN.x0,PYR=PLN.y1-PLN.y0,toW=q=>[PLN.x0+q[0]*PXR,PLN.y1-q[1]*PYR];
-const cvMap=()=>SplineCore.plane($('cv'),PLN);
+const ZM=SplineCore.zoomer($('cv'),()=>draw()); // zoom out: shared by every picture of these points
+const cvMap=()=>SplineCore.plane($('cv'),PLN,ZM.z);
 const drawC=()=>{const sv=$('cv'),{W,H,X,Y}=cvMap(),P=S.pts;let h=SplineCore.grid(cvMap(),'gcv');
   if(P.length>1)h+=`<polyline class="poly" points="${P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).join(' ')}"/>`;
   if(ok()){const g=G(),N=rat(table(g.t,g.U,g.p,g.s)[g.p]),c=pt(g.t,g.s),gh=weighted();
@@ -761,7 +762,7 @@ const dH=(j,r)=>`d${sb(j)}<sup>${r}</sup>`;
 let tw=null,twRaf=0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const ease=a=>a<.5?2*a*a:1-((-2*a+2)**2)/2;
-const drawD=()=>{const sv=$('db'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN),{X,Y}=GMP,P=S.pts;
+const drawD=()=>{const sv=$('db'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN,ZM.z),{X,Y}=GMP,P=S.pts;
   if(!ok()){sv.innerHTML=`<text class="msg" x="${W/2}" y="${Hh/2}">Add at least two control points</text>`;$('dex').innerHTML='';$('dstp').textContent='';return}
   const g=G(),{lv,al}=deBoor(g),{sq,L,k}=dInfo(g),done=S.db==null,cur=!done&&k>0?sq[k-1]:null,vis=new Set(sq.slice(0,k).map(([r,j])=>r+','+j));
   let ta=1;if(tw&&cur&&tw.k===k)ta=Math.min(1,(performance.now()-tw.t0)/650);
@@ -807,7 +808,7 @@ const boehm=g=>{const p=g.p,U=g.U,ub=g.t,k=g.s,mult=U.filter(u=>Math.abs(u-ub)<1
   let dev=0;if(!why){for(let q=0;q<=150;q++){const t=g.a+(g.b-g.a)*q/150,o=evalH(Pw,U,p,t),nw=evalH(Q,U2,p,t);dev=Math.max(dev,Math.hypot((o[0]-nw[0])*PXR,(o[1]-nw[1])*PYR))}}
   return{p,k,ub,mult,Q,U2,al,lo:k-p+1,why,dev}};
 const changed=(b,i)=>i in b.al&&b.al[i]>1e-9&&b.al[i]<1-1e-9;
-const drawI=()=>{const sv=$('ki'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN),{X,Y}=GMP,P=S.pts;
+const drawI=()=>{const sv=$('ki'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN,ZM.z),{X,Y}=GMP,P=S.pts;
   if(!ok()){sv.innerHTML='';$('kix').innerHTML='';return}
   const g=G(),b=boehm(g);let h=SplineCore.grid(GMP,'g'+sv.id);
   for(let j=g.p;j<g.m-g.p;j++){if(!(g.U[j]<g.U[j+1]))continue;let d='';for(let q=0;q<=40;q++){const t=g.U[j]+(g.U[j+1]-g.U[j])*q/40,r=pt(t,j);d+=(q?'L':'M')+X(r[0]).toFixed(1)+' '+Y(r[1]).toFixed(1)}h+=`<path class="cur" d="${d}"/>`}
@@ -851,7 +852,7 @@ const elev=g=>{const p=g.p,q=p+1,U=g.U,m=U.length-1,grp=[];U.forEach(v=>{const l
   const Q=solve(A,B);if(!Q)return{why:'The new control points could not be computed for this knot vector.',p,q,U2,n2,segs};
   let dev=0;for(let k=0;k<=150;k++){const t=g.a+(g.b-g.a)*k/150,o=evalH(Pw,U,p,t),nw=evalH(Q,U2,q,t);dev=Math.max(dev,Math.hypot((o[0]-nw[0])*PXR,(o[1]-nw[1])*PYR))}
   return{why:'',p,q,U2,n2,segs,Q,dev}};
-const drawE=()=>{const sv=$('ev'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN),{X,Y}=GMP,P=S.pts;
+const drawE=()=>{const sv=$('ev'),W=sv.clientWidth,Hh=sv.clientHeight,GMP=SplineCore.plane(sv,PLN,ZM.z),{X,Y}=GMP,P=S.pts;
   if(!ok()){sv.innerHTML='';$('evx').innerHTML='';return}
   const g=G(),e=elev(g);let h=SplineCore.grid(GMP,'g'+sv.id);
   for(let j=g.p;j<g.m-g.p;j++){if(!(g.U[j]<g.U[j+1]))continue;let d='';for(let k=0;k<=40;k++){const t=g.U[j]+(g.U[j+1]-g.U[j])*k/40,r=pt(t,j);d+=(k?'L':'M')+X(r[0]).toFixed(1)+' '+Y(r[1]).toFixed(1)}h+=`<path class="cur" d="${d}"/>`}
@@ -893,7 +894,7 @@ const SNAP=q=>S.snap?cvMap().snap(q,.5):q;
 /* Shared with the B-spline equations page: degree, number of control points and their positions. */
 let SH=null;
 const shState=()=>({pts:S.pts,pd:S.pd??S.p});
-const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S.pts.length,d0=S.pd??S.p;S.pts=v.pts.map(q=>[+q[0],+q[1]]);
+const shApply=v=>{if(!v||!Array.isArray(v.pts)||v.pts.length<2)return;const n0=S.pts.length,d0=S.pd??S.p;S.pts=v.pts.map(q=>[+q[0],+q[1]]);ZM.fit(S.pts);
   if(S.pts.length!==n0){S.w=S.pts.map(()=>1);if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.db=null;S.zc=null}
   if(v.pd>=1&&v.pd!==d0){S.p=S.pd=v.pd;if(S.kt==='custom')S.kt='clamped';S.U=null;S.step=null;S.zc=null;S.lvl=null}
   if(SH)draw()};
@@ -901,7 +902,7 @@ const draw=()=>{fix();$('gs').setAttribute('aria-pressed',String(!!S.snap));$('g
 
 /* curve interaction */
 let drag=null;
-const local=e=>{const r=$('cv').getBoundingClientRect(),m=cvMap(),px=e.clientX-r.left,py=e.clientY-r.top;return[Math.max(0,Math.min(1,m.ix(px))),Math.max(0,Math.min(1,m.iy(py))),px,py]};
+const local=e=>{const r=$('cv').getBoundingClientRect(),m=cvMap(),px=e.clientX-r.left,py=e.clientY-r.top;return[...m.lim([m.ix(px),m.iy(py)]),px,py]};
 const hit=(px,py,r=16)=>{const{X,Y}=cvMap();return SplineCore.nearest(S.pts.map(q=>[X(q[0]),Y(q[1])]),px,py,r)};
 $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[,,px,py]=local(e),i=hit(px,py,SplineCore.grabRadius(e));
   if(i>=0){save();drag=i;$('cv').setPointerCapture(e.pointerId)}});
@@ -1006,7 +1007,7 @@ $('t4').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
 const ro=new ResizeObserver(()=>draw());
 ro.observe($('cv'));ro.observe($('bg'));ro.observe($('db'));ro.observe($('ki'));ro.observe($('ev'));ro.observe($('rg'));
 window.claude?.hot?.snapshot?.(()=>({pts:S.pts,w:S.w,nurbs:S.nurbs,p:S.p,pd:S.pd,kt:S.kt,U:S.U,f:S.f,step:S.step,db:S.db,lvl:S.lvl,snap:S.snap}));
-const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);fix();SH=SplineCore.share('spline-bspline-shared',shState(),shApply);draw()};
+const start=d=>{if(d&&Array.isArray(d.pts)&&d.pts.length>=2&&d.pts.length<=10)Object.assign(S,d);ZM.fit(S.pts);fix();SH=SplineCore.share('spline-bspline-shared',shState(),shApply);draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
