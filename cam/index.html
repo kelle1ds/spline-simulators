@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cam design simulator</title>
+<meta name="claude:search" content="An interactive spline application: design a plate cam with a roller follower. The rise and the return are B-splines whose end control values are locked to join the dwells with C0, C1, C2 or C3 continuity, so the cubic, 3-4-5 and 4-5-6-7 polynomial motions appear as special cases. Drag control points and see displacement, velocity, acceleration and jerk, the turning cam, pressure angle and undercutting. Copy buttons give s(t), x(t) and y(t), and the cam profile downloads as points for CAD. Includes classroom exercises with answers and an APA reference list.">
+<meta name="description" content="Free interactive cam design simulator for students: shape a follower's rise and return with B-splines, compare C0 to C3 joins in the velocity, acceleration and jerk graphs, check pressure angle and undercutting, and take the cam profile into CAD.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/cam/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cam design simulator">
+<meta property="og:description" content="Shape a cam follower's motion with B-splines, see velocity, acceleration and jerk, and take the cam profile into CAD. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/cam/">
+<meta property="og:image" content="https://spline-simulator.com/cam/og-image.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A plate cam with a roller follower, beside the follower's displacement curve and its control points">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cam design simulator">
+<meta name="twitter:description" content="Shape a cam follower's motion with B-splines and see velocity, acceleration, jerk and the cam itself.">
+<meta name="twitter:image" content="https://spline-simulator.com/cam/og-image.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=20">
+<style>
+:root{--s:#3a6ee8;--a:#c9640a;--j:#0f8378}
+@media (prefers-color-scheme:dark){:root{--s:#7da2ff;--a:#ffa64d;--j:#3fcabb}}
+:root[data-theme=light]{--s:#3a6ee8;--a:#c9640a;--j:#0f8378}:root[data-theme=dark]{--s:#7da2ff;--a:#ffa64d;--j:#3fcabb}
+#cv{height:clamp(360px,62vh,580px);touch-action:auto}
+#sg{width:100%;height:320px;display:block;touch-action:pan-y;user-select:none}
+#mg{width:100%;height:500px;display:block}
+.sl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.4em;gap:2px 12px;align-items:center;font-size:15px}
+.sl input{min-width:0}
+.sl input[type=number]{width:100%;font:500 14px "Red Hat Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;height:36px;text-align:right}
+.peq{display:grid;gap:20px}
+.peq .card{position:static;padding:22px 26px 24px}
+.peq .card>p{max-width:78ch}
+.peq h3{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:20px}
+.peq h4{margin:14px 0 2px;font-size:15px}
+.peq .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
+.peq .eq .tm{white-space:nowrap;display:inline-block}
+.peq .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:12px 0}
+.peq .pc.on{border-left-color:var(--acc)}
+.st2{display:grid;gap:14px 40px;align-items:start}
+.st2>div>:first-child{margin-top:0}
+.eqb{margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+.eqb .eq{flex:1 1 260px}
+.kvv{font:14px/1.75 "Red Hat Mono",monospace;overflow-wrap:anywhere;margin:0 0 10px}
+.jt{width:100%;border-collapse:collapse;font-size:15px}
+.jt th,.jt td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.jt tr.on td{font-weight:700}
+.jt.num td:not(:first-child),.jt.num th:not(:first-child){text-align:right}
+.jt.num td:not(:first-child){font-family:"Red Hat Mono",monospace;font-size:14px}
+.warn{color:var(--acc);font-weight:700}
+.cam{fill:var(--s);fill-opacity:.16;stroke:var(--s);stroke-width:3;stroke-linejoin:round}
+.dsh{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:5 5}
+.rol{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}
+.stm{fill:var(--mute);fill-opacity:.35;stroke:var(--ink);stroke-width:1.5}
+.nor{stroke:var(--acc);stroke-width:2}
+.cu{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.seg{fill:var(--mute);opacity:.07}
+.cpg{fill:none;stroke:var(--s);stroke-width:1.3;stroke-dasharray:5 5;opacity:.75}
+.lk0{fill:var(--bg);stroke:var(--mute);stroke-width:2}
+.inf{stroke:var(--acc);stroke-width:2.5}
+.inh{fill:var(--acc)}
+.leg2{display:flex;flex-wrap:wrap;gap:4px 18px}
+@media(min-width:1000px){.st2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.peq .card{padding:16px 16px 18px}#cv{height:auto;aspect-ratio:.95}#mg{height:460px}#sg{height:280px}.tws{overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../applications/" aria-current="page">Applications</a></div>
+</div></nav>
+<header class="band"><div class="in">
+  <h1>Cam design simulator</h1>
+  <p>A cam is a turning part whose shape pushes a follower up and lets it down again. The follower usually rises, waits, returns and waits, and each wait is called a dwell. Here the rise and the return are B-splines. Choose how smoothly they join the dwells, drag their control points, and see what the follower feels and what shape the cam must have.</p>
+  <div class="bar">
+    <div class="grp"><label class="lab" for="law">Motion</label><select id="law"><option value="line">Constant velocity</option><option value="cubic">Cubic</option><option value="p345">3-4-5 polynomial</option><option value="p4567">4-5-6-7 polynomial</option><option value="bs">B-spline</option><option value="custom" hidden>Custom</option></select></div>
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button></div></div>
+    <div class="grp"><label class="lab" for="np">Control points per curve</label><select id="np"></select></div>
+    <div class="grp"><span class="lab">Join with the dwells</span><div class="row" id="jn"><button data-v="0">C0</button><button data-v="1">C1</button><button data-v="2">C2</button><button data-v="3">C3</button></div></div>
+    <div class="grp"><label class="lab" for="cu">Length unit</label><select id="cu"><option>mm</option><option>cm</option><option>in</option></select></div>
+    <div class="grp"><span class="lab">Show</span><div class="row" id="so"><button data-v="base">Base circle</button><button data-v="pitch">Pitch curve</button><button data-v="ang">Pressure angle</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="gs" aria-pressed="false">Grid Snap Off</button><button id="un">Undo</button><button id="rl">Reset points</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <svg id="cv" aria-label="The cam, its roller follower and the guide"></svg>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Cam angle</label><input id="t" type="range" min="0" max="360" step="1"><output id="to"></output></div>
+    <p class="hint">The cam turns counterclockwise and the roller only moves up and down. The animation is slowed down: one turn takes six seconds. The grid shows real lengths in <span id="gu"></span> and rescales with the cam.</p>
+  </div>
+  <div class="side">
+    <h3>Cam size and timing</h3>
+    <div class="sl" id="pr"></div>
+    <p class="hint" id="ld" style="margin:6px 0 12px"></p>
+    <hr>
+    <h3>Check the design</h3>
+    <div class="terms" id="fi"></div>
+    <p class="hint" id="nt" style="margin:0"></p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>What the follower does</h2><p>Drag the blue points up or down to reshape the motion. The hollow points are locked: they keep the join with the dwells as smooth as you asked. The points stay at fixed cam angles, so the displacement is always one height for each angle.</p></div></div>
+  <svg id="sg" aria-label="Displacement of the follower against cam angle, with draggable control points"></svg>
+  <svg id="mg" aria-label="Velocity, acceleration and jerk of the follower against cam angle"></svg>
+  <p class="hint">An arrow marks an infinite value: the graph above it jumps there.</p>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <div class="hd2"><div><h2>From the motion to the cam</h2><p>The first box locks the joins. The second lists the control points. The third turns the motion into the shape of the cam, and the last gives the equations for CAD.</p></div></div>
+  <div class="peq">
+    <div class="card"><h3>Why equal control values make a smooth join</h3><div id="jq"></div></div>
+    <div class="card"><h3>Control points and knot vector</h3><div class="st2" id="tb"></div></div>
+    <div class="card"><h3>The shape of the cam</h3><div id="fq"></div>
+      <div class="row" style="margin-top:14px"><button data-dl="prof">Download cam profile points</button><button data-dl="mot">Download motion table</button></div>
+      <p class="hint">The profile is an ASC file: one point per line as x y z, with z = 0 and no heading, in <span id="pu"></span>. It has one point per degree and is a closed curve, so join the last point to the first in CAD. The motion table is a CSV file for a spreadsheet.</p>
+    </div>
+    <div class="card"><h3>Equations of the motion and the pitch curve</h3>
+      <p>The pitch curve is the path of the roller's center, seen from the cam. Offset it inward by the roller radius to get the cam profile. With no roller, it is the profile. In each span τ runs from 0 to 1, angles are in radians, and lengths are in <span id="eu"></span>. The Copy buttons use a plain t in place of τ.</p>
+      <div class="row"><button id="qa" aria-pressed="false">Show every span</button></div>
+      <div id="eq" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Use the page as a lecture demo on continuity, or as a lab that ends with a cam in the students' own CAD system. Answers are hidden until a student opens them.</p></div></div>
+  <div class="ex" id="exs">
+    <article>
+      <h3>Read the timing</h3>
+      <p><b>Set up:</b> The starting cam: rise 120°, high dwell 60°, return 120°, 300 rpm.</p>
+      <p><b>Ask:</b> How long does the follower take to rise, and how long does it wait at the top?</p>
+      <details><summary>Answer</summary><p>One turn takes 60 ⁄ 300 = 0.2 s. The rise is 120 ⁄ 360 of a turn, about 0.067 s. The high dwell is 60 ⁄ 360, about 0.033 s.</p></details>
+    </article>
+    <article>
+      <h3>Why not go straight up?</h3>
+      <p><b>Set up:</b> The starting cam. Set Motion to Constant velocity.</p>
+      <p><b>Ask:</b> The rise is now a straight line. What do the acceleration graph and the cam look like where it meets the dwells, and why?</p>
+      <details><summary>Answer</summary><p>The velocity jumps from 0 to 300 mm/s in no time, so the acceleration is infinite there and the arrows appear. The cam gets corners. In a real machine the follower would be struck twice on the way up and twice on the way down.</p></details>
+    </article>
+    <article>
+      <h3>Which jump is worse?</h3>
+      <p><b>Set up:</b> The starting cam. Compare Motion set to Cubic and to 3-4-5 polynomial.</p>
+      <p><b>Ask:</b> Their peak accelerations are almost equal. Why is the 3-4-5 polynomial still the better motion?</p>
+      <details><summary>Answer</summary><p>The peaks are about 27,000 and 26,000 mm/s². But the cubic starts and stops at its peak acceleration, so the acceleration jumps and the jerk is infinite. The 3-4-5 polynomial has three equal control values at each end, so its acceleration starts and ends at 0.</p></details>
+    </article>
+    <article>
+      <h3>The price of smoothness</h3>
+      <p><b>Set up:</b> The starting cam. Compare Motion set to 3-4-5 polynomial and to 4-5-6-7 polynomial.</p>
+      <p><b>Ask:</b> What improves, and what does it cost?</p>
+      <details><summary>Answer</summary><p>The jerk now starts and ends at 0, and its peak falls from 60 to 52.5 in the factor table. But the motion has less time to do its work, so the peak velocity rises by about 17% and the peak acceleration by about 30%.</p></details>
+    </article>
+    <article>
+      <h3>Double the speed</h3>
+      <p><b>Set up:</b> 3-4-5 polynomial, 300 rpm.</p>
+      <p><b>Ask:</b> Predict the peak velocity, acceleration and jerk at 600 rpm, then check.</p>
+      <details><summary>Answer</summary><p>They grow with ω, ω² and ω³, so by 2, 4 and 8. The acceleration goes from about 2.6 g to about 10.6 g. The shape of the cam does not change at all.</p></details>
+    </article>
+    <article>
+      <h3>Keep the pressure angle down</h3>
+      <p><b>Set up:</b> 3-4-5 polynomial, lift 30 mm, base circle radius 30 mm, roller radius 8 mm, rise 90°.</p>
+      <p><b>Ask:</b> The pressure angle is too large. Find the smallest base circle, to the nearest millimeter, that brings it to 30° or less without changing the motion.</p>
+      <details><summary>Answer</summary><p>It starts at 35.0°. A base circle radius of 41 mm brings it to 29.8°, while 40 mm still gives 30.2°. The motion graphs do not change, because the follower does exactly the same thing. The cam is only larger.</p></details>
+    </article>
+    <article>
+      <h3>Too big a roller</h3>
+      <p><b>Set up:</b> 4-5-6-7 polynomial, lift 20 mm, base circle radius 30 mm, rise 60°, return 60°.</p>
+      <p><b>Ask:</b> Increase the roller radius until the page reports undercut. What happens to the cam, and what are two ways to repair it?</p>
+      <details><summary>Answer</summary><p>At 30 mm the page reports undercut. The roller is then as large as the tightest part of its own path, and the cam develops a sharp point. Use a smaller roller or a larger base circle. A longer rise and return, or a gentler motion, also help.</p></details>
+    </article>
+    <article>
+      <h3>Local control</h3>
+      <p><b>Set up:</b> Degree 3, 12 points per curve, C2.</p>
+      <p><b>Ask:</b> Which part of the rise can change when you drag P<sub>5</sub>? Predict the cam angles, then drag it.</p>
+      <details><summary>Answer</summary><p>P<sub>5</sub> acts on k + 1 = 4 of the 9 spans, from u<sub>5</sub> = 2/9 to u<sub>9</sub> = 6/9. The rise takes 120°, so only 26.7° to 80° can change. The dwells and the return stay as they were.</p></details>
+    </article>
+    <article>
+      <h3>Take it into CAD</h3>
+      <p><b>Set up:</b> Any cam you like.</p>
+      <p><b>Ask:</b> Download the cam profile points and draw a closed spline through them. How can you check the result?</p>
+      <details><summary>Answer</summary><p>Check that the CAD file uses the same unit as this page. The low dwell must be an arc with the base circle radius, and the high dwell an arc with the base circle radius plus the lift. You can also draw the pitch curve from the equations and offset it inward by the roller radius: the two profiles should match.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>Why heights, not points</h3><p>Displacement is a function: one height for each cam angle. Placing the control points at evenly matched angles, the averages of k neighboring knots, keeps the angle exactly proportional to the curve parameter.</p></div>
+  <div><h3>Where the points start</h3><p>With C1 to C3 joins, Reset points finds the free heights that make the total squared jerk as small as possible. With C2 joins and degree 5 or more, that is exactly the 3-4-5 polynomial.</p></div>
+  <div><h3>What is left out</h3><p>The follower moves on a line through the cam's center. Springs, friction, contact stress and vibration are not calculated, so a real cam needs further checks.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The cam motions and spline methods on this page are described in the following sources.</p>
+  <ul>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann. <a href="https://doi.org/10.1016/B978-1-55860-737-8.X5000-5">https://doi.org/10.1016/B978-1-55860-737-8.X5000-5</a></li>
+    <li>Norton, R. L. (2009). <i>Cam design and manufacturing handbook</i> (2nd ed.). Industrial Press.</li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=6"></script>
+<script>
+{
+const{knots,plane,grid,nearest,grabRadius}=SplineCore;
+const $=id=>document.getElementById(id),PI=Math.PI,RAD=PI/180;
+const LAWS={line:{k:3,n:4,r:0},cubic:{k:3,n:4,r:1},p345:{k:5,n:6,r:2},p4567:{k:7,n:8,r:3},bs:{k:5,n:9,r:2}};
+// lengths are kept in mm and angles in degrees; n is the number of control points of each curve
+const S={h:20,rb:30,rr:8,b1:120,d1:60,b2:120,N:300,...LAWS.bs,P:null,ed:false,th:75,u:'mm',show:{base:true,pitch:true,ang:true},snap:false,all:false};
+const UN={mm:1,cm:10,in:25.4},KEYS=['h','rb','rr','b1','d1','b2','N','k','n','r','P','ed','u'];
+const HI=[];
+const save=()=>{HI.push(JSON.stringify(Object.fromEntries(KEYS.map(q=>[q,S[q]]))));if(HI.length>80)HI.shift()};
+const sb=s=>`<sub>${s}</sub>`;
+const nz=(v,d)=>{const s=v.toFixed(d).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');return /^-?0$/.test(s)?'0':s};
+const mn=s=>String(s).replace(/-/g,'−');
+const L=v=>v/UN[S.u]; // mm to the chosen unit
+const dec=()=>Math.max(0,Math.min(9,6-Math.floor(Math.log10(L(S.rb+S.h+S.rr))+1e-9)));
+const sig=v=>{const a=Math.abs(v);if(a<1e-12)return'0';if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a)+1e-9),m=v/10**e;return mn(nz(m,2))+' × 10'+String(e).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻')}return mn(nz(v,a>=1000?0:a>=100?1:a>=10?2:3))};
+const nice=(v,up)=>{const p=10**Math.floor(Math.log10(v)+1e-9),a=[1,2,5,10].map(q=>q*p);return up?a.find(q=>q>=v*(1-1e-9)):a.filter(q=>q<=v*(1+1e-9)).pop()};
+const ev=(c,x)=>{let v=0;for(let i=c.length-1;i>=0;i--)v=v*x+c[i];return v};
+const dv=c=>c.length>1?c.slice(1).map((v,i)=>v*(i+1)):[0];
+
+/* ---------- one motion curve: heights from 0 to 1 over a fraction from 0 to 1 ---------- */
+const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i===j?1:0]);
+  const lin=(P,c0,c1)=>{const r=Array(P.length+1).fill(0);P.forEach((c,k)=>{r[k]+=c0*c;r[k+1]+=c1*c});return r};
+  const add=(a,b)=>{const r=Array(Math.max(a.length,b.length)).fill(0);a.forEach((c,k)=>r[k]+=c);b.forEach((c,k)=>r[k]+=c);return r};
+  for(let k=1;k<=p;k++){const M=[];for(let i=0;i<m-k;i++){const a=U[i+k]-U[i],b=U[i+k+1]-U[i+1];M.push(add(a?lin(N[i],-U[i]/a,1/a):[0],b?lin(N[i+1],U[i+k+1]/b,-1/b):[0]))}N=M}
+  return N};
+// spans of the basis: polynomials in τ, 0 to 1
+const basis=(k,n)=>{const U=knots(n-1,k,'clamped'),sp=[];for(let j=k;j<n;j++)if(U[j]<U[j+1]){const a=U[j],w=U[j+1]-a;sp.push({j,a,w,N:polyN(U.map(v=>(v-a)/w),k,j)})}return{U,sp}};
+const grev=(U,k,n)=>Array.from({length:n},(_,i)=>{let s=0;for(let q=1;q<=k;q++)s+=U[i+q];return s/k});
+const solve=(A,b)=>{const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];if(f)for(let j=c;j<=n;j++)M[r][j]-=f*M[c][j]}}
+  const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let v=M[i][n];for(let j=i+1;j<n;j++)v-=M[i][j]*x[j];x[i]=v/M[i][i]}return x};
+// starting heights: r + 1 locked at each end; the free ones make the integral of jerk² least (C0: a straight line)
+const smooth=(k,n,r)=>{const{U,sp}=basis(k,n);if(!r)return grev(U,k,n);
+  const x=Array.from({length:n},(_,i)=>i>=n-1-r?1:0),fr=[];for(let i=r+1;i<n-1-r;i++)fr.push(i);if(!fr.length)return x;
+  const H=Array.from({length:n},()=>Array(n).fill(0));
+  sp.forEach(s=>{const J=[];for(let i=s.j-k;i<=s.j;i++)J[i]=dv(dv(dv(s.N[i])));for(let a=s.j-k;a<=s.j;a++)for(let b=s.j-k;b<=s.j;b++){let v=0;J[a].forEach((p,i)=>J[b].forEach((q,j)=>v+=p*q/(i+j+1)));H[a][b]+=v/s.w**5}});
+  const s=solve(fr.map(i=>fr.map(j=>H[i][j])),fr.map(i=>{let v=0;for(let j=n-1-r;j<n;j++)v-=H[i][j];return v}));fr.forEach((i,q)=>x[i]=s[q]);return x};
+const refit=()=>{const p=smooth(S.k,S.n,S.r);S.P=[p,p.map(v=>1-v)];S.ed=false;dirty=true};
+const locked=i=>i<=S.r||i>=S.n-1-S.r;
+
+/* ---------- everything worked out from the settings ---------- */
+let dirty=true,C=null;
+const low=()=>360-S.b1-S.d1-S.b2;
+const M=48;
+const compute=()=>{const{U,sp}=basis(S.k,S.n),k=S.k;
+  const curve=P=>sp.map(s=>{const c=Array(k+1).fill(0);for(let i=s.j-k;i<=s.j;i++)for(let q=0;q<=k;q++)c[q]+=(s.N[i][q]||0)*P[i];const d=[c];for(let q=1;q<4;q++)d.push(dv(d[q-1]));return{a:s.a,w:s.w,c,d}});
+  const seg=[['Rise',0,S.b1,curve(S.P[0])],['High dwell',S.b1,S.d1,[{a:0,w:1,c:[1],d:[[1],[0],[0],[0]]}]],['Return',S.b1+S.d1,S.b2,curve(S.P[1])],['Low dwell',S.b1+S.d1+S.b2,low(),[{a:0,w:1,c:[0],d:[[0],[0],[0],[0]]}]]].filter(q=>q[2]>0).map(([name,a0,len,sp])=>({name,a0,len,sp}));
+  C={U,seg,w:2*PI*S.N/60};
+  seg.forEach(g=>{g.sm=g.sp.flatMap((s,q)=>Array.from({length:M+1},(_,i)=>geo(g.a0+g.len*(s.a+s.w*i/M),val(g,s,i/M))))});
+  C.jump=seg.map((g,i)=>{const nx=seg[(i+1)%seg.length],A=val(g,g.sp.at(-1),1),B=val(nx,nx.sp[0],0),b=Math.max(g.len,nx.len)*RAD;return{th:nx.a0,d:B.map((v,q)=>Math.abs(v-A[q])>1e-7*S.h/b**q?v-A[q]:0)}});
+  const all=seg.flatMap(g=>g.sm);C.all=all;
+  C.pk=[0,1,2,3].map(q=>all.reduce((m,o)=>Math.max(m,Math.abs(o.m[q])),0));
+  C.inf=[false,false,C.jump.some(j=>j.d[1]),C.jump.some(j=>j.d[1]||j.d[2])];
+  C.al=all.reduce((m,o)=>Math.abs(o.al)>Math.abs(m.al)?o:m);
+  C.rho=all.reduce((m,o)=>o.rho>0&&o.rho<m.rho?o:m,{rho:1/0});
+  dirty=false};
+// displacement and its derivatives by cam angle in radians, in mm
+const val=(g,s,t)=>s.d.map((c,q)=>S.h*ev(c,t)/(s.w*g.len*RAD)**q);
+const spanAt=th=>{let g=C.seg[0];C.seg.forEach(q=>{if(th>=q.a0)g=q});const f=(th-g.a0)/g.len;let s=g.sp[0];g.sp.forEach(q=>{if(f>=q.a-1e-12)s=q});return{g,s,t:Math.min(1,(f-s.a)/s.w)}};
+// follower direction in the cam's own frame is (sin θ, cos θ); the roller center is at R = base + roller + s
+const geo=(th,m)=>{const a=th*RAD,R=S.rb+S.rr+m[0],r1=m[1],r2=m[2],s=Math.sin(a),c=Math.cos(a),l=Math.hypot(R,r1),tx=(r1*s+R*c)/l,ty=(r1*c-R*s)/l,D=R*R+2*r1*r1-R*r2;
+  return{th,m,R,p:[R*s,R*c],q:[R*s+S.rr*ty,R*c-S.rr*tx],n:[ty,-tx],al:Math.atan2(r1,R)/RAD,rho:Math.abs(D)<1e-12?1/0:l**3/D}};
+const now=()=>{const{g,s,t}=spanAt(S.th>=360?0:S.th);return geo(S.th,val(g,s,t))};
+
+/* ---------- the cam picture ---------- */
+const ZM=SplineCore.zoomer($('cv'),()=>drawC());
+const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+const drawC=()=>{const sv=$('cv'),Mx=S.rb+S.h+2*S.rr,m=plane(sv,{x0:-1.12,x1:1.12,y0:-1.02,y1:1.5},ZM.z),c=L(Mx),Q=m.R;
+  const rm={...m,u:m.u/c,WX:x=>m.WX(x/c),WY:y=>m.WY(y/c),R:{x0:Q.x0*c,x1:Q.x1*c,y0:Q.y0*c,y1:Q.y1*c}};
+  const X=x=>m.WX(x/Mx),Y=y=>m.WY(y/Mx),u=m.u/Mx,a=S.th*RAD,ca=Math.cos(a),sa=Math.sin(a),rot=q=>[q[0]*ca-q[1]*sa,q[0]*sa+q[1]*ca],o=now();
+  let h=grid(rm,'gcv',nice(46/rm.u,true));
+  h+=`<path class="cam" d="${dP(C.all.map(q=>rot(q.q)),X,Y)}Z"/>`;
+  if(S.show.base)h+=`<circle class="dsh" cx="${X(0)}" cy="${Y(0)}" r="${S.rb*u}"/>`;
+  if(S.show.pitch&&S.rr)h+=`<path class="dsh" style="stroke:var(--a)" d="${dP(C.all.map(q=>rot(q.p)),X,Y)}Z"/>`;
+  const z=rot([0,S.rb*.72]);h+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(z[0])}" y2="${Y(z[1])}" stroke="var(--s)" stroke-width="2"/><circle cx="${X(0)}" cy="${Y(0)}" r="6" fill="var(--ink)"/><circle cx="${X(z[0])}" cy="${Y(z[1])}" r="4" fill="var(--s)"/>`;
+  // follower: stem, guide and roller
+  const R=o.R,sw=Math.max(5,Mx*.045*u),top=Y(R+Mx*.62),gy=Y(Mx*1.12+S.rr*.2),gh=Mx*.16*u;
+  if(S.rr)h+=`<rect class="stm" x="${X(0)-sw}" y="${top}" width="${2*sw}" height="${Y(R)-top}"/><circle class="rol" cx="${X(0)}" cy="${Y(R)}" r="${Math.max(1,S.rr*u-1.2)}"/><circle cx="${X(0)}" cy="${Y(R)}" r="3.5" fill="var(--ink)"/>`;
+  else h+=`<path class="stm" d="M${X(0)} ${Y(R)}L${X(0)+sw} ${Y(R)-2*sw}V${top}H${X(0)-sw}V${Y(R)-2*sw}Z"/>`;
+  [-1,1].forEach(g=>{h+=`<rect x="${X(0)+(g>0?sw+2:-sw-2-gh*.7)}" y="${gy-gh}" width="${gh*.7}" height="${gh}" fill="var(--mute)" rx="3"/>`});
+  const cp=rot(o.q);
+  if(S.show.ang){const n=rot(o.n),e=Mx*.34,f=[-n[0]*e,R-n[1]*e];h+=`<line class="nor" x1="${X(cp[0])}" y1="${Y(cp[1])}" x2="${X(f[0])}" y2="${Y(f[1])}"/>`;
+    h+=`<text class="lbl" x="${X(0)+(f[0]>0?1:-1)*(sw+12)+(f[0]>0?Math.abs(f[0])*u*.8:-Math.abs(f[0])*u*.8)}" y="${Y(R+e*.78)}" text-anchor="${f[0]>0?'start':'end'}" style="fill:var(--acc)">${Math.abs(o.al).toFixed(1)}°</text>`}
+  h+=`<circle class="ct" cx="${X(cp[0])}" cy="${Y(cp[1])}" r="5.5"/>`;
+  sv.innerHTML=h};
+
+/* ---------- motion graphs ---------- */
+const COLR=['var(--s)','var(--s)','var(--a)','var(--j)'];
+const frame=(sv)=>{const W=sv.clientWidth,H=sv.clientHeight,l=W<520?64:78,r=W-16;return{W,H,l,r,X:t=>l+t/360*(r-l)}};
+const bands=(f,T,B,names)=>C.seg.map((g,i)=>(i%2?'':`<rect class="seg" x="${f.X(g.a0)}" y="${T}" width="${f.X(g.a0+g.len)-f.X(g.a0)}" height="${B-T}"/>`)+(names&&f.X(g.len)-f.X(0)>g.name.length*7.2?`<text class="ax" x="${f.X(g.a0+g.len/2)}" y="${T-8}" text-anchor="middle">${g.name}</text>`:'')).join('');
+const xticks=(f,y0,y1,lab)=>{const st=f.r-f.l<420?90:30;let h='';for(let t=0;t<=360;t+=st)h+=`<line class="gl" x1="${f.X(t)}" x2="${f.X(t)}" y1="${y0}" y2="${y1}"/>`+(lab?`<text class="ax" x="${f.X(t)}" y="${y1+18}" text-anchor="${t===360?'end':'middle'}">${t}°</text>`:'');return h};
+const YL=-.2,YH=1.2;
+const sgm=()=>{const f=frame($('sg')),T=30,B=f.H-30,Y=v=>B-(v-YL)/(YH-YL)*(B-T);return{...f,T,B,Y,iY:y=>YL+(B-y)/(B-T)*(YH-YL),pts:S.P.map((P,sd)=>{const g=grev(C.U,S.k,S.n),a0=sd?S.b1+S.d1:0,l=sd?S.b2:S.b1;return P.map((v,i)=>[f.X(a0+l*g[i]),Y(v)])})}};
+const drawG=()=>{const sv=$('sg'),f=sgm(),{T,B,Y,X}=f,H1=L(S.h);let h=bands(f,T,B,true)+xticks(f,T,B,true);
+  const st=nice(H1/((B-T)/38),true);for(let q=Math.ceil(YL*H1/st);q*st<=YH*H1+1e-9;q++)h+=`<line class="gl" x1="${f.l}" x2="${f.r}" y1="${Y(q*st/H1)}" y2="${Y(q*st/H1)}"${q?'':' style="stroke:var(--mute);stroke-width:1.6"'}/><text class="ax" x="${f.l-8}" y="${Y(q*st/H1)+4}" text-anchor="end">${mn(nz(q*st,4))}</text>`;
+  h+=`<text class="lbl" x="${f.l-8}" y="${T-14}" text-anchor="${f.W<520?'start':'end'}" ${f.W<520?`dx="${8-f.l+4}"`:''} style="fill:var(--s)">s, ${S.u}</text>`;
+  f.pts.forEach(P=>{h+=`<path class="cpg" d="${P.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}"/>`});
+  h+=`<path class="cu" stroke="var(--s)" d="${C.all.map((o,i)=>(i?'L':'M')+X(o.th).toFixed(1)+' '+Y(o.m[0]/S.h).toFixed(1)).join('')}"/>`;
+  C.seg.forEach((g,gi)=>{if(g.sp.length>1)g.sp.slice(1).forEach(s=>{h+=`<circle class="kd" cx="${X(g.a0+g.len*s.a)}" cy="${Y(ev(s.c,0))}" r="3"/>`})});
+  const hi=(i,sd)=>sd?i<=(S.n-1)/2:i>=(S.n-1)/2; // labels sit outside the curve
+  f.pts.forEach((P,sd)=>P.forEach((q,i)=>{const fx=locked(i);h+=fx?`<circle class="lk0" cx="${q[0]}" cy="${q[1]}" r="4.5"/>`:`<circle class="cp" cx="${q[0]}" cy="${q[1]}" r="7.5" fill="var(--s)"/><text class="lbl" x="${q[0]+(sd?1:-1)*(hi(i,sd)?11:-11)}" y="${q[1]+(hi(i,sd)?-9:19)}" text-anchor="${sd===+hi(i,sd)?'start':'end'}" style="fill:var(--s)">${sd?'Q':'P'}<tspan baseline-shift="sub" font-size="10">${i}</tspan></text>`}));
+  const o=now();h+=`<line class="tl" x1="${X(S.th)}" x2="${X(S.th)}" y1="${T}" y2="${B}"/><circle class="ct" cx="${X(S.th)}" cy="${Y(o.m[0]/S.h)}" r="6"/>`;
+  sv.innerHTML=h;drawM(o)};
+const drawM=o=>{const sv=$('mg'),f=frame(sv),X=f.X,gap=34,ph=(f.H-26)/3-gap;let h='<defs><marker id="ih" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="inh"/></marker></defs>';
+  [1,2,3].forEach(q=>{const T=gap*q+ph*(q-1),B=T+ph,k=C.w**q/UN[S.u],pk=C.pk[q]*k,top=nice(Math.max(pk,1e-9),true),mid=(T+B)/2,Y=v=>mid-v/top*(ph/2);
+    h+=bands(f,T,B)+xticks(f,T,B,q===3)+[1,0,-1].map(v=>`<line class="gl" x1="${f.l}" x2="${f.r}" y1="${Y(v*top)}" y2="${Y(v*top)}"${v?'':' style="stroke:var(--mute);stroke-width:1.6"'}/><text class="ax" x="${f.l-8}" y="${Y(v*top)+4}" text-anchor="end">${sig(v*top)}</text>`).join('');
+    h+=`<text class="lbl" x="${f.l}" y="${T-9}" style="fill:${COLR[q]}">${['','Velocity','Acceleration','Jerk'][q]}, ${S.u}/s${['','','²','³'][q]}</text>`;
+    h+=`<path class="cu" style="stroke-width:2.5" stroke="${COLR[q]}" d="${C.all.map((o,i)=>(i?'L':'M')+X(o.th).toFixed(1)+' '+Y(o.m[q]*k).toFixed(1)).join('')}"/>`;
+    if(q>1)C.jump.forEach(j=>{const d=j.d[1]||(q===3?j.d[2]:0);if(d)(j.th===0?[0,360]:[j.th]).forEach(t=>{h+=`<line class="inf" x1="${X(t)}" x2="${X(t)}" y1="${mid}" y2="${d>0?T-3:B+3}" marker-end="url(#ih)"/>`})});
+    h+=`<line class="tl" x1="${X(S.th)}" x2="${X(S.th)}" y1="${T}" y2="${B}"/><circle class="ct" cx="${X(S.th)}" cy="${Y(o.m[q]*k)}" r="5"/>`});
+  sv.innerHTML=h};
+
+/* ---------- side panel ---------- */
+const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
+const PR=[['h','Lift h',1,100,1],['rb','Base circle radius',5,200,1],['rr','Roller radius',0,60,1],['b1','Rise',20,300,0],['d1','High dwell',0,300,0],['b2','Return',20,300,0],['N','Speed',10,3000,10]];
+$('pr').innerHTML=PR.map(([k,l])=>`<label for="r_${k}" id="l_${k}">${l}</label><input id="r_${k}" type="range"><input id="v_${k}" type="number" step="any" inputmode="decimal" aria-label="${l}, exact value">`).join('');
+const lims=([k,,a,b,st])=>{if(k[0]==='b'&&k!=='rb'||k==='d1'){const o=['b1','d1','b2'].filter(q=>q!==k).reduce((s,q)=>s+S[q],0);return[a,Math.max(a,Math.min(b,360-o)),1,1]}
+  return k==='N'?[a,b,st,1]:[a,b,{mm:1,cm:.1,in:.05}[S.u],UN[S.u]]};
+const drawP=()=>PR.forEach(p=>{const k=p[0],[a,b,st,f]=lims(p),r=$('r_'+k),n=$('v_'+k),len=f!==1||['h','rb','rr'].includes(k);
+  $('l_'+k).textContent=p[1]+(len?`, ${S.u}`:k==='N'?', rpm':', °');r.min=0;r.max=nz(b/f,3);r.step=st;r.min=nz(Math.ceil(a/f/st-1e-9)*st,3);r.value=S[k]/f;if(document.activeElement!==n)n.value=nz(S[k]/f,4)});
+const drawS=()=>{const al=Math.abs(C.al.al),rc=C.rho.rho-S.rr,cor=C.jump.some(j=>j.d[1]),un=!cor&&rc<=0,g=C.pk[2]*C.w**2/9806.65,U=S.u,pk=q=>C.inf[q]?'infinite':sig(C.pk[q]*C.w**q/UN[U])+` ${U}/s${['','','²','³'][q]}`;
+  $('ld').textContent=low()?`The low dwell takes the other ${nz(low(),2)}° of the turn. One turn takes ${sig(60/S.N)} s.`:`There is no low dwell: the rise starts as soon as the return ends. One turn takes ${sig(60/S.N)} s.`;
+  $('fi').innerHTML=row(`Largest pressure angle, at ${nz(C.al.th,0)}°`,`<span class="${al>30?'warn':''}">${al.toFixed(1)}°</span>`)+row('Tightest outward curve of the cam',cor?'corner':un?'<span class="warn">undercut</span>':nz(L(rc),L(rc)>=10?2:3)+' '+U)+row('Peak velocity',pk(1))+row('Peak acceleration',pk(2))+(C.inf[2]?'':row('compared with gravity',sig(g)+' g'))+row('Peak jerk',pk(3));
+  const t=[];if(cor)t.push('The velocity jumps where the motion meets a dwell, so the cam has corners and the follower is struck each time.');else if(C.inf[3])t.push('The acceleration jumps where the motion meets a dwell. The jolt can set the machine vibrating.');
+  if(al>30)t.push('A pressure angle above about 30° pushes the follower hard against its guide. Use a larger base circle, a smaller lift or a longer rise.');
+  if(un)t.push('Undercut: the roller is too large for the tightest part of its path, so the cam loses material it needs and the motion is wrong there. Use a smaller roller or a larger base circle.');
+  if(C.all.some(o=>o.m[0]<-1e-6*S.h||o.m[0]>S.h*(1+1e-6)))t.push('The follower overshoots the height of a dwell.');
+  $('nt').textContent=t.join(' ')||'No corners, no jumps in acceleration, a pressure angle under 30° and no undercut.'};
+
+/* ---------- boxes ---------- */
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const facts=(k,n,r,P)=>{const{sp}=basis(k,n);const m=[0,0,0,0];sp.forEach(s=>{const c=Array(k+1).fill(0);for(let i=s.j-k;i<=s.j;i++)for(let q=0;q<=k;q++)c[q]+=(s.N[i][q]||0)*P[i];let d=c;for(let q=1;q<4;q++){d=dv(d);for(let i=0;i<=1000;i++)m[q]=Math.max(m[q],Math.abs(ev(d,i/1000))/s.w**q)}});return m};
+const drawJ=()=>{const R=(r,a,b)=>`<tr${S.r===r?' class="on"':''}><td>C${r}</td><td>${r+1}</td><td>${a}</td><td>${b}</td></tr>`,inf=r=>[r<1,r<2],F=(name,k,n,r,P,on)=>{const m=facts(k,n,r,P),q=inf(r);return `<tr${on?' class="on"':''}><td>${name}</td><td>${nz(m[1],3)}</td><td>${q[0]?'∞':nz(m[2],3)}</td><td>${q[1]?'∞':nz(m[3],2)}</td></tr>`};
+  $('jq').innerHTML=`<div class="st2"><div><p>At the end of a clamped B-spline, the slope depends only on the last two control values, the second derivative on the last three, and so on. During a dwell the height is constant and every derivative is 0. So if the first r + 1 control values of the rise are equal, its first r derivatives are 0 there and it joins the dwell with C<sup>r</sup> continuity.</p>
+    <div class="tws"><table class="jt"><tr><th>Join</th><th>Equal values at each end</th><th>What is continuous</th><th>What the follower feels</th></tr>${R(0,'Height','A blow: infinite acceleration')}${R(1,'and velocity','A jolt: infinite jerk')}${R(2,'and acceleration','Smooth, but the jerk jumps')}${R(3,'and jerk','Smoothest start and stop')}</table></div></div>
+    <div><p>The classic cam motions are Bézier curves with only locked values. The table gives their peaks as factors: multiply by h ω ⁄ β for velocity, h ω² ⁄ β² for acceleration and h ω³ ⁄ β³ for jerk. β is the rise angle and ω the cam speed, both in radians.</p>
+    <table class="jt num"><tr><th>Motion</th><th>Velocity</th><th>Accel.</th><th>Jerk</th></tr>${F('Constant velocity',3,4,0,[0,1/3,2/3,1],LAW()==='line')}${F('Cubic',3,4,1,[0,0,1,1],LAW()==='cubic')}${F('3-4-5 polynomial',5,6,2,[0,0,0,1,1,1],LAW()==='p345')}${F('4-5-6-7 polynomial',7,8,3,[0,0,0,0,1,1,1,1],LAW()==='p4567')}${['bs','custom'].includes(LAW())||S.ed?F('Your rise',S.k,S.n,S.r,S.P[0],true):''}</table></div></div>`};
+const LAW=()=>Object.keys(LAWS).find(q=>LAWS[q].k===S.k&&LAWS[q].n===S.n&&LAWS[q].r===S.r)||'custom';
+const drawT=()=>{const g=grev(C.U,S.k,S.n),ns=C.seg[0].sp.length;$('tb').innerHTML=S.P.map((P,sd)=>{const a0=sd?S.b1+S.d1:0,l=sd?S.b2:S.b1;return `<div><h4>${sd?'Return':'Rise'}: degree ${S.k}, ${S.n} points, ${ns===1?'one span, so it is a Bézier curve':ns+' spans'}</h4><div class="terms">${P.map((v,i)=>row(`${sd?'Q':'P'}${sb(i)} at ${nz(a0+l*g[i],2)}°${locked(i)?' <span class="z0">locked</span>':''}`,mn(nz(L(v*S.h),4))+' '+S.u)).join('')}</div></div>`}).join('')+`<p class="kvv" style="grid-column:1/-1;margin:0">U = [ ${C.U.map(v=>nz(v,4)).join(', ')} ]</p>`};
+const drawF=()=>{const o=now(),d=4,v=x=>mn(nz(L(x),d)),U=S.u,a=nz(S.th,1)+'°';$('pu').textContent=$('eu').textContent=$('gu').textContent=U;
+  $('fq').innerHTML=`<div class="st2"><div><p class="hint" style="margin:0 0 8px">θ is the cam angle. A prime mark (′) means a derivative by θ, in radians.</p>
+    <h4>Distance from the cam's center to the roller's center</h4><p class="eq">R(θ) = <span class="tm">base radius + roller radius + s(θ)</span></p>
+    <h4>Pitch curve</h4><p class="eq"><span class="tm">x = R sin θ,</span> &ensp;<span class="tm">y = R cos θ</span></p>
+    <h4>Cam profile: the pitch curve moved inward by the roller radius r</h4><p class="eq"><span class="tm">x = R sin θ − r sin(θ − α),</span> &ensp;<span class="tm">y = R cos θ − r cos(θ − α)</span></p>
+    <h4>Pressure angle</h4><p class="eq">α = <span class="tm">arctan( ${fr("R′",'R')} )</span></p>
+    <h4>Radius of curvature of the pitch curve</h4><p class="eq">ρ = ${fr('(R² + R′²)<sup>3/2</sup>','R² + 2R′² − R R″')}</p><p class="hint" style="margin:0">Where the path bends outward (ρ &gt; 0), the cam's own radius there is ρ − r. If that is 0 or less, the cam is undercut.</p></div>
+  <div><h4>At θ = ${a}</h4><div class="terms">${row('s',v(o.m[0])+' '+U)}${row('R',v(o.R)+' '+U)}${row('R′',v(o.m[1])+' '+U)}${row('R″',v(o.m[2])+' '+U)}${row('Pressure angle α',mn(o.al.toFixed(2))+'°')}${row('Radius of curvature ρ',Math.abs(o.rho)>1e6*S.rb?'straight':v(o.rho)+' '+U)}${row('Roller center',`(${v(o.p[0])}, ${v(o.p[1])})`)}${row('Cam profile point',`(${v(o.q[0])}, ${v(o.q[1])})`)}</div></div></div>`};
+// equations: final numbers, τ on the page and t in the copied text
+const COP=[];
+const cpb=(lab,aria,plain,html)=>{COP.push([plain,html]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
+const poly=(c,md,dc)=>{let h='';c.forEach((v,q)=>{const a=nz(Math.abs(v),dc);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=md==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${md==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return md==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
+let eqKey='';
+const drawE=force=>{const cur=spanAt(S.th>=360?0:S.th),key=C.seg.indexOf(cur.g)+'/'+cur.g.sp.indexOf(cur.s);if(!force&&key===eqKey)return;eqKey=key;COP.length=0;$('qa').setAttribute('aria-pressed',S.all);
+  const dc=dec(),cell=(g,s,q)=>{const on=g===cur.g&&s===cur.s,a=g.a0+g.len*s.a,b=a+g.len*s.w,H=L(S.h),sc=s.c.map(v=>v*H),R=sc.map((v,i)=>v+(i?0:L(S.rb+S.rr))),ar=[a*RAD,(b-a)*RAD],who=`${g.name.toLowerCase()}, span ${q+1}`;
+    const line=(n,f)=>{const B=md=>{const P=poly(f?R:sc,md,dc);if(!f)return P;const A=poly(ar,md,6),one=/^[\d.]+$/.test(poly(R,'p',dc));return md==='p'?`${one?P:`(${P})`}*${f}(${A})`:`${one?P:`(${P})`} ${f}(${A})`};return `<div class="eqb"><p class="eq">${n}(τ) = ${B('d')}</p>${cpb(`Copy ${n}(t)`,`Copy ${n}(t), ${who}`,`${n}(t) = ${B('p')}`,`<p>${n}(t) = ${B('h')}</p>`)}</div>`};
+    return `<div class="pc${on?' on':''}"><h4 style="margin-top:0">${g.name}${g.sp.length>1?`, span ${q+1} of ${g.sp.length}`:''}: cam angle ${nz(a,2)}° to ${nz(b,2)}°</h4>${line('s')}${line('x','sin')}${line('y','cos')}</div>`};
+  $('eq').innerHTML=S.all?`<div class="st2">${C.seg.map(g=>`<div><h4>${g.name}</h4>${g.sp.map((s,q)=>cell(g,s,q)).join('')}</div>`).join('')}</div>`:cell(cur.g,cur.s,cur.g.sp.indexOf(cur.s))};
+
+/* ---------- downloads ---------- */
+const FILES={prof:()=>[`cam-profile-${S.u}.asc`,null,o=>[...o.q.map(v=>nz(L(v),dec())),'0'].join(' ')],mot:()=>[`cam-motion-${S.u}-${nz(S.N,2)}rpm.csv`,`angle (deg),displacement (${S.u}),velocity (${S.u}/s),acceleration (${S.u}/s^2),jerk (${S.u}/s^3)`,o=>o.m.map((v,q)=>q?String(+(v*C.w**q/UN[S.u]).toPrecision(9)):nz(L(v),dec()))]};
+document.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>{const[name,head,f]=FILES[b.dataset.dl](),rows=head?[head]:[];for(let t=0;t<360;t++){const{g,s,t:q}=spanAt(t);const r=f(geo(t,val(g,s,q)));rows.push(head?[t,...r].join(','):r)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:head?'text/csv':'text/plain'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}));
+
+/* ---------- controls ---------- */
+const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
+const drawUI=()=>{press('dg',S.k);press('jn',S.r);$('law').value=LAW();$('cu').value=S.u;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
+  const lo=Math.max(S.k+1,2*(S.r+1));if($('np').dataset.lo!==String(lo)){$('np').dataset.lo=lo;$('np').innerHTML=Array.from({length:13-lo},(_,i)=>`<option>${i+lo}</option>`).join('')}$('np').value=S.n;
+  $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length};
+const drawA=()=>{$('t').value=S.th;$('to').textContent='θ = '+nz(S.th,0)+'°';drawC();drawG();drawF();drawE()};
+const draw=()=>{if(dirty)compute();drawUI();drawP();drawS();drawJ();drawT();eqKey='';drawA()};
+const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
+const fix=()=>{S.k=Math.max(S.k,S.r+1);S.n=Math.min(12,Math.max(S.n,S.k+1,2*(S.r+1)));refit();draw()};
+$('law').addEventListener('change',e=>{save();Object.assign(S,LAWS[e.target.value]);refit();draw()});
+pick('dg',v=>{save();const bez=S.n===S.k+1;S.k=+v;S.r=Math.min(S.r,S.k-1);if(bez)S.n=S.k+1;fix()});
+pick('jn',v=>{save();S.r=+v;fix()});
+$('np').addEventListener('change',e=>{save();S.n=+e.target.value;refit();draw()});
+$('cu').addEventListener('change',e=>{save();S.u=e.target.value;draw()});
+pick('so',v=>{S.show[v]=!S.show[v];drawUI();drawC()});
+PR.forEach(p=>{const k=p[0];let sv=false;const set=(x,strict)=>{const[a,b,,f]=lims(p),v=x*f;if(!isFinite(v)||strict&&(v<a-1e-9||v>b+1e-9))return;if(!sv){save();sv=true}S[k]=Math.max(a,Math.min(b,v));dirty=true;draw()};
+  $('r_'+k).addEventListener('input',e=>set(+e.target.value));$('r_'+k).addEventListener('change',()=>sv=false);
+  $('v_'+k).addEventListener('input',e=>{if(e.target.value!=='')set(+e.target.value,true)});$('v_'+k).addEventListener('change',e=>{if(e.target.value!=='')set(+e.target.value);sv=false;e.target.value=nz(S[k]/lims(p)[3],4)})});
+$('gs').addEventListener('click',()=>{S.snap=!S.snap;drawUI()});
+$('rl').addEventListener('click',()=>{save();refit();draw()});
+const undo=()=>{if(!HI.length)return;Object.assign(S,JSON.parse(HI.pop()));dirty=true;draw()};
+$('un').addEventListener('click',undo);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
+$('qa').addEventListener('click',()=>{S.all=!S.all;drawE(true)});
+$('t').addEventListener('input',e=>{S.th=+e.target.value;drawA()});
+let raf=0,prev=0;
+const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.th=(S.th+dt*60)%360;drawA();raf=requestAnimationFrame(tick)};
+$('pt').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0}else{prev=0;raf=requestAnimationFrame(tick)}$('pt').textContent=raf?'Pause':'Play';$('pt').setAttribute('aria-pressed',String(!!raf))});
+
+/* dragging control heights */
+let drag=null;
+const loc=e=>{const r=$('sg').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const hit=(px,py,r)=>{const f=sgm(),a=[];f.pts.forEach((P,sd)=>P.forEach((q,i)=>{if(!locked(i))a.push([sd,i,...q])}));const j=nearest(a.map(q=>[q[2],q[3]]),px,py,r);return j<0?null:a[j]};
+$('sg').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=loc(e),h=hit(px,py,grabRadius(e));if(!h)return;e.preventDefault();drag={sd:h[0],i:h[1],oy:h[3]-py,saved:false};$('sg').setPointerCapture(e.pointerId)});
+$('sg').addEventListener('touchstart',e=>{const t=e.touches[0],r=$('sg').getBoundingClientRect();if(hit(t.clientX-r.left,t.clientY-r.top,32))e.preventDefault()},{passive:false}); // a finger on a point drags it, elsewhere it scrolls the page
+$('sg').addEventListener('pointermove',e=>{const[px,py]=loc(e);if(!drag){$('sg').style.cursor=hit(px,py,16)?'ns-resize':'default';return}
+  if(!drag.saved){save();drag.saved=true}
+  let v=sgm().iY(py+drag.oy);if(S.snap){const H=L(S.h),st=nice(H/40);v=Math.round(v*H/st)*st/H}
+  S.P[drag.sd]=S.P[drag.sd].map((q,i)=>i===drag.i?Math.max(YL,Math.min(YH,v)):q);S.ed=true;dirty=true;draw()});
+const drop=()=>{drag=null};$('sg').addEventListener('pointerup',drop);$('sg').addEventListener('pointercancel',drop);
+
+/* copy buttons: plain text for equation boxes, and a formatted version for Word or Docs */
+const copy=async([text,html])=>{try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
+  let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true};
+  document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
+$('eq').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;copy(COP[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})});
+
+window.claude?.hot?.snapshot?.(()=>({...Object.fromEntries(KEYS.map(q=>[q,S[q]])),th:S.th,show:S.show,snap:S.snap,all:S.all}));
+const start=d=>{if(d&&Array.isArray(d.P)&&d.P.length===2)Object.assign(S,d);else refit();draw();const ro=new ResizeObserver(()=>drawA());['cv','sg','mg'].forEach(i=>ro.observe($(i)))};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to ''.
+  It never runs on claude.ai, which blocks outside scripts anyway.
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
