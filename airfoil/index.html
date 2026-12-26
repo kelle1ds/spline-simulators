@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NACA airfoil simulator</title>
+<meta name="claude:search" content="An interactive B-spline application: design a NACA 4-digit airfoil with one B-spline for the upper profile and one for the lower profile. Sliders set the camber, its position and the thickness; the page fits both B-splines, shows the largest error, joins them at the nose with G0, G1 or G2 continuity, and lets you drag control points. Copy buttons give the control points, knot vectors and each span's x(t) and y(t) for CAD. Includes classroom exercises with answers and an APA reference list.">
+<meta name="description" content="Free interactive NACA airfoil simulator for students: fit B-splines to the upper and lower profiles of a NACA 4-digit airfoil, join them at the nose with G0, G1 or G2 continuity, drag control points, and copy the points, knots and equations into CAD.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/airfoil/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NACA airfoil simulator">
+<meta property="og:description" content="Fit B-splines to the upper and lower profiles of a NACA airfoil, join them smoothly at the nose, and copy the result into CAD. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/airfoil/">
+<meta property="og:image" content="https://spline-simulator.com/airfoil/og-image.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An airfoil drawn with a blue upper B-spline and an orange lower B-spline, with their control points">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NACA airfoil simulator">
+<meta name="twitter:description" content="B-splines for the upper and lower profiles of a NACA 4-digit airfoil, joined at the nose with G0, G1 or G2 continuity.">
+<meta name="twitter:image" content="https://spline-simulator.com/airfoil/og-image.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+:root{--up:#3a6ee8;--lo:#d9720b}
+@media (prefers-color-scheme:dark){:root{--up:#7da2ff;--lo:#ffa64d}}
+:root[data-theme=light]{--up:#3a6ee8;--lo:#d9720b}:root[data-theme=dark]{--up:#7da2ff;--lo:#ffa64d}
+.u{color:var(--up)}.l{color:var(--lo)}
+#cv{height:clamp(280px,46vh,440px)}
+#eg{width:100%;height:240px;display:block}
+.sl{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 3em;gap:4px 12px;align-items:center;font-size:15px}
+.sl input{min-width:0}
+.sl output{font:500 14px "Red Hat Mono",monospace;text-align:right}
+.af{fill:var(--mute);opacity:.13}
+.ex0{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-dasharray:5 4}
+.cam{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:1 5;stroke-linecap:round}
+.cu{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cu.on{stroke-width:7}
+.pg{fill:none;stroke-width:1.3;stroke-dasharray:5 5;opacity:.75}
+.cb{stroke-width:1;opacity:.55}
+.cbo{fill:none;stroke-width:1.5;opacity:.85}
+.peq{display:grid;gap:20px}
+.peq .card{position:static;padding:22px 26px 24px}
+.peq .card>p{max-width:78ch}
+.peq .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
+.peq .eq .tm,.ux .tm{white-space:nowrap;display:inline-block}
+.peq h3{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:20px}
+.peq h4{margin:14px 0 2px;font-size:15px}
+.peq .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:12px 0}
+.peq .pc.on{border-left-color:var(--acc)}
+.st2{display:grid;gap:14px 40px;align-items:start}
+.st2>div>:first-child{margin-top:0}
+.eqb{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+.eqb .eq{flex:1 1 260px}
+.ux{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline;margin:6px 0 6px}
+.ux>span{line-height:2.6}
+.ux .nm{white-space:nowrap}
+.ux small{color:var(--mute);margin-left:8px;white-space:nowrap}
+.kvv{font:14px/1.75 "Red Hat Mono",monospace;overflow-wrap:anywhere;margin:0 0 10px}
+.jt{width:100%;border-collapse:collapse;font-size:15px}
+.jt th,.jt td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.jt tr.on td{font-weight:700}
+.leg2{display:flex;flex-wrap:wrap;gap:4px 18px}
+.leg2 b::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+@media(min-width:1000px){.st2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.peq .card{padding:16px 16px 18px}.ux{grid-template-columns:minmax(0,1fr)}.ux>span:not(.nm){overflow-x:auto}.ux .nm:empty{display:none}#cv{height:auto;aspect-ratio:1.6}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../airfoil/" aria-current="page">Applications</a></div>
+</div></nav>
+<header class="band"><div class="in">
+  <h1>NACA airfoil simulator</h1>
+  <p>An airfoil is the cross-section of a wing. The NACA 4-digit airfoils are defined by formulas, but CAD systems store shapes as splines, so the shape has to be converted. Here one B-spline makes the upper profile and a second one makes the lower profile. See how few control points they need, how to join them smoothly at the nose, and what happens when you drag a point.</p>
+  <div class="bar">
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div></div>
+    <div class="grp"><label class="lab" for="nu">Upper control points</label><select id="nu"></select></div>
+    <div class="grp"><label class="lab" for="nl">Lower control points</label><select id="nl"></select></div>
+    <div class="grp"><span class="lab">Join at the nose</span><div class="row" id="jn"><button data-v="0">G0</button><button data-v="1">G1</button><button data-v="2">G2</button></div></div>
+    <div class="grp"><span class="lab">Point spacing</span><div class="row" id="sp"><button data-v="nose">Closer at the nose</button><button data-v="even">Even</button></div></div>
+    <div class="grp"><span class="lab">Trailing edge</span><div class="row" id="te"><button data-v="open">Open</button><button data-v="closed">Closed</button></div></div>
+    <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="all">Whole</button><button data-v="nose">Nose</button><button data-v="tail">Tail</button></div></div>
+    <div class="grp"><span class="lab">Show</span><div class="row" id="so"><button data-v="exact">NACA shape</button><button data-v="camber">Camber line</button><button data-v="pts">Control points</button><button data-v="comb">Curvature comb</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="gs" aria-pressed="false">Grid Snap Off</button><button id="un">Undo</button><button id="rl">Reset to NACA</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <svg id="cv" aria-label="The airfoil, its two B-splines and their control points"></svg>
+    <div class="tr"><button id="pt" aria-pressed="false">Play</button><label for="t" class="hint" style="margin:0">Parameter</label><input id="t" type="range" min="0" max="1000" value="300"><output id="to">t = 0.3</output></div>
+    <p class="hint leg2"><b class="u">Upper profile, points P<sub>i</sub></b><b class="l">Lower profile, points Q<sub>i</sub></b></p>
+    <p class="hint">Drag any point except the nose, which stays at the origin. Only the thick spans change while you drag. Use the Nose view to reach the points that sit close together there. Lengths are fractions of the chord, the straight line from nose to trailing edge.</p>
+  </div>
+  <div class="side">
+    <h3 id="nm">NACA 2412</h3>
+    <div class="sl">
+      <label for="sm">Camber m (% chord)</label><input id="sm" type="range" min="0" max="9" step="1"><output id="smo"></output>
+      <label for="spp">Its position p (% chord)</label><input id="spp" type="range" min="20" max="70" step="10"><output id="spo"></output>
+      <label for="st">Thickness T (% chord)</label><input id="st" type="range" min="6" max="24" step="1"><output id="sto"></output>
+    </div>
+    <p class="hint" id="nd" style="margin-bottom:12px"></p>
+    <hr>
+    <h3 id="fh">How close is the fit?</h3>
+    <div class="terms" id="fi"></div>
+    <h3>At the nose</h3>
+    <div class="terms" id="no"></div>
+    <p class="hint" id="nt" style="margin:0"></p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Where the fit misses</h2><p>The distance from each B-spline to the true NACA profile, from the nose (t = 0) to the trailing edge (t = 1), as a percentage of the chord. The dots under the graph are the knots, where one span ends and the next begins.</p></div></div>
+  <svg id="eg" aria-label="Graph of the distance between each B-spline and the true profile"></svg>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <div class="hd2"><div><h2>From the NACA formula to B-splines</h2><p>The first box is the true shape. The second is the pair of B-splines that stands in for it, ready to copy. The third explains the join between them.</p></div></div>
+  <div class="peq">
+    <div class="card"><h3>The NACA 4-digit formula</h3><div id="nq"></div></div>
+    <div class="card"><h3>Control points and knot vectors</h3><div class="st2" id="tb"></div></div>
+    <div class="card"><h3>Equations of the two profiles</h3>
+      <p>Each span has its own parameter τ that runs from 0 to 1. The equations are multiplied out, so they can go straight into a CAD equation curve. The Copy buttons use a plain t in place of τ. Values are in chords: multiply them by the chord length you need.</p>
+      <div class="row"><button id="qa" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="false">Show basis functions</button></div>
+      <div class="st2" id="eq" style="margin-top:14px"></div>
+    </div>
+    <div class="card"><h3>Joining the profiles at the nose</h3><div id="jq"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Use the page as a lecture demo on curve fitting, or as a lab that ends with an airfoil in the students' own CAD system. Answers are hidden until a student opens them.</p></div></div>
+  <div class="ex" id="exs">
+    <article>
+      <h3>Read the number</h3>
+      <p><b>Set up:</b> NACA 2412. The wing has a chord of 2 m.</p>
+      <p><b>Ask:</b> How large is the maximum camber, where is it, and how thick is the wing?</p>
+      <details><summary>Answer</summary><p>The first digit is the camber: 2% of 2 m = 40 mm. The second is its position in tenths of the chord: 0.4 × 2 m = 0.8 m from the nose. The last two are the thickness: 12% of 2 m = 240 mm.</p></details>
+    </article>
+    <article>
+      <h3>Where should the points go?</h3>
+      <p><b>Set up:</b> NACA 2412, degree 3, 8 points on each profile, G0. Use the Nose view.</p>
+      <p><b>Ask:</b> Switch Point spacing from Closer at the nose to Even. What happens to the error and to the shape of the nose, and why?</p>
+      <details><summary>Answer</summary><p>The largest error grows from about 0.01% to more than 0.5% of the chord, and the profiles meet at a corner of about 86°. With even spacing the first span covers a long piece of the profile, and one cubic piece cannot follow both the tight nose and the flat part behind it.</p></details>
+    </article>
+    <article>
+      <h3>How few points are enough?</h3>
+      <p><b>Set up:</b> NACA 2412, degree 3, G2, points closer at the nose.</p>
+      <p><b>Ask:</b> Find the fewest points for each profile that keep its error under 0.02% of the chord. Why might the two answers differ?</p>
+      <details><summary>Answer</summary><p>8 for the upper profile and 6 for the lower. The upper profile is more strongly curved, because the camber adds to the thickness there. On the lower side they partly cancel, so the profile is flatter and easier to fit.</p></details>
+    </article>
+    <article>
+      <h3>A symmetric airfoil</h3>
+      <p><b>Set up:</b> Camber 0%, thickness 12%, G1, the same number of points on both profiles.</p>
+      <p><b>Ask:</b> How are the points P<sub>i</sub> and Q<sub>i</sub> related? Only G1 is asked for, so why does the page report G2?</p>
+      <details><summary>Answer</summary><p>Each Q<sub>i</sub> is P<sub>i</sub> mirrored in the x-axis. Mirror images have the same curvature at the nose, so a smooth symmetric nose is always G2.</p></details>
+    </article>
+    <article>
+      <h3>Local control</h3>
+      <p><b>Set up:</b> Degree 3, 8 points on the upper profile.</p>
+      <p><b>Ask:</b> Which spans can change when you drag P<sub>5</sub>? Predict the range of t, then drag it and watch the thick spans.</p>
+      <details><summary>Answer</summary><p>P<sub>5</sub> acts from u<sub>5</sub> = 0.4 to u<sub>9</sub> = 1, so spans 3, 4 and 5 of the five change. The nose and the lower profile stay as they were.</p></details>
+    </article>
+    <article>
+      <h3>What the join costs</h3>
+      <p><b>Set up:</b> NACA 2412, Nose view, curvature comb on.</p>
+      <p><b>Ask:</b> Drag P<sub>2</sub> with G0, then Undo and try G1, then G2. Which points on the lower profile move each time, and what does the comb do at the nose?</p>
+      <details><summary>Answer</summary><p>With G0 and G1 none move, and the comb jumps at the nose. With G2, Q<sub>2</sub> moves to keep the curvatures equal and the comb stays connected. P<sub>1</sub> is different: moving it also turns Q<sub>1</sub> with G1, and moves both Q<sub>1</sub> and Q<sub>2</sub> with G2.</p></details>
+    </article>
+    <article>
+      <h3>Curvature by hand</h3>
+      <p><b>Set up:</b> NACA 2412, degree 3, 8 points, G2.</p>
+      <p><b>Ask:</b> Use P<sub>1</sub>, P<sub>2</sub> and the knots u<sub>4</sub> and u<sub>5</sub> to work out the curvature at the nose, then the nose radius. Check it against the panel.</p>
+      <details><summary>Answer</summary><p>u<sub>4</sub> = 0.2 and u<sub>5</sub> = 0.4, so κ = ⅔ × ½ × E ⁄ D² = E ⁄ (3D²). With E and D from the last box above, κ ≈ 63.3 and the radius is 1 ⁄ κ ≈ 0.0158 of the chord.</p></details>
+    </article>
+    <article>
+      <h3>Take it into CAD</h3>
+      <p><b>Set up:</b> Any airfoil you like, with a chord length of your choice.</p>
+      <p><b>Ask:</b> Copy the control points and knots into your CAD system and make one degree-3 curve for each profile. How can you check that they match this page?</p>
+      <details><summary>Answer</summary><p>Multiply the points by the chord length first. Then compare the knot vector, a few points at the knots, and the curvature comb at the nose. If your CAD system does not accept knots, use the equations: one curve per span, with t from 0 to 1.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>Why two curves</h3><p>NACA defines the airfoil as a camber line with thickness added on both sides. Two B-splines follow the same idea, and each can have its own control points.</p></div>
+  <div><h3>Why closer at the nose</h3><p>The nose curves far more tightly than the rest. Setting x close to t² bunches the points and spans there, where the shape needs them.</p></div>
+  <div><h3>Shape only</h3><p>This page is about geometry. It does not calculate lift, drag or pressure, and an edited shape is no longer a NACA airfoil.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The airfoil formulas and spline methods on this page are described in the following sources.</p>
+  <ul>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann. <a href="https://doi.org/10.1016/B978-1-55860-737-8.X5000-5">https://doi.org/10.1016/B978-1-55860-737-8.X5000-5</a></li>
+    <li>Jacobs, E. N., Ward, K. E., &amp; Pinkerton, R. M. (1933). <i>The characteristics of 78 related airfoil sections from tests in the variable-density wind tunnel</i> (NACA Report No. 460). National Advisory Committee for Aeronautics. <a href="https://ntrs.nasa.gov/citations/19930091108">https://ntrs.nasa.gov/citations/19930091108</a></li>
+    <li>Ladson, C. L., Brooks, C. W., Jr., Hill, A. S., &amp; Sproles, D. W. (1996). <i>Computer program to obtain ordinates for NACA airfoils</i> (NASA Technical Memorandum 4741). National Aeronautics and Space Administration. <a href="https://ntrs.nasa.gov/citations/19970008124">https://ntrs.nasa.gov/citations/19970008124</a></li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=5"></script>
+<script>
+{
+const{knots,spanD,coxDeBoor,fmt,plane,grid,nearest,grabRadius}=SplineCore;
+const $=id=>document.getElementById(id),PI=Math.PI,hyp=Math.hypot;
+const COL=['var(--up)','var(--lo)'],CL=['u','l'],PT=['P','Q'],NAME=['Upper','Lower'];
+const DEF={m:2,p:40,T:12,k:3,n:[8,8],sp:'nose',jn:2,te:'open'};
+const S={...structuredClone(DEF),P:null,ed:false,f:.3,view:'all',show:{exact:true,camber:false,pts:true,comb:false},snap:false,all:false,basis:false};
+const HI=[];
+const save=()=>{HI.push(JSON.stringify({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed}));if(HI.length>80)HI.shift()};
+const sb=s=>`<sub>${s}</sub>`;
+const nz=(v,d)=>{const s=v.toFixed(d).replace(/\.?0+$/,'');return s==='-0'||s===''?'0':s};
+const mn=s=>String(s).replace(/-/g,'−');
+const pc=v=>(v*100).toFixed(3)+'%';
+
+/* ---------- the true NACA profile ----------
+   s = √x keeps everything smooth at the nose: the thickness becomes a polynomial in s. */
+const foil=()=>{const m=S.m/100,p=S.p/100,T=S.T/100,e=S.te==='closed'?.1036:.1015;
+  const yt=x=>5*T*(.2969*Math.sqrt(x)-.1260*x-.3516*x*x+.2843*x**3-e*x**4);
+  const yc=x=>x<p?m/p**2*(2*p*x-x*x):m/(1-p)**2*(1-2*p+2*p*x-x*x);
+  const dy=x=>x<p?2*m/p**2*(p-x):2*m/(1-p)**2*(p-x);
+  const at=(sd,s)=>{const x=s*s,th=Math.atan(dy(x)),y=yt(x),g=sd?-1:1;return[x-g*y*Math.sin(th),yc(x)+g*y*Math.cos(th)]};
+  const th0=Math.atan(dy(0)),a=5*T*.2969;
+  return{m,p,T,e,yt,yc,dy,at,th0,k0:2/(a*a*Math.cos(th0)),name:'NACA '+S.m+(S.m?S.p/10:0)+String(S.T).padStart(2,'0')}};
+let F=null,EX=null;
+const NS=600;
+const prepare=()=>{F=foil();EX=[0,1].map(sd=>{const q=Array.from({length:NS+1},(_,i)=>F.at(sd,i/NS)),L=[0];for(let i=1;i<=NS;i++)L.push(L[i-1]+hyp(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));return{q,L}})};
+// Which s belongs to parameter t: s = t bunches points at the nose (x = t²); "even" uses equal steps of length along the profile.
+const sOf=(sd,t)=>{if(S.sp==='nose')return t;const{L}=EX[sd],w=t*L[NS];let a=0,b=NS;while(b-a>1){const c=a+b>>1;L[c]<=w?a=c:b=c}return(a+(w-L[a])/(L[b]-L[a]||1))/NS};
+
+/* ---------- least-squares fit ---------- */
+const solve=(A,b)=>{const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];if(f)for(let j=c;j<=n;j++)M[r][j]-=f*M[c][j]}}
+  const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let v=M[i][n];for(let j=i+1;j<n;j++)v-=M[i][j]*x[j];x[i]=v/M[i][i]}return x};
+const UK=sd=>knots(S.n[sd]-1,S.k,'clamped');
+// Frame at the nose: d points along the profile, e towards the inside of the airfoil.
+const eOf=(sd,d)=>sd?[-d[1],d[0]]:[d[1],-d[0]];
+const cK=U=>(S.k-1)*U[S.k+1]/(S.k*U[S.k+2]); // curvature = cK * E / D², with D = |P1 - P0| and E = the part of P2 - P0 along e
+const fit=sd=>{const k=S.k,n=S.n[sd]-1,U=UK(sd),J=240,g=sd?-1:1,d=[-g*Math.sin(F.th0),g*Math.cos(F.th0)],e=eOf(sd,d);
+  const N=Array.from({length:n+1},()=>Array(n+1).fill(0)),R=[Array(n+1).fill(0),Array(n+1).fill(0)],end=F.at(sd,1);let yy=[0,0];
+  for(let j=0;j<=J;j++){const t=j/J,B=coxDeBoor(t,U,k,spanD(t,U,k))[k],q=F.at(sd,sOf(sd,t)),v=[q[0]*d[0]+q[1]*d[1],q[0]*e[0]+q[1]*e[1]];
+    yy[0]+=v[0]**2;yy[1]+=v[1]**2;for(let a=0;a<=n;a++){if(!B[a])continue;R[0][a]+=B[a]*v[0];R[1][a]+=B[a]*v[1];for(let b=0;b<=n;b++)N[a][b]+=B[a]*B[b]}}
+  // least squares for one coordinate with some points held fixed: returns the points and the squared error
+  const ls=(c,fx)=>{const fr=[];for(let i=0;i<=n;i++)if(!(i in fx))fr.push(i);const x=Array(n+1).fill(0);for(const i in fx)x[i]=fx[i];
+    if(fr.length){const s=solve(fr.map(i=>fr.map(j=>N[i][j])),fr.map(i=>{let v=R[c][i];for(const j in fx)v-=N[i][j]*fx[j];return v}));fr.forEach((i,q)=>x[i]=s[q])}
+    let E=yy[c];for(let i=0;i<=n;i++){E-=2*x[i]*R[c][i];for(let j=0;j<=n;j++)E+=x[i]*x[j]*N[i][j]}return{x,E}};
+  const ed=end[0]*d[0]+end[1]*d[1],ee=end[0]*e[0]+end[1]*e[1];let X,Y;
+  if(S.jn===0){X=ls(0,{0:0,[n]:ed}).x;Y=ls(1,{0:0,[n]:ee}).x}
+  else if(S.jn===1){X=ls(0,{0:0,[n]:ed}).x;if(X[1]<.002)X=ls(0,{0:0,1:.002,[n]:ed}).x;Y=ls(1,{0:0,1:0,[n]:ee}).x}
+  else{const c=cK(U),run=D=>{const a=ls(0,{0:0,1:D,[n]:ed}),b=ls(1,{0:0,1:0,2:F.k0*D*D/c,[n]:ee});return{E:a.E+b.E,a,b}};
+    let bi=1,bE=1/0;for(let i=1;i<=40;i++){const E=run(.4*(i/40)**2).E;if(E<bE){bE=E;bi=i}} // scan, then golden section
+    let lo=.4*((bi-1)/40)**2+1e-5,hi=.4*((bi+1)/40)**2;const G=(Math.sqrt(5)-1)/2;let p=hi-G*(hi-lo),q=lo+G*(hi-lo),fp=run(p).E,fq=run(q).E;
+    for(let i=0;i<32;i++){if(fp<fq){hi=q;q=p;fq=fp;p=hi-G*(hi-lo);fp=run(p).E}else{lo=p;p=q;fp=fq;q=lo+G*(hi-lo);fq=run(q).E}}
+    const r=run((lo+hi)/2);X=r.a.x;Y=r.b.x}
+  const P=X.map((x,i)=>[x*d[0]+Y[i]*e[0],x*d[1]+Y[i]*e[1]]);P[0]=[0,0];P[n]=end;return P};
+const refit=()=>{prepare();S.P=[fit(0),fit(1)];S.ed=false;dirty=true};
+
+/* ---------- spans as polynomials in τ, 0 to 1 ---------- */
+const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i===j?1:0]);
+  const lin=(P,c0,c1)=>{const r=Array(P.length+1).fill(0);P.forEach((c,k)=>{r[k]+=c0*c;r[k+1]+=c1*c});return r};
+  const add=(a,b)=>{const r=Array(Math.max(a.length,b.length)).fill(0);a.forEach((c,k)=>r[k]+=c);b.forEach((c,k)=>r[k]+=c);return r};
+  for(let k=1;k<=p;k++){const M=[];for(let i=0;i<m-k;i++){const a=U[i+k]-U[i],b=U[i+k+1]-U[i+1];M.push(add(a?lin(N[i],-U[i]/a,1/a):[0],b?lin(N[i+1],U[i+k+1]/b,-1/b):[0]))}N=M}
+  return N};
+let dirty=true,C=null; // C: everything worked out from the control points
+const ev=(c,x)=>{let v=0;for(let i=c.length-1;i>=0;i--)v=v*x+c[i];return v};
+const dv=c=>c.slice(1).map((v,i)=>v*(i+1));
+const compute=()=>{C=[0,1].map(sd=>{const U=UK(sd),k=S.k,P=S.P[sd],sp=[];
+    for(let j=k;j<U.length-1-k;j++){if(!(U[j]<U[j+1]))continue;const a=U[j],w=U[j+1]-a,N=polyN(U.map(v=>(v-a)/w),k,j),X=Array(k+1).fill(0),Y=Array(k+1).fill(0);
+      for(let i=j-k;i<=j;i++)for(let q=0;q<=k;q++){const c=N[i][q]||0;X[q]+=c*P[i][0];Y[q]+=c*P[i][1]}
+      sp.push({j,a,w,N,X,Y,X1:dv(X),Y1:dv(Y),X2:dv(dv(X)),Y2:dv(dv(Y))})}
+    return{U,P,sp}});
+  C.forEach((c,sd)=>{const q=EX[sd].q,M=48,e=[];let mx=0,mt=0,h=0;
+    c.sp.forEach((s,si)=>{for(let i=si?1:0;i<=M;i++){const x=ev(s.X,i/M),y=ev(s.Y,i/M);let b=1/0;
+        for(let r=0;r<NS;r++){const A=q[r],B=q[r+1],ux=B[0]-A[0],uy=B[1]-A[1],vx=x-A[0],vy=y-A[1],f=Math.max(0,Math.min(1,(vx*ux+vy*uy)/(ux*ux+uy*uy))),d=(vx-f*ux)**2+(vy-f*uy)**2;if(d<b)b=d}
+        const d=Math.sqrt(b),t=s.a+s.w*i/M;e.push([t,d]);if(d>mx){mx=d;mt=t;h=x}}});
+    c.err=e;c.mx=mx;c.mt=mt;c.mxx=h});
+  dirty=false};
+const spOf=(sd,t)=>{const a=C[sd].sp;let r=a[0];a.forEach(s=>{if(t>=s.a)r=s});return r};
+const pos=(sd,t)=>{const s=spOf(sd,t),u=(t-s.a)/s.w;return[ev(s.X,u),ev(s.Y,u)]};
+// Signed curvature, positive where the profile bends towards the inside of the airfoil at the nose.
+const curv=(sd,s,u)=>{const x=ev(s.X1,u),y=ev(s.Y1,u),v=hyp(x,y);return v<1e-12?0:(x*ev(s.Y2,u)-y*ev(s.X2,u))/v**3*(sd?1:-1)};
+const noseK=sd=>curv(sd,C[sd].sp[0],0);
+const noseA=()=>{const a=S.P[0][1],b=S.P[1][1];return 180-Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1])/(hyp(...a)*hyp(...b)))))*180/PI};
+
+/* ---------- editing with the nose join kept ---------- */
+const DMIN=.002;
+const setK=(sd,K)=>{const P=S.P[sd],D=hyp(...P[1]),d=[P[1][0]/D,P[1][1]/D],e=eOf(sd,d),a=P[2][0]*d[0]+P[2][1]*d[1],E=K*D*D/cK(UK(sd));P[2]=[a*d[0]+E*e[0],a*d[1]+E*e[1]]};
+const getK=sd=>{const P=S.P[sd],D=hyp(...P[1]),e=eOf(sd,[P[1][0]/D,P[1][1]/D]);return cK(UK(sd))*(P[2][0]*e[0]+P[2][1]*e[1])/D**2};
+const movePt=(sd,i,q)=>{const A=S.P[sd],B=S.P[1-sd],n=A.length-1;
+  if(i===n){A[n]=q;if(S.te==='closed')B[B.length-1]=[...q];return}
+  if(i===1){let D=hyp(...q),o=hyp(...A[1]);if(D<DMIN){const u=D<1e-9?[A[1][0]/o,A[1][1]/o]:[q[0]/D,q[1]/D];q=[u[0]*DMIN,u[1]*DMIN];D=DMIN}
+    const b=hyp(...B[1]);A[1]=q;if(S.jn){const L=S.jn===2?Math.max(DMIN,b*D/o):b;B[1]=[-q[0]/D*L,-q[1]/D*L];if(S.jn===2)setK(1-sd,getK(sd))}return}
+  A[i]=q;if(i===2&&S.jn===2)setK(1-sd,getK(sd))};
+const enforce=()=>{if(!S.jn)return;const A=S.P[0],B=S.P[1],D=hyp(...A[1]),b=hyp(...B[1]);B[1]=[-A[1][0]/D*b,-A[1][1]/D*b];if(S.jn===2)setK(1,getK(0))};
+
+/* ---------- main picture ---------- */
+const region=()=>{const f=Math.max(1,S.T/12,.8+S.m/12);if(S.view==='nose')return{x0:-.04*f,x1:.26*f,y0:-.075*f,y1:.075*f};if(S.view==='tail')return{x0:.8,x1:1.04,y0:-.06,y1:.06};return{x0:-.05,x1:1.05,y0:-.25,y1:.25}};
+const cm=()=>{const m=plane($('cv'),region()),x0=m.WX(m.R.x0),y1=m.WY(m.R.y1);return{...m,wx:px=>m.R.x0+(px-x0)/m.u,wy:py=>m.R.y1-(py-y1)/m.u}};
+const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+let lit=[new Set(),new Set()];
+const sbT=i=>`<tspan baseline-shift="sub" font-size="10">${i}</tspan>`;
+const drawC=()=>{const sv=$('cv'),m=cm(),X=m.WX,Y=m.WY,vis=q=>{const x=X(q[0]),y=Y(q[1]);return x>-5&&x<m.W+5&&y>-5&&y<m.H+5};
+  let h=grid(m,'gcv',S.view==='all'?.1:.05);
+  if(S.show.exact)h+=`<path class="af" d="${dP(EX[0].q,X,Y)}${dP(EX[1].q.slice().reverse(),X,Y).replace('M','L')}Z"/>`+EX.map(e=>`<path class="ex0" d="${dP(e.q,X,Y)}"/>`).join('');
+  if(S.show.camber)h+=`<path class="cam" d="${dP(Array.from({length:101},(_,i)=>[i/100,F.yc(i/100)]),X,Y)}"/>`;
+  if(S.show.comb){const sm=C.map((c,sd)=>c.sp.flatMap(s=>Array.from({length:25},(_,i)=>{const u=i/24,x=ev(s.X1,u),y=ev(s.Y1,u),v=hyp(x,y)||1,g=sd?1:-1;return{q:[ev(s.X,u),ev(s.Y,u)],n:[y/v*g,-x/v*g],k:curv(sd,s,u)}})));
+    let mx=0;sm.flat().forEach(o=>{if(vis(o.q))mx=Math.max(mx,Math.abs(o.k))});const sc=mx?.13*(m.R.y1-m.R.y0)*(S.view==='all'?.8:1.5)/mx:0;
+    sm.forEach((a,sd)=>{const tip=a.map(o=>[o.q[0]+o.n[0]*o.k*sc,o.q[1]+o.n[1]*o.k*sc]);h+=a.map((o,i)=>`<line class="cb" stroke="${COL[sd]}" x1="${X(o.q[0]).toFixed(1)}" y1="${Y(o.q[1]).toFixed(1)}" x2="${X(tip[i][0]).toFixed(1)}" y2="${Y(tip[i][1]).toFixed(1)}"/>`).join('')+`<path class="cbo" stroke="${COL[sd]}" d="${dP(tip,X,Y)}"/>`})}
+  if(S.te==='open'||hyp(C[0].P.at(-1)[0]-C[1].P.at(-1)[0],C[0].P.at(-1)[1]-C[1].P.at(-1)[1])>1e-6){const a=C[0].P.at(-1),b=C[1].P.at(-1);h+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="var(--ink)" stroke-width="2"/>`}
+  C.forEach((c,sd)=>{c.sp.forEach((s,q)=>{h+=`<path class="cu${lit[sd].has(q)?' on':''}" stroke="${COL[sd]}" d="${dP(Array.from({length:33},(_,i)=>[ev(s.X,i/32),ev(s.Y,i/32)]),X,Y)}"/>`});
+    c.sp.slice(1).forEach(s=>{h+=`<circle class="kd" cx="${X(s.X[0])}" cy="${Y(s.Y[0])}" r="3.5"/>`})});
+  if(S.show.pts){C.forEach((c,sd)=>{h+=`<path class="pg" stroke="${COL[sd]}" d="${dP(c.P,X,Y)}"/>`});
+    const lab=[];C.forEach((c,sd)=>c.P.forEach((q,i)=>{if(!vis(q)||(!i&&sd))return;const x=X(q[0]),y=Y(q[1]);h+=`<circle class="cp" cx="${x}" cy="${y}" r="${i?7:6}" fill="${i?COL[sd]:'var(--ink)'}"/>`;
+      if(lab.every(o=>Math.abs(o[0]-x)>26||Math.abs(o[1]-y)>16)){lab.push([x,y]);h+=`<text class="lbl" x="${x+(i?0:-12)}" y="${y+(i?sd?22:-12:-8)}" text-anchor="${i?'middle':'end'}" style="fill:${i?COL[sd]:'var(--ink)'}">${i?PT[sd]+sbT(i):'nose'}</text>`}}))}
+  [0,1].forEach(sd=>{const q=pos(sd,S.f);h+=`<circle class="ct" cx="${X(q[0])}" cy="${Y(q[1])}" r="6.5"/>`});
+  sv.innerHTML=h};
+
+/* ---------- error graph ---------- */
+const drawG=()=>{const sv=$('eg'),W=sv.clientWidth,H=sv.clientHeight,L=62,R=W-16,T=20,B=H-58,mx=Math.max(1e-5,C[0].mx,C[1].mx)*100;
+  const st=10**Math.floor(Math.log10(mx)),top=[1,2,5,10].map(v=>v*st).find(v=>v>=mx*.999),X=t=>L+t*(R-L),Y=v=>B-v/top*(B-T);let h='';
+  [0,.5,1].forEach(f=>{h+=`<line class="gl" x1="${L}" x2="${R}" y1="${Y(f*top)}" y2="${Y(f*top)}"/><text class="ax" x="${L-8}" y="${Y(f*top)+4}" text-anchor="end">${nz(f*top,5)}%</text>`});
+  C.forEach((c,sd)=>{h+=`<path class="cu" style="stroke-width:2.5" stroke="${COL[sd]}" d="${dP(c.err.map(e=>[e[0],e[1]*100]),X,Y)}"/>`;
+    const y=B+13+sd*13;h+=`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="${COL[sd]}" opacity=".5"/>`;c.sp.map(s=>s.a).concat(1).forEach(t=>{h+=`<circle cx="${X(t)}" cy="${y}" r="4" fill="${COL[sd]}" stroke="var(--bg)" stroke-width="1.5"/>`})});
+  h+=`<line class="tl" x1="${X(S.f)}" x2="${X(S.f)}" y1="${T-6}" y2="${B+30}"/>`;
+  [0,.25,.5,.75,1].forEach(t=>{h+=`<text class="ax" x="${X(t)}" y="${B+48}" text-anchor="${t===1?'end':'middle'}">${t===0?'t = 0':t}</text>`});
+  sv.innerHTML=h};
+
+/* ---------- side panel ---------- */
+const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
+const drawS=()=>{$('nm').textContent=S.ed?`Edited from ${F.name}`:F.name;
+  $('nd').innerHTML=S.m?`${F.name}: ${S.m}% camber at ${S.p}% of the chord, and ${S.T}% thickness.`:`${F.name}: no camber, so the airfoil is symmetric and the position has no effect. Thickness ${S.T}%.`;
+  $('fh').textContent=S.ed?`How far is it from ${F.name}?`:'How close is the fit?';
+  $('fi').innerHTML=[0,1].map(sd=>row(`<span class="${CL[sd]}">${NAME[sd]}</span>: largest distance, at x = ${C[sd].mxx.toFixed(2)}`,pc(C[sd].mx))).join('')+`<div><span>For a 1 m chord</span><b>${(Math.max(C[0].mx,C[1].mx)*1000).toFixed(2)} mm</b></div>`;
+  const a=noseA(),k=[noseK(0),noseK(1)],r=v=>Math.abs(v)<1e-6?'flat':mn((1/v).toFixed(4));
+  $('no').innerHTML=row('Corner between the profiles',(a<.005?0:a).toFixed(2)+'°')+[0,1].map(sd=>row(`<span class="${CL[sd]}">${NAME[sd]}</span> radius of curvature`,r(k[sd]))).join('')+row('True NACA nose radius',(1/F.k0).toFixed(4));
+  const same=Math.abs(k[0]-k[1])<=1e-4*Math.max(Math.abs(k[0]),Math.abs(k[1]));
+  $('nt').textContent=a>=.005?'The profiles meet at a corner: G0 only.':same?'Same tangent and same curvature: the join is G2.':'Same tangent but different curvature: the join is G1.'};
+
+/* ---------- the equations ---------- */
+const COP=[]; // text for each copy button: [plain, html]
+const cpb=(lab,aria,plain,html)=>{COP.push([plain,html||plain.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>')]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const V6=v=>nz(Math.abs(v),6);
+const polyS=(c,rich)=>{let h='';c.forEach((v,q)=>{const a=V6(v);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=rich==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${rich==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return rich==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
+const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
+const basS=(c,mode)=>{const d=comD(c),D=d||1;let h='';for(let q=c.length-1;q>=0;q--){const v=c[q]*D,a=V6(v);if(a==='0')continue;const s=v<0,co=q&&a==='1'?'':a;h+=h?(s?' − ':' + '):s?'−':'';
+    h+=mode==='p'?co+(q?(co?'*':'')+'t'+(q>1?'^'+q:''):''):co+(q?`τ${q>1?`<sup>${q}</sup>`:''}`:'')}
+  h=h||'0';return mode==='p'?`(${h.replace(/−/g,'-')})${d>1?'/'+d:''}`:d>1?fr(h,d):`(${h})`};
+const drawN=()=>{const f=F,x=sOf(0,S.f)**2,x2=sOf(1,S.f)**2,n5=v=>mn(nz(v,5)),deg=v=>mn((v*180/PI).toFixed(3))+'°';
+  const m=S.m,p=n5(f.p),fwd=x<f.p,q=[f.at(0,Math.sqrt(x)),f.at(1,Math.sqrt(x))],vec=a=>`(${mn(a[0].toFixed(5))}, ${mn(a[1].toFixed(5))})`;
+  $('nq').innerHTML=`<div class="st2"><div>
+    <p class="hint" style="margin:0 0 8px">x runs from 0 at the nose to 1 at the trailing edge. m, p and T are the camber, its position and the thickness as fractions of the chord. NACA writes the thickness as t; T is used here because t is the curve parameter.</p>
+    <h4>Half thickness</h4><p class="eq">y${sb('t')} = <span class="tm">5T (0.2969 √x</span> <span class="tm">− 0.1260 x</span> <span class="tm">− 0.3516 x²</span> <span class="tm">+ 0.2843 x³</span> <span class="tm">− ${f.e} x⁴)</span></p>
+    <h4>Camber line</h4><p class="eq">y${sb('c')} = <span class="tm">${fr('m','p²')} (2p x − x²)</span> &ensp;<span class="tm">for x &lt; p</span></p><p class="eq">y${sb('c')} = <span class="tm">${fr('m','(1 − p)²')} (1 − 2p + 2p x − x²)</span> &ensp;<span class="tm">for x ≥ p</span></p>
+    <h4>Thickness added at a right angle to the camber line</h4><p class="eq">θ = arctan(dy${sb('c')} ⁄ dx)</p>
+    <p class="eq"><b class="u">Upper:</b> <span class="tm">(x − y${sb('t')} sin θ,</span> <span class="tm">y${sb('c')} + y${sb('t')} cos θ)</span></p><p class="eq"><b class="l">Lower:</b> <span class="tm">(x + y${sb('t')} sin θ,</span> <span class="tm">y${sb('c')} − y${sb('t')} cos θ)</span></p>
+    <h4>Nose radius</h4><p class="eq">r = 1.1019 T²${m?' cos θ₀':''} = ${n5(1/f.k0)}</p>${m?`<p class="hint" style="margin:0">θ₀ = ${deg(f.th0)} is the slope of the camber line at the nose. The usual formula leaves out the cos θ₀ factor and gives ${n5(1.1019*f.T**2)}, which is nearly the same.</p>`:''}
+  </div><div>
+    <h4>${f.name} at x = ${n5(x)}</h4>
+    <p class="eq">m = ${n5(f.m)}, &ensp;p = ${m?p:'0'}, &ensp;T = ${n5(f.T)}</p>
+    <div class="terms">${row(`y${sb('t')}`,n5(f.yt(x)))}${row(`y${sb('c')}${m?` (${fwd?'x &lt; p':'x ≥ p'})`:''}`,m?n5(f.yc(x)):'0')}${row('θ',m?deg(Math.atan(f.dy(x))):'0°')}${row('<span class="u">Upper point</span>',vec(q[0]))}${row('<span class="l">Lower point</span>',vec(q[1]))}</div>
+    <h4>The B-splines at t = ${fmt(S.f)}</h4>
+    <div class="terms">${[0,1].map(sd=>row(`<span class="${CL[sd]}">${NAME[sd]} profile</span>`,vec(pos(sd,S.f)))).join('')}</div>
+    <p class="hint" style="margin:0">${S.sp==='nose'?'The points are matched with x = t², so half of the parameter range covers the first quarter of the chord.':`The points are matched by length along each profile, so x at this t is ${n5(x)} on the upper profile and ${n5(x2)} on the lower one.`} The thickness formula contains √x, so its slope is vertical at the nose. A curve written as y = f(x) cannot handle that, but a parametric curve can.</p>
+    ${S.te==='open'?`<p class="hint">With the original coefficient 0.1015 the trailing edge stays open by ${pc(2*f.yt(1))} of the chord. A short straight line closes it.</p>`:'<p class="hint">Changing the last coefficient from 0.1015 to 0.1036 brings the trailing edge to a point. It is a common change, not part of the original definition.</p>'}
+  </div></div>`};
+const drawT=()=>{$('tb').innerHTML=C.map((c,sd)=>`<div><h4 class="${CL[sd]}">${NAME[sd]} profile: degree ${S.k}, ${c.P.length} points, ${c.sp.length} span${c.sp.length>1?'s':''}</h4>
+  <div class="terms">${c.P.map((q,i)=>row(`<span class="${CL[sd]}">${PT[sd]}${sb(i)}</span>`,`(${mn(q[0].toFixed(6))}, ${mn(q[1].toFixed(6))})`)).join('')}</div>
+  <p class="kvv">U = [ ${c.U.map(v=>nz(v,4)).join(', ')} ]</p>
+  <div class="row">${cpb('Copy points',`Copy the control points of the ${NAME[sd].toLowerCase()} profile`,c.P.map(q=>q.map(v=>nz(v,6)).join('\t')).join('\n'),`<table>${c.P.map(q=>`<tr><td>${nz(q[0],6)}</td><td>${nz(q[1],6)}</td></tr>`).join('')}</table>`)}${cpb('Copy knots',`Copy the knot vector of the ${NAME[sd].toLowerCase()} profile`,c.U.map(v=>nz(v,6)).join(', '))}</div></div>`).join('')};
+const drawE=()=>{$('qa').setAttribute('aria-pressed',S.all);$('qb').setAttribute('aria-pressed',S.basis);
+  $('eq').innerHTML=C.map((c,sd)=>{const cur=spOf(sd,S.f);return `<div><h4 class="${CL[sd]}">${NAME[sd]} profile</h4>`+c.sp.map((s,q)=>{if(!S.all&&s!==cur)return '';const k=S.k,who=`${NAME[sd].toLowerCase()} profile, span ${q+1}`;
+      let h=`<div class="pc${s===cur?' on':''}"><h4 style="margin-top:0">Span ${q+1} of ${c.sp.length}: t from ${nz(s.a,4)} to ${nz(s.a+s.w,4)}</h4>`;
+      ['x','y'].forEach((a,z)=>{const K=z?s.Y:s.X;
+        if(!S.basis){h+=`<div class="eqb"><p class="eq">${a}(τ) = ${polyS(K)}</p>${cpb(`Copy ${a}(t)`,`Copy ${a}(t), ${who}`,`${a}(t) = ${polyS(K,'p')}`,`<p>${a}(t) = ${polyS(K,'h')}</p>`)}</div>`;return}
+        const ids=[];for(let i=s.j-k;i<=s.j;i++)ids.push(i);const pl=ids.map(i=>{const v=c.P[i][z];return[v,basS(s.N[i],'p')]});
+        const txt=`${a}(t) = `+pl.map(([v,b],i)=>(i?(v<0?' - ':' + '):v<0?'-':'')+V6(v)+'*'+b).join('');
+        h+=`<div class="ux">${ids.map((i,r)=>`<span class="nm">${r?'':a+'(τ) ='}</span><span>${r?(c.P[i][z]<0&&V6(c.P[i][z])!=='0'?'− ':'+ '):c.P[i][z]<0&&V6(c.P[i][z])!=='0'?'−':''}<b class="${CL[sd]}">${V6(c.P[i][z])}</b> · ${basS(s.N[i])}<small>N${sb(i+','+k)}, ${PT[sd]}${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${a}(t)`,`Copy ${a}(t) with basis functions, ${who}`,txt)}</div>`});
+      return h+'</div>'}).join('')+'</div>'}).join('')};
+const drawJ=()=>{const U=[C[0].U,C[1].U],k=S.k,R=(lv,a,b,c)=>`<tr${S.jn===lv?' class="on"':''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  const D=[0,1].map(sd=>hyp(...S.P[sd][1])),E=[0,1].map(sd=>{const P=S.P[sd],e=eOf(sd,[P[1][0]/D[sd],P[1][1]/D[sd]]);return P[2][0]*e[0]+P[2][1]*e[1]}),n5=v=>mn(nz(v,5));
+  $('jq').innerHTML=`<table class="jt"><tr><th>Join</th><th>What it needs</th><th>What you get</th></tr>
+    ${R(0,'G0',`P${sb(0)} = Q${sb(0)}`,'The profiles meet, but can leave a corner.')}
+    ${R(1,'G1',`P${sb(1)}, the nose and Q${sb(1)} on one straight line, with the nose between them`,'No corner, but the curvature can jump.')}
+    ${R(2,'G2',`G1, and the same curvature κ from P${sb(1)}, P${sb(2)} as from Q${sb(1)}, Q${sb(2)}`,'Curvature flows smoothly round the nose.')}</table>
+  <div class="st2" style="margin-top:16px"><div><h4>Curvature at the start of a clamped B-spline</h4>
+    <p class="eq">κ = <span class="tm">${fr('k − 1','k')} · ${fr(`u${sb('k+1')}`,`u${sb('k+2')}`)} · ${fr('E','D²')}</span></p>
+    <p class="hint" style="margin:0">D is the distance from the nose to the next control point. E is how far the third control point lies from the tangent line, measured towards the inside of the airfoil. Only the first three points matter, so the rest of the profile can change freely.</p></div>
+  <div><h4>With this airfoil's numbers</h4>${[0,1].map(sd=>`<p class="eq"><b class="${CL[sd]}">κ</b> = <span class="tm">${fr(k-1,k)} · ${fr(n5(U[sd][k+1]),n5(U[sd][k+2]))} · ${fr(n5(E[sd]),n5(D[sd])+'²')}</span> = ${mn(noseK(sd).toFixed(2))}</p>`).join('')}
+    <p class="hint" style="margin:0">${['Drag any point freely: nothing on the other profile moves.','Dragging the point next to the nose turns its partner on the other profile, so the line through the nose stays straight.','Dragging either of the two points next to the nose also moves the matching points on the other profile, so the curvatures stay equal.'][S.jn]} See the <a href="../continuity/">Continuity</a> page for more.</p></div></div>`};
+
+/* ---------- controls ---------- */
+const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
+const drawUI=()=>{press('dg',S.k);press('jn',S.jn);press('sp',S.sp);press('te',S.te);press('vw',S.view);document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
+  $('nu').value=S.n[0];$('nl').value=S.n[1];$('sm').value=S.m;$('spp').value=S.p;$('st').value=S.T;$('spp').disabled=!S.m;$('smo').textContent=S.m+'%';$('spo').textContent=S.m?S.p+'%':'–';$('sto').textContent=S.T+'%';
+  $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length;$('t').value=Math.round(S.f*1000);$('to').textContent='t = '+fmt(S.f)};
+const draw=()=>{if(dirty)compute();COP.length=0;drawUI();drawC();drawG();drawS();drawN();drawT();drawE();drawJ()};
+['nu','nl'].forEach((id,sd)=>{$(id).innerHTML=Array.from({length:8},(_,i)=>`<option>${i+5}</option>`).join('');$(id).addEventListener('change',e=>{save();S.n[sd]=+e.target.value;refit();draw()})});
+const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
+pick('dg',v=>{save();S.k=+v;refit();draw()});pick('sp',v=>{save();S.sp=v;refit();draw()});pick('te',v=>{save();S.te=v;refit();draw()});
+pick('jn',v=>{save();S.jn=+v;if(S.ed){enforce();dirty=true}else refit();draw()});
+pick('vw',v=>{S.view=v;draw()});pick('so',v=>{S.show[v]=!S.show[v];draw()});
+[['sm','m'],['spp','p'],['st','T']].forEach(([id,k])=>{let sv=false;$(id).addEventListener('input',e=>{if(!sv){save();sv=true}S[k]=+e.target.value;refit();draw()});$(id).addEventListener('change',()=>sv=false)});
+$('gs').addEventListener('click',()=>{S.snap=!S.snap;draw()});
+$('rl').addEventListener('click',()=>{save();refit();draw()});
+const undo=()=>{if(!HI.length)return;Object.assign(S,JSON.parse(HI.pop()));prepare();dirty=true;draw()};
+$('un').addEventListener('click',undo);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
+$('qa').addEventListener('click',()=>{S.all=!S.all;draw()});$('qb').addEventListener('click',()=>{S.basis=!S.basis;draw()});
+$('t').addEventListener('input',e=>{S.f=e.target.value/1000;draw()});
+let raf=0,prev=0;
+const tick=ts=>{const dt=prev?(ts-prev)/1000:0;prev=ts;S.f=(S.f+dt*.12)%1;draw();raf=requestAnimationFrame(tick)};
+const play=()=>{if(raf){cancelAnimationFrame(raf);raf=0}else{prev=0;raf=requestAnimationFrame(tick)}$('pt').textContent=raf?'Pause':'Play';$('pt').setAttribute('aria-pressed',String(!!raf))};
+$('pt').addEventListener('click',play);
+
+/* dragging: the other profile follows when the join needs it */
+let drag=null;
+const loc=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const hit=(px,py,r)=>{if(!S.show.pts)return null;const m=cm(),a=[];S.P.forEach((P,sd)=>P.forEach((q,i)=>{if(i)a.push([sd,i,m.WX(q[0]),m.WY(q[1])])}));const j=nearest(a.map(q=>[q[2],q[3]]),px,py,r);return j<0?null:a[j]};
+$('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=loc(e),h=hit(px,py,grabRadius(e));if(!h)return;drag={sd:h[0],i:h[1],ox:h[2]-px,oy:h[3]-py,base:structuredClone(S.P),saved:false};$('cv').setPointerCapture(e.pointerId)});
+$('cv').addEventListener('pointermove',e=>{const[px,py]=loc(e);if(!drag){$('cv').style.cursor=hit(px,py,16)?'grab':'default';return}
+  if(!drag.saved){save();drag.saved=true}
+  const m=cm();let q=[m.wx(px+drag.ox),m.wy(py+drag.oy)];if(S.snap)q=q.map(v=>+(Math.round(v/.005)*.005).toFixed(3));
+  q=[Math.max(-.1,Math.min(1.1,q[0])),Math.max(-.4,Math.min(.4,q[1]))];movePt(drag.sd,drag.i,q);S.ed=true;dirty=true;
+  lit=[0,1].map(sd=>{const s=new Set();S.P[sd].forEach((q,i)=>{const o=drag.base[sd][i];if(hyp(q[0]-o[0],q[1]-o[1])>1e-7)for(let j=Math.max(0,i-S.k);j<=Math.min(i,S.P[sd].length-1-S.k);j++)s.add(j)});return s});draw()});
+const drop=()=>{if(!drag)return;drag=null;lit=[new Set(),new Set()];draw()};
+$('cv').addEventListener('pointerup',drop);$('cv').addEventListener('pointercancel',drop);
+
+/* copy buttons: plain text for equation boxes, and a formatted version for Word, Docs or a spreadsheet */
+const copy=async([text,html])=>{try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
+  let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true};
+  document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
+['tb','eq'].forEach(id=>{$(id).addEventListener('pointerdown',e=>{if(raf&&e.target.closest('[data-copy]'))play()});
+  $(id).addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;copy(COP[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})})});
+
+window.claude?.hot?.snapshot?.(()=>({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed,f:S.f,view:S.view,show:S.show,snap:S.snap,all:S.all,basis:S.basis}));
+const start=d=>{if(d&&Array.isArray(d.P)&&d.P.length===2)Object.assign(S,d);if(S.P&&S.ed)prepare();else refit();draw();const ro=new ResizeObserver(()=>draw());ro.observe($('cv'));ro.observe($('eg'))};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to ''.
+  It never runs on claude.ai, which blocks outside scripts anyway.
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
