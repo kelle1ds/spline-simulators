@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spline applications in engineering</title>
-<meta name="claude:search" content="A page of engineering applications of splines for students, with links to two interactive simulators: a NACA airfoil built from B-splines or Bézier curves, and cam design with B-spline follower motion.">
-<meta name="description" content="Engineering applications of splines: interactive simulators for NACA airfoils and cam design, with real dimensions, point downloads and equations for CAD, and classroom exercises.">
+<meta name="claude:search" content="A page of engineering applications of splines for students, with links to three interactive simulators: a NACA airfoil built from B-splines or Bézier curves, cam design with B-spline follower motion, and bottle design with a revolved B-spline sized to a target volume.">
+<meta name="description" content="Engineering applications of splines: interactive simulators for NACA airfoils, cam design and bottle design, with real dimensions, point downloads and equations for CAD, and classroom exercises.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/applications/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Spline applications in engineering">
-<meta property="og:description" content="Interactive simulators that put splines to work: NACA airfoils and cam design, with exercises and CAD output.">
+<meta property="og:description" content="Interactive simulators that put splines to work: NACA airfoils, cam design and bottle design, with exercises and CAD output.">
 <meta property="og:url" content="https://spline-simulator.com/applications/">
 <meta property="og:image" content="https://spline-simulator.com/cam/og-image.png?v=1">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="A plate cam with a roller follower, beside the follower's displacement curve and its control points">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Spline applications in engineering">
-<meta name="twitter:description" content="Interactive simulators that put splines to work: NACA airfoils and cam design.">
+<meta name="twitter:description" content="Interactive simulators that put splines to work: NACA airfoils, cam design and bottle design.">
 <meta name="twitter:image" content="https://spline-simulator.com/cam/og-image.png?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,12 @@
         <p>Shape a follower's rise and return with B-splines, see how C0 to C3 joins change its velocity, acceleration and jerk, check the pressure angle and undercutting, then take the cam into CAD.</p>
         <span class="go">Open the cam simulator →</span></div>
     </a>
+    <a class="sim" href="../bottle/">
+      <img src="../bottle/og-image.png?v=1" alt="A bottle drawn from a B-spline profile with control points, filled to a line, beside its capacity" width="1200" height="630">
+      <div class="bd"><span class="st">Application · ready</span><h3>Bottle design</h3>
+        <p>Revolve a B-spline profile into a bottle, vase or glass, find its exact volume from the curve's equations, scale it to a target capacity, then take the profile into CAD.</p>
+        <span class="go">Open the bottle simulator →</span></div>
+    </a>
   </div>
 </div></section>
 
@@ -60,7 +66,8 @@
   <div class="use" style="margin:0">
     <div><h3>Fitting a known shape</h3><p>The airfoil starts from a formula. The question is how few control points can follow it, and how two curves join smoothly.</p></div>
     <div><h3>Designing a motion</h3><p>The cam starts from what a machine part must do. The question is how smooth the motion must be, and what shape produces it.</p></div>
-    <div><h3>Before you start</h3><p>Both use ideas from the <a href="../bspline/">B-spline</a> and <a href="../continuity/">Continuity</a> pages: control points, knots, spans and smooth joins.</p></div>
+    <div><h3>Meeting a target</h3><p>The bottle starts from a capacity. The question is how to change a shape so that it holds exactly the right volume.</p></div>
+    <div><h3>Before you start</h3><p>All three use ideas from the <a href="../bspline/">B-spline</a> and <a href="../continuity/">Continuity</a> pages: control points, knots, spans and smooth joins.</p></div>
   </div>
 </div></section>
 
