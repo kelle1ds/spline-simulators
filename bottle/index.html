@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bottle design simulator</title>
-<meta name="claude:search" content="An interactive spline application: design a bottle, vase or glass by revolving a B-spline profile. Drag control points, join the body to a straight neck with G0, G1 or G2 continuity, and see the exact capacity from the volume integral, the fill line, headspace, surface area and wall mass. Reach a target capacity by scaling the whole shape, the widths or the heights. Copy x(t) and y(t), and download profile points for CAD. Includes classroom exercises with answers and an APA reference list.">
-<meta name="description" content="Free interactive bottle design simulator for students: revolve a B-spline profile, calculate its exact volume, size it to a target capacity, and take the profile into CAD.">
+<meta name="claude:search" content="An interactive spline application: design a bottle, vase or glass by revolving a B-spline or a Bézier curve of degree 3 to 7. Drag control points, join the body to a straight neck with G0, G1 or G2 continuity, and see the exact capacity from the volume integral, the fill line, headspace, surface area and wall mass. Reach a target capacity by scaling the whole shape, the widths or the heights. Copy x(t) and y(t), and download profile points for CAD. Includes classroom exercises with answers and an APA reference list.">
+<meta name="description" content="Free interactive bottle design simulator for students: revolve a B-spline or Bézier profile, calculate its exact volume, size it to a target capacity, and take the profile into CAD.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -62,6 +62,7 @@
 .out{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
 .fl{stroke:var(--acc);stroke-width:2}
 .cmb{fill:none;stroke:var(--a);stroke-width:1.2}
+body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 .pic{display:grid;gap:14px}
 #cv{height:clamp(420px,72vh,680px);touch-action:auto}
 #d3{width:100%;height:340px;display:block;background:var(--panel);border-radius:14px}
@@ -71,18 +72,19 @@
 @media(max-width:700px){.peq .card{padding:16px 16px 18px}#cv{height:auto;aspect-ratio:.72}#vg{height:280px}.tws{overflow-x:auto}}
 </style>
 </head>
-<body>
+<body data-ct="bs">
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
   <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../applications/" aria-current="page">Applications</a></div>
 </div></nav>
 <header class="band"><div class="in">
   <h1>Bottle design simulator</h1>
-  <p>A bottle is a surface of revolution: one profile curve turned around an axis. Here the inside of the bottle is a B-spline with a straight neck on top. Drag its control points, watch the capacity change, then size the shape so it holds exactly what you want.</p>
+  <p>A bottle is a surface of revolution: one profile curve turned around an axis. Here the inside of the bottle is one curve with a straight neck on top. Choose a B-spline, or a Bézier curve up to degree 7. Drag its control points, watch the capacity change, then size the shape so it holds exactly what you want.</p>
   <div class="bar">
     <div class="grp"><label class="lab" for="sh">Start from</label><select id="sh"><option value="water">Water bottle</option><option value="wine">Wine bottle</option><option value="vase">Vase</option><option value="glass">Drinking glass</option></select></div>
-    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
-    <div class="grp"><label class="lab" for="np">Control points</label><select id="np"></select></div>
+    <div class="grp"><span class="lab">Curve type</span><div class="row" id="ct"><button data-v="bs">B-spline</button><button data-v="bz">Bézier</button></div></div>
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-v="2" class="bsO">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6" class="bzO">6</button><button data-v="7" class="bzO">7</button></div></div>
+    <div class="grp bsO"><label class="lab" for="np">Control points</label><select id="np"></select></div>
     <div class="grp"><span class="lab">Join with the neck</span><div class="row" id="jn"><button data-v="0">G0</button><button data-v="1">G1</button><button data-v="2">G2</button></div></div>
     <div class="grp"><label class="lab" for="cu">Length unit</label><select id="cu"><option>mm</option><option>cm</option><option>in</option></select></div>
     <div class="grp"><label class="lab" for="vu">Volume unit</label><select id="vu"><option value="ml">ml (cm³)</option><option value="floz">US fl oz</option><option value="in3">in³</option></select></div>
@@ -99,7 +101,7 @@
       <div class="tr"><label for="ti" class="hint" style="margin:0">Tilt</label><input id="ti" type="range" min="0" max="80" step="1" value="22"></div></div>
     </div>
     <div class="tr"><label for="t" class="hint" style="margin:0">Point on the curve</label><input id="t" type="range" min="0" max="1" step="0.005"><output id="to"></output></div>
-    <p class="hint">Drag the points on the right side; the left side follows. P<sub>0</sub> sets the base and only moves sideways. Hollow points are locked to the neck radius and only move up or down. The grid shows real lengths in <span id="gu"></span>. The curvature comb is cut short at tight corners.</p>
+    <p class="hint">Drag the points on the right side; the left side follows. <span class="bsO">Only part of the curve changes with each point.</span><span class="bzO">A Bézier curve has a single span, so the whole body changes with each point.</span> P<sub>0</sub> sets the base and only moves sideways. Hollow points are locked to the neck radius and only move up or down. The grid shows real lengths in <span id="gu"></span>. The curvature comb is cut short at tight corners.</p>
   </div>
   <div class="side">
     <h3>Capacity</h3>
@@ -127,13 +129,13 @@
   <div class="peq">
     <div class="card"><h3>How the volume is found</h3><div id="vq"></div></div>
     <div class="card"><h3>Three ways to reach the target</h3><div id="sq"></div></div>
-    <div class="card"><h3>Control points and knot vector</h3><div id="tb"></div>
+    <div class="card"><h3>Control points<span class="bsO"> and knot vector</span></h3><div id="tb"></div>
       <div class="row" style="margin-top:14px"><button data-dl="prof">Download profile points</button><button data-dl="ctrl">Download control points</button></div>
       <p class="hint">Both are ASC files: one point per line as x y z, with z = 0 and no heading, in <span id="pu"></span>. The y axis is the axis of the bottle. The files hold the body curve only. <span id="nl"></span></p>
     </div>
     <div class="card"><h3>Equations of the profile</h3>
-      <p>x is the inside radius and y is the height above the inside of the base, both in <span id="eu"></span>. In each span τ runs from 0 to 1. The Copy buttons use a plain t in place of τ.</p>
-      <div class="row"><button id="qa" aria-pressed="false">Show every span</button></div>
+      <p>x is the inside radius and y is the height above the inside of the base, both in <span id="eu"></span>. <span class="bsO">In each span</span><span class="bzO">Along the curve</span> τ runs from 0 to 1. The Copy buttons use a plain t in place of τ.</p>
+      <div class="row"><button id="qa" class="bsO" aria-pressed="false">Show every span</button></div>
       <div id="eq" style="margin-top:14px"></div>
     </div>
   </div>
@@ -182,19 +184,19 @@
       <h3>Round the base</h3>
       <p><b>Set up:</b> The starting water bottle.</p>
       <p><b>Ask:</b> P<sub>0</sub> and P<sub>1</sub> both have height 0. What happens to the edge of the base when you drag P<sub>1</sub> upward, and why?</p>
-      <details><summary>Answer</summary><p>The edge becomes a sharp corner. A clamped B-spline leaves P<sub>0</sub> in the direction of P<sub>1</sub>. When both have the same height, the curve starts out horizontal and flows smoothly out of the flat base.</p></details>
+      <details><summary>Answer</summary><p>The edge becomes a sharp corner. A clamped B-spline, like a Bézier curve, leaves P<sub>0</sub> in the direction of P<sub>1</sub>. When both have the same height, the curve starts out horizontal and flows smoothly out of the flat base.</p></details>
     </article>
     <article>
       <h3>Local control</h3>
       <p><b>Set up:</b> The water bottle, degree 3, 12 control points.</p>
-      <p><b>Ask:</b> Which spans can change volume when you drag P<sub>5</sub>? Predict, then watch the volume table.</p>
-      <details><summary>Answer</summary><p>P<sub>5</sub> acts on k + 1 = 4 of the 9 spans: spans 3, 4, 5 and 6. The volumes of the other spans stay the same.</p></details>
+      <p><b>Ask:</b> Which spans can change volume when you drag P<sub>5</sub>? Predict, then watch the volume table. Then choose Bézier, degree 7, and drag P<sub>5</sub> again.</p>
+      <details><summary>Answer</summary><p>P<sub>5</sub> acts on k + 1 = 4 of the 9 spans: spans 3, 4, 5 and 6. The volumes of the other spans stay the same. The Bézier curve has only one span, so its whole body changes.</p></details>
     </article>
     <article>
       <h3>Check it in CAD</h3>
       <p><b>Set up:</b> Any bottle you like.</p>
       <p><b>Ask:</b> Rebuild the profile in CAD, revolve it and measure the volume. What should it match?</p>
-      <details><summary>Answer</summary><p>It should match the value for filled to the rim. Close the profile with the neck line, a line across the top, the axis and the base before you revolve it. A spline through the downloaded profile points gives a very close value. A curve built from the control points matches exactly if it has the same degree and knot vector.</p></details>
+      <details><summary>Answer</summary><p>It should match the value for filled to the rim. Close the profile with the neck line, a line across the top, the axis and the base before you revolve it. A spline through the downloaded profile points gives a very close value. A curve built from the control points matches exactly if it has the same degree and, for a B-spline, the same knot vector.</p></details>
     </article>
   </div>
 </div></section>
@@ -226,8 +228,9 @@ const SH={water:{k:3,n:8,r:1,rn:12,hn:22,hs:15,tv:500,P:[[27,0],[34,0],[34,30],[
   vase:{k:3,n:7,r:0,rn:45,hn:0,hs:40,tv:1500,P:[[34,0],[44,0],[70,60],[66,130],[22,165],[26,205],[45,235]]},
   glass:{k:3,n:5,r:0,rn:41,hn:0,hs:15,tv:350,P:[[26,0],[32,0],[31,40],[36,85],[41,125]]}};
 const cl=o=>JSON.parse(JSON.stringify(o));
-const S={sh:'water',...cl(SH.water),w:2,ma:2.5,keep:true,t:.55,u:'mm',vu:'ml',show:{pts:true,comb:false},snap:false,all:false};
-const UN={mm:1,cm:10,in:25.4},VU={ml:1,floz:29.5735295625,in3:16.387064},VN={ml:'ml',floz:'fl oz',in3:'in³'},KEYS=['sh','k','n','r','rn','hn','hs','tv','P','w','ma','keep','u','vu'];
+// ct: 'bs' B-spline or 'bz' Bézier (always k + 1 points, so one span); bk: the B-spline settings to go back to
+const S={sh:'water',ct:'bs',bk:[3,8],...cl(SH.water),w:2,ma:2.5,keep:true,t:.55,u:'mm',vu:'ml',show:{pts:true,comb:false},snap:false,all:false};
+const UN={mm:1,cm:10,in:25.4},VU={ml:1,floz:29.5735295625,in3:16.387064},VN={ml:'ml',floz:'fl oz',in3:'in³'},KEYS=['sh','ct','bk','k','n','r','rn','hn','hs','tv','P','w','ma','keep','u','vu'];
 const HI=[];
 const save=()=>{HI.push(JSON.stringify(Object.fromEntries(KEYS.map(q=>[q,S[q]]))));if(HI.length>80)HI.shift()};
 const sb=s=>`<sub>${s}</sub>`;
@@ -269,19 +272,29 @@ const factor=mode=>{let a=.02,b=30;const f=s=>volOf(scaled(mode,s))-S.tv;if(f(a)
 let dirty=true,C=null;
 const M=32;
 const compute=()=>{const{U,sp}=body(S.k,S.n,S.P),Hb=S.P.at(-1)[1],Ht=Hb+S.hn;S.hs=Math.max(0,Math.min(S.hs,Ht));C={U,sp,Hb,Ht,yf:Ht-S.hs};
-  C.pts=sp.flatMap((s,q)=>Array.from({length:M+1},(_,i)=>at(s,i/M)).slice(q?1:0));
+  const m=sp.length<3?M*4:M;C.pts=sp.flatMap((s,q)=>Array.from({length:m+1},(_,i)=>at(s,i/m)).slice(q?1:0));
   C.vf=fillV(sp,S.rn,Hb,Ht,C.yf);C.vb=fillV(sp,S.rn,Hb,Ht,Ht);
   let A=PI*S.P[0][0]**2+2*PI*S.rn*S.hn;sp.forEach(s=>{const dx=dv(s.x),dy=dv(s.y),n=100;for(let i=0;i<=n;i++){const t=i/n;A+=(i%n?i%2?4:2:1)/(3*n)*2*PI*ev(s.x,t)*Math.hypot(ev(dx,t),ev(dy,t))}});C.A=A/100; // cm²
   C.mx=Math.max(S.rn,...C.pts.map(q=>q.p[0]));C.wd=C.pts.reduce((m,q)=>q.p[0]>m[0]?q.p:m,[0,0]);C.fac={a:factor('a'),w:factor('w'),h:factor('h')};dirty=false};
 const at=(s,t)=>{const dx=dv(s.x),dy=dv(s.y),x1=ev(dx,t),y1=ev(dy,t),x2=ev(dv(dx),t),y2=ev(dv(dy),t),l=Math.hypot(x1,y1)||1e-12;return{p:[ev(s.x,t),ev(s.y,t)],n:[y1/l,-x1/l],k:l<1e-9?0:(x1*y2-y1*x2)/l**3}};
 const spanAt=t=>{let q=0;C.sp.forEach((s,i)=>{if(t>=s.a-1e-12)q=i});const s=C.sp[q];return{q,s,t:Math.min(1,(t-s.a)/s.w)}};
-// keep the shape when the degree or number of points changes: least squares on the same parameter
-const refit=(k,n)=>{const old=C.sp,src=t=>{let s=old[0];old.forEach(q=>{if(t>=q.a-1e-12)s=q});const u=(t-s.a)/s.w;return[ev(s.x,u),ev(s.y,u)]},{U,sp}=basis(k,n),flat=S.P[1][1]===0,Hb=C.Hb,rows=[];
-  sp.forEach(s=>{for(let i=0;i<=24;i++){const r=Array(n).fill(0);for(let j=s.j-k;j<=s.j;j++)r[j]=ev(s.N[j],i/24);rows.push([r,src(s.a+s.w*i/24),s.w*(i%24?1:.5)])}});
-  const fit=(d,fix)=>{const x=Array(n).fill(0),fr=[];for(let i=0;i<n;i++){const f=fix(i);if(f===null)fr.push(i);else x[i]=f}if(!fr.length)return x;
-    const A=fr.map(a=>fr.map(b=>rows.reduce((q,[r,,w])=>q+w*r[a]*r[b],0))),b=fr.map(a=>rows.reduce((q,[r,p,w])=>q+w*r[a]*(p[d]-r.reduce((z,v,i)=>z+v*x[i],0)),0)),s=solve(A,b);fr.forEach((i,q)=>x[i]=s[q]);return x};
-  const X=fit(0,i=>i===0?S.P[0][0]:i===n-1||S.r&&i>=n-1-S.r?S.rn:null),Y=fit(1,i=>i===0||i===1&&flat?0:i===n-1?Hb:null);
+// keep the shape when the degree, number of points or curve type changes: least squares to the nearest points of the old curve.
+// Heights may never go down from one point to the next, and points locked to the neck stay apart so the join keeps its continuity.
+const refit=(k,n)=>{const old=C.pts.map(q=>q.p),Hb=C.Hb,flat=S.P[1][1]===0,m=n-2,{sp}=basis(k,n),src=t=>{let s=C.sp[0];C.sp.forEach(q=>{if(t>=q.a-1e-12)s=q});const u=(t-s.a)/s.w;return[ev(s.x,u),ev(s.y,u)]};
+  const rows=[],ns=Math.max(24,Math.ceil(120/sp.length));sp.forEach(s=>{for(let i=0;i<=ns;i++){const r=Array(n).fill(0);for(let j=s.j-k;j<=s.j;j++)r[j]=ev(s.N[j],i/ns);rows.push({r,w:s.w/ns*(i%ns?1:.5),p:src(s.a+s.w*i/ns)})}});
+  const near=p=>{let b=1/0,o=p;for(let i=1;i<old.length;i++){const a=old[i-1],d=[old[i][0]-a[0],old[i][1]-a[1]],l=d[0]**2+d[1]**2||1e-30,t=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l)),q=[a[0]+t*d[0],a[1]+t*d[1]],e=(q[0]-p[0])**2+(q[1]-p[1])**2;if(e<b){b=e;o=q}}return[o,Math.sqrt(b)]};
+  const lk=i=>i===n-1||S.r>0&&i>=n-1-S.r,gap=i=>i>0&&S.r>0&&lk(i-1)?.02*Hb:0,X=Array(n).fill(0),Y=Array(n).fill(0);X[0]=S.P[0][0];for(let i=1;i<n;i++)if(lk(i))X[i]=S.rn;Y[n-1]=Hb;
+  const nrm=(fr)=>fr.map((a,i)=>fr.map((b,j)=>rows.reduce((q,o)=>q+o.w*o.r[a]*o.r[b],0)+(i===j?1e-9:0))),rhs=(fr,d,F)=>fr.map(a=>rows.reduce((q,o)=>q+o.w*o.r[a]*(o.p[d]-o.r.reduce((z,v,i)=>fr.includes(i)?z:z+v*F[i],0)),0));
+  const fx=[],fy=[];for(let i=1;i<=m;i++){if(!lk(i))fx.push(i);if(!(i===1&&flat))fy.push(i)}
+  const Hx=nrm(fx),Hy=nrm(fy),G=[];for(let i=1;i<n;i++){const g=fy.map(q=>q===i?1:q===i-1?-1:0);if(g.some(v=>v))G.push({g,h:gap(i)-(fy.includes(i)?0:Y[i])+(fy.includes(i-1)?0:Y[i-1]),l:0})}
+  const Gx=fx.map((_,q)=>({g:fx.map((_,j)=>+(j===q)),h:0}));[[Hx,Gx],[Hy,G]].forEach(([H,g])=>g.forEach(c=>{c.z=solve(H,c.g);c.q=c.g.reduce((a,v,i)=>a+v*c.z[i],0)}));
+  // least squares with limits g·y ≥ h, by raising one multiplier at a time
+  const qp=(H,b,G)=>{const y=solve(H,b);G.forEach(c=>c.l=0);for(let z=0;z<3000;z++){let mv=0;G.forEach(c=>{const d=Math.max(-c.l,(c.h-c.g.reduce((a,v,i)=>a+v*y[i],0))/c.q);if(d){c.l+=d;c.z.forEach((v,i)=>y[i]+=d*v);mv=Math.max(mv,Math.abs(d)*c.q)}});if(mv<1e-7*Hb)break}return y};
+  for(let it=0;it<60;it++){if(fx.length)qp(Hx,rhs(fx,0,X),Gx).forEach((v,q)=>X[fx[q]]=v);
+    if(fy.length)qp(Hy,rhs(fy,1,Y),G).forEach((v,q)=>Y[fy[q]]=v);
+    let far=0;rows.forEach(o=>{const[p,e]=near([0,1].map(d=>o.r.reduce((z,v,i)=>z+v*(d?Y:X)[i],0)));far=Math.max(far,e);o.p=p});gapMax=far;if(far<1e-5*Hb)break}
   for(let i=1;i<n;i++)Y[i]=Math.min(Hb,Math.max(Y[i-1],Y[i]));S.k=k;S.n=n;S.P=X.map((x,i)=>[Math.max(0,x),Y[i]]);dirty=true};
+let gapMax=0;
 
 /* ---------- the section picture ---------- */
 let hold=null; // view kept still while a point is dragged
@@ -339,45 +352,48 @@ const drawS=()=>{const d=C.vf-S.tv,ok=Math.abs(d)<.0005*S.tv;
 
 /* ---------- boxes ---------- */
 const drawB=()=>{const f=v=>v===null?'–':v.toFixed(4),K=S.keep&&S.hn>0,rat=S.tv/C.vf,z=spanAt(S.t).q;
-  $('vq').innerHTML=`<div class="st2"><div><p>Cut the liquid into thin disks. A disk at height y has radius x and thickness dy, so its volume is π x² dy. Add up all the disks. On a spline, dy = y′(τ) dτ, so each span gives</p>
+  $('vq').innerHTML=`<div class="st2"><div><p>Cut the liquid into thin disks. A disk at height y has radius x and thickness dy, so its volume is π x² dy. Add up all the disks. On a spline, dy = y′(τ) dτ, so ${S.ct==='bz'?'the curve':'each span'} gives</p>
     <p class="eq">V = <span class="tm">π ∫ x(τ)² y′(τ) dτ,</span> <span class="tm">τ from 0 to 1</span></p>
     <p>With degree ${S.k}, the function inside is a polynomial of degree ${3*S.k-1}. The straight neck is a cylinder: ${S.hn?`π × ${nz(L(S.rn),4)}² × ${nz(L(S.hn),4)} ${S.u}³ = ${vol(PI*S.rn**2*S.hn/1000)}`:'here its height is 0'}.</p></div>
-    <div class="tws"><table class="jt num"><tr><th>Part</th><th>Heights, ${S.u}</th><th>Volume</th></tr>${C.sp.map((s,i)=>`<tr${i===z?' class="on"':''}><td>Span ${i+1}</td><td>${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)}</td><td>${vol(s.v)}</td></tr>`).join('')}${S.hn?`<tr><td>Neck</td><td>${nz(L(C.Hb),2)} to ${nz(L(C.Ht),2)}</td><td>${vol(PI*S.rn**2*S.hn/1000)}</td></tr>`:''}<tr><td><b>Filled to the rim</b></td><td></td><td><b>${vol(C.vb)}</b></td></tr></table></div></div>`;
+    <div class="tws"><table class="jt num"><tr><th>Part</th><th>Heights, ${S.u}</th><th>Volume</th></tr>${C.sp.map((s,i)=>`<tr${i===z?' class="on"':''}><td>${S.ct==='bz'?'Bézier curve':`Span ${i+1}`}</td><td>${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)}</td><td>${vol(s.v)}</td></tr>`).join('')}${S.hn?`<tr><td>Neck</td><td>${nz(L(C.Hb),2)} to ${nz(L(C.Ht),2)}</td><td>${vol(PI*S.rn**2*S.hn/1000)}</td></tr>`:''}<tr><td><b>Filled to the rim</b></td><td></td><td><b>${vol(C.vb)}</b></td></tr></table></div></div>`;
   const pw={a:['Whole shape','radii and heights','cube root',1/3],w:['Widths','radii only','square root',1/2],h:['Heights','heights only','the ratio itself',1]};
   $('sq').innerHTML=`<div class="st2"><div><p>This shape holds ${vol(C.vf)} and the target is ${vol(S.tv)}, so the volume must change by a factor of ${rat.toFixed(4)}. Volume uses the radius twice and the height once. If everything scales together, including the neck and the fill line, the scale factor is a root of that ratio.</p><p>${K?'The neck is kept, because it has to fit a standard cap. Only the body is scaled, so the page searches for a slightly different factor.':`${S.hn?'The neck scales with the body':'There is no straight neck to keep'}, so the two right-hand columns agree.`}</p></div>
     <div class="tws"><table class="jt num"><tr><th>Scale</th><th>Rule</th><th>By the rule</th><th>Needed here</th></tr>${Object.entries(pw).map(([k,q])=>`<tr><td>${q[0]}: ${q[1]}</td><td style="font-family:inherit">${q[2]}</td><td>${(rat**q[3]).toFixed(4)}</td><td>${f(C.fac[k])}</td></tr>`).join('')}</table></div></div>`;
-  const ns=C.sp.length;$('tb').innerHTML=`<p>Degree ${S.k}, ${S.n} control points, ${ns===1?'one span, so it is a Bézier curve':ns+' spans'}. x is the radius and y the height, in ${S.u}.</p><div class="terms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 40px">${S.P.map((q,i)=>row(`P${sb(i)}${locked(i)?' <span class="z0">locked radius</span>':''}`,`(${nz(L(q[0]),4)}, ${nz(L(q[1]),4)})`)).join('')}</div><p class="kvv" style="margin:12px 0 0">U = [ ${C.U.map(v=>nz(v,4)).join(', ')} ]</p>`;
+  const ns=C.sp.length;$('tb').innerHTML=`<p>${S.ct==='bz'?`A Bézier curve of degree ${S.k} with ${S.n} control points. It needs no knot vector.`:`Degree ${S.k}, ${S.n} control points, ${ns===1?'one span, so it is a Bézier curve':ns+' spans'}.`} x is the radius and y the height, in ${S.u}.</p><div class="terms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 40px">${S.P.map((q,i)=>row(`P${sb(i)}${locked(i)?' <span class="z0">locked radius</span>':''}`,`(${nz(L(q[0]),4)}, ${nz(L(q[1]),4)})`)).join('')}</div><p class="kvv bsO" style="margin:12px 0 0">U = [ ${C.U.map(v=>nz(v,4)).join(', ')} ]</p>`;
   $('pu').textContent=$('eu').textContent=$('gu').textContent=S.u;$('nl').textContent=S.hn?`Add the neck as a line from (${nz(L(S.rn),4)}, ${nz(L(C.Hb),4)}) to (${nz(L(S.rn),4)}, ${nz(L(C.Ht),4)}).`:''};
 const COP=[];
 const cpb=(lab,aria,plain,html)=>{COP.push([plain,html]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
 const poly=(c,md,dc)=>{let h='';c.forEach((v,q)=>{const a=nz(Math.abs(v),dc);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=md==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${md==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return md==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
 let eqKey='';
 const drawE=force=>{const cur=spanAt(S.t).q;if(!force&&String(cur)===eqKey)return;eqKey=String(cur);COP.length=0;$('qa').setAttribute('aria-pressed',S.all);const dc=dec();
-  const cell=(s,q)=>{const ln=(n,c)=>{const v=c.map(L);return`<div class="eqb"><p class="eq">${n}(τ) = ${poly(v,'d',dc)}</p>${cpb(`Copy ${n}(t)`,`Copy ${n}(t), span ${q+1}`,`${n}(t) = ${poly(v,'p',dc)}`,`<p>${n}(t) = ${poly(v,'h',dc)}</p>`)}</div>`};
-    return`<div class="pc${q===cur?' on':''}"><h4 style="margin-top:0">Span ${q+1} of ${C.sp.length}: height ${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)} ${S.u}</h4>${ln('x',s.x)}${ln('y',s.y)}</div>`};
+  const cell=(s,q)=>{const ln=(n,c)=>{const v=c.map(L);return`<div class="eqb"><p class="eq">${n}(τ) = ${poly(v,'d',dc)}</p>${cpb(`Copy ${n}(t)`,`Copy ${n}(t)${S.ct==='bz'?'':`, span ${q+1}`}`,`${n}(t) = ${poly(v,'p',dc)}`,`<p>${n}(t) = ${poly(v,'h',dc)}</p>`)}</div>`};
+    return`<div class="pc${q===cur?' on':''}"><h4 style="margin-top:0">${S.ct==='bz'?`Bézier curve of degree ${S.k}`:`Span ${q+1} of ${C.sp.length}`}: height ${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)} ${S.u}</h4>${ln('x',s.x)}${ln('y',s.y)}</div>`};
   $('eq').innerHTML=S.all?C.sp.map(cell).join(''):cell(C.sp[cur],cur)};
 
 /* ---------- downloads ---------- */
 const line3=q=>[...q.map(v=>nz(L(v),dec())),'0'].join(' ');
-const FILES={prof:()=>[`bottle-profile-${S.u}.asc`,C.sp.flatMap((s,q)=>Array.from({length:17},(_,i)=>line3(at(s,i/16).p)).slice(q?1:0))],ctrl:()=>[`bottle-control-points-degree${S.k}-${S.u}.asc`,S.P.map(line3)]};
+const FILES={prof:()=>[`bottle-profile${S.ct==='bz'?`-bezier${S.k}`:''}-${S.u}.asc`,C.sp.flatMap((s,q)=>Array.from({length:(C.sp.length<3?64:16)+1},(_,i,m=C.sp.length<3?64:16)=>line3(at(s,i/m).p)).slice(q?1:0))],ctrl:()=>[`bottle-control-points-${S.ct==='bz'?'bezier':'degree'}${S.k}-${S.u}.asc`,S.P.map(line3)]};
 document.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>{const[name,rows]=FILES[b.dataset.dl](),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/plain'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}));
 
 /* ---------- controls ---------- */
 const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
-const drawUI=()=>{press('dg',S.k);press('jn',S.r);$('sh').value=S.sh;$('cu').value=S.u;$('vu').value=S.vu;$('ma').value=S.ma;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
+const drawUI=()=>{document.body.dataset.ct=S.ct;press('ct',S.ct);press('dg',S.k);press('jn',S.r);$('sh').value=S.sh;$('cu').value=S.u;$('vu').value=S.vu;$('ma').value=S.ma;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
   const lo=Math.max(S.k+1,4);if($('np').dataset.lo!==String(lo)){$('np').dataset.lo=lo;$('np').innerHTML=Array.from({length:13-lo},(_,i)=>`<option>${i+lo}</option>`).join('')}$('np').value=S.n;
   $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length};
 const drawT=()=>{$('t').value=S.t;const z=spanAt(S.t),o=at(z.s,z.t);$('to').textContent=`u = ${nz(S.t,3)}, x = ${nz(L(o.p[0]),2)}, y = ${nz(L(o.p[1]),2)} ${S.u}`;drawC();drawE()};
 const draw=()=>{if(dirty)compute();drawUI();drawP();drawS();drawB();eqKey='';drawT();drawV();draw3()};
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
-const load=v=>{Object.assign(S,cl(SH[v]),{sh:v});dirty=true};
+const load=v=>{const bz=S.ct==='bz',k=S.k;Object.assign(S,cl(SH[v]),{sh:v,ct:'bs'});S.bk=[S.k,S.n];dirty=true;if(bz){compute();S.ct='bz';refit(k,k+1)}};
+// refit, then say how closely the new curve follows the old one
+const refitS=(k,n)=>{refit(k,n);if(gapMax>.0015*C.Hb)msg=`The new curve cannot follow the old one exactly. It is up to ${len(gapMax)} away.`};
 const chg=f=>{save();msg='';f();dirty=true;draw()};
 $('sh').addEventListener('change',e=>chg(()=>load(e.target.value)));
 $('rl').addEventListener('click',()=>chg(()=>load(S.sh)));
 const join=r=>{S.r=r;S.P=S.P.map((q,i)=>i>=S.n-1-S.r?[S.rn,q[1]]:q)};
-pick('dg',v=>chg(()=>{const k=+v;if(S.r>k-1)S.r=k-1;refit(k,Math.max(S.n,k+1))}));
+pick('ct',v=>{if(v!==S.ct)chg(()=>{if(v==='bz'){S.bk=[S.k,S.n];S.ct=v;refitS(7,8)}else{S.ct=v;if(S.r>S.bk[0]-1)S.r=S.bk[0]-1;refitS(...S.bk)}})});
+pick('dg',v=>chg(()=>{const k=+v;if(S.r>k-1)S.r=k-1;refitS(k,S.ct==='bz'?k+1:Math.max(S.n,k+1))}));
 pick('jn',v=>chg(()=>{const r=+v;if(S.k<r+1){S.r=Math.min(S.r,r);refit(r+1,Math.max(S.n,4))}join(r)}));
-$('np').addEventListener('change',e=>chg(()=>refit(S.k,+e.target.value)));
+$('np').addEventListener('change',e=>chg(()=>refitS(S.k,+e.target.value)));
 $('cu').addEventListener('change',e=>chg(()=>S.u=e.target.value));
 $('vu').addEventListener('change',e=>chg(()=>S.vu=e.target.value));
 $('ma').addEventListener('change',e=>chg(()=>S.ma=+e.target.value));
