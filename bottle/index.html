@@ -39,13 +39,17 @@
 .peq h3{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:20px}
 .peq h4{margin:14px 0 2px;font-size:15px}
 .peq .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
-.peq .eq .tm{white-space:nowrap;display:inline-block}
+.peq .eq .tm,.ux .tm{white-space:nowrap;display:inline-block}
 .peq .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:12px 0}
 .peq .pc.on{border-left-color:var(--acc)}
 .st2{display:grid;gap:14px 40px;align-items:start}
 .st2>div>:first-child{margin-top:0}
 .eqb{margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
 .eqb .eq{flex:1 1 260px}
+.ux{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline;margin:6px 0 6px}
+.ux>span{line-height:2.6}
+.ux .nm{white-space:nowrap}
+.ux small{color:var(--mute);margin-left:8px;white-space:nowrap}
 .kvv{font:14px/1.75 "Red Hat Mono",monospace;overflow-wrap:anywhere;margin:0 0 10px}
 .jt{width:100%;border-collapse:collapse;font-size:15px}
 .jt th,.jt td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
@@ -69,7 +73,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 #vg{width:100%;height:320px;display:block}
 .sel{width:100%;margin-top:4px}
 @media(min-width:1000px){.st2{grid-template-columns:repeat(2,minmax(0,1fr))}.pic{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}#d3{height:clamp(420px,72vh,680px)}}
-@media(max-width:700px){.peq .card{padding:16px 16px 18px}#cv{height:auto;aspect-ratio:.72}#vg{height:280px}.tws{overflow-x:auto}}
+@media(max-width:700px){.peq .card{padding:16px 16px 18px}#cv{height:auto;aspect-ratio:.72}#vg{height:280px}.tws{overflow-x:auto}.ux{grid-template-columns:minmax(0,1fr)}.ux .nm:empty{display:none}}
 </style>
 </head>
 <body data-ct="bs">
@@ -134,8 +138,8 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
       <p class="hint">Both are ASC files: one point per line as x y z, with z = 0 and no heading, in <span id="pu"></span>. The y axis is the axis of the bottle. The files hold the body curve only. <span id="nl"></span></p>
     </div>
     <div class="card"><h3>Equations of the profile</h3>
-      <p>x is the inside radius and y is the height above the inside of the base, both in <span id="eu"></span>. <span class="bsO">In each span</span><span class="bzO">Along the curve</span> τ runs from 0 to 1. The Copy buttons use a plain t in place of τ.</p>
-      <div class="row"><button id="qa" class="bsO" aria-pressed="false">Show every span</button></div>
+      <p>x is the inside radius and y is the height above the inside of the base, both in <span id="eu"></span>. <span class="bsO">In each span</span><span class="bzO">Along the curve</span> τ runs from 0 to 1. The Copy buttons use a plain t in place of τ. The basis form keeps each control point value in front of the function that multiplies it. The final form adds everything up.</p>
+      <div class="row"><button id="qa" class="bsO" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="true">Show basis functions</button></div>
       <div id="eq" style="margin-top:14px"></div>
     </div>
   </div>
@@ -229,7 +233,7 @@ const SH={water:{k:3,n:8,r:1,rn:12,hn:22,hs:15,tv:500,P:[[27,0],[34,0],[34,30],[
   glass:{k:3,n:5,r:0,rn:41,hn:0,hs:15,tv:350,P:[[26,0],[32,0],[31,40],[36,85],[41,125]]}};
 const cl=o=>JSON.parse(JSON.stringify(o));
 // ct: 'bs' B-spline or 'bz' Bézier (always k + 1 points, so one span); bk: the B-spline settings to go back to
-const S={sh:'water',ct:'bs',bk:[3,8],...cl(SH.water),w:2,ma:2.5,keep:true,t:.55,u:'mm',vu:'ml',show:{pts:true,comb:false},snap:false,all:false};
+const S={sh:'water',ct:'bs',bk:[3,8],...cl(SH.water),w:2,ma:2.5,keep:true,t:.55,u:'mm',vu:'ml',show:{pts:true,comb:false},snap:false,all:false,basis:true};
 const UN={mm:1,cm:10,in:25.4},VU={ml:1,floz:29.5735295625,in3:16.387064},VN={ml:'ml',floz:'fl oz',in3:'in³'},KEYS=['sh','ct','bk','k','n','r','rn','hn','hs','tv','P','w','ma','keep','u','vu'];
 const HI=[];
 const save=()=>{HI.push(JSON.stringify(Object.fromEntries(KEYS.map(q=>[q,S[q]]))));if(HI.length>80)HI.shift()};
@@ -362,12 +366,24 @@ const drawB=()=>{const f=v=>v===null?'–':v.toFixed(4),K=S.keep&&S.hn>0,rat=S.t
   const ns=C.sp.length;$('tb').innerHTML=`<p>${S.ct==='bz'?`A Bézier curve of degree ${S.k} with ${S.n} control points. It needs no knot vector.`:`Degree ${S.k}, ${S.n} control points, ${ns===1?'one span, so it is a Bézier curve':ns+' spans'}.`} x is the radius and y the height, in ${S.u}.</p><div class="terms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 40px">${S.P.map((q,i)=>row(`P${sb(i)}${locked(i)?' <span class="z0">locked radius</span>':''}`,`(${nz(L(q[0]),4)}, ${nz(L(q[1]),4)})`)).join('')}</div><p class="kvv bsO" style="margin:12px 0 0">U = [ ${C.U.map(v=>nz(v,4)).join(', ')} ]</p>`;
   $('pu').textContent=$('eu').textContent=$('gu').textContent=S.u;$('nl').textContent=S.hn?`Add the neck as a line from (${nz(L(S.rn),4)}, ${nz(L(C.Hb),4)}) to (${nz(L(S.rn),4)}, ${nz(L(C.Ht),4)}).`:''};
 const COP=[];
-const cpb=(lab,aria,plain,html)=>{COP.push([plain,html]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
+const cpb=(lab,aria,plain,html)=>{COP.push([plain,html||`<p>${plain}</p>`]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
 const poly=(c,md,dc)=>{let h='';c.forEach((v,q)=>{const a=nz(Math.abs(v),dc);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=md==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${md==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return md==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const V6=v=>nz(Math.abs(v),6);
+const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
+const basS=(c,mode)=>{const d=comD(c),D=d||1;let h='';for(let q=c.length-1;q>=0;q--){const v=c[q]*D,a=V6(v);if(a==='0')continue;const s=v<0,co=q&&a==='1'?'':a;h+=h?(s?' − ':' + '):s?'−':'';
+    h+=mode==='p'?co+(q?(co?'*':'')+'t'+(q>1?'^'+q:''):''):`<span class="tm">${co}${q?`τ${q>1?`<sup>${q}</sup>`:''}`:''}</span>`}
+  h=h||'0';return mode==='p'?`(${h.replace(/−/g,'-')})${d>1?'/'+d:''}`:d>1?fr(h,d):`(${h})`};
+const BIN=(n,i)=>{let r=1;for(let j=1;j<=i;j++)r=r*(n-j+1)/j;return Math.round(r)};
+const bern=(k,i,plain)=>{const c=BIN(k,i),w=(b,e)=>e?b+(e>1?plain?'^'+e:`<sup>${e}</sup>`:''):'',a=[c>1?String(c):'',w(plain?'t':'τ',i),w(plain?'(1-t)':'(1 − τ)',k-i)].filter(Boolean);return a.join(plain?'*':' ')};
 let eqKey='';
-const drawE=force=>{const cur=spanAt(S.t).q;if(!force&&String(cur)===eqKey)return;eqKey=String(cur);COP.length=0;$('qa').setAttribute('aria-pressed',S.all);const dc=dec();
+const drawE=force=>{const cur=spanAt(S.t).q;if(!force&&String(cur)===eqKey)return;eqKey=String(cur);COP.length=0;$('qa').setAttribute('aria-pressed',S.all);$('qb').setAttribute('aria-pressed',S.basis);const dc=dec(),BS=S.basis?basis(S.k,S.P.length).sp:[];
   const cell=(s,q)=>{const ln=(n,c)=>{const v=c.map(L);return`<div class="eqb"><p class="eq">${n}(τ) = ${poly(v,'d',dc)}</p>${cpb(`Copy ${n}(t)`,`Copy ${n}(t)${S.ct==='bz'?'':`, span ${q+1}`}`,`${n}(t) = ${poly(v,'p',dc)}`,`<p>${n}(t) = ${poly(v,'h',dc)}</p>`)}</div>`};
-    return`<div class="pc${q===cur?' on':''}"><h4 style="margin-top:0">${S.ct==='bz'?`Bézier curve of degree ${S.k}`:`Span ${q+1} of ${C.sp.length}`}: height ${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)} ${S.u}</h4>${ln('x',s.x)}${ln('y',s.y)}</div>`};
+    // x and y as a sum over the k + 1 control points that act on this span: value · basis polynomial
+    const bs=(n,d)=>{const k=S.k,bz=S.ct==='bz',B=BS[q],ids=Array.from({length:k+1},(_,i)=>B.j-k+i),v=i=>nz(Math.abs(L(S.P[i][d])),dc),neg=i=>S.P[i][d]<0&&v(i)!=='0',sg=(i,z,m)=>z?(neg(i)?` ${m} `:' + '):neg(i)?m:'';
+      const txt=`${n}(t) = `+ids.map((i,z)=>`${sg(i,z,'-')}${v(i)}*${basS(B.N[i],'p')}`).join('');
+      return`<div class="ux">${ids.map((i,z)=>`<span class="nm">${z?'':n+'(τ) ='}</span><span>${sg(i,z,'−').trimStart()}<b style="color:var(--s)">${v(i)}</b> · ${basS(B.N[i])}<small>${bz?`B${sb(i+','+k)} = ${bern(k,i)}`:`N${sb(i+','+k)}`}, P${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${n}(t), basis form`,`Copy ${n}(t) with basis functions${bz?'':`, span ${q+1}`}`,txt)}</div>`};
+    return`<div class="pc${q===cur?' on':''}"><h4 style="margin-top:0">${S.ct==='bz'?`Bézier curve of degree ${S.k}`:`Span ${q+1} of ${C.sp.length}`}: height ${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)} ${S.u}</h4>${S.basis?`<h4>With basis functions</h4>${bs('x',0)}${bs('y',1)}<h4>Final form, multiplied out</h4>`:''}${ln('x',s.x)}${ln('y',s.y)}</div>`};
   $('eq').innerHTML=S.all?C.sp.map(cell).join(''):cell(C.sp[cur],cur)};
 
 /* ---------- downloads ---------- */
@@ -408,6 +424,7 @@ const undo=()=>{if(!HI.length)return;Object.assign(S,JSON.parse(HI.pop()));msg='
 $('un').addEventListener('click',undo);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
 $('qa').addEventListener('click',()=>{S.all=!S.all;drawE(true)});
+$('qb').addEventListener('click',()=>{S.basis=!S.basis;drawE(true)});
 $('t').addEventListener('input',e=>{S.t=+e.target.value;drawT();drawB()});
 $('ti').addEventListener('input',draw3);
 
@@ -430,7 +447,7 @@ const copy=async([text,html])=>{try{await navigator.clipboard.write([new Clipboa
   document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
 $('eq').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;copy(COP[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})});
 
-window.claude?.hot?.snapshot?.(()=>({...Object.fromEntries(KEYS.map(q=>[q,S[q]])),t:S.t,show:S.show,snap:S.snap,all:S.all}));
+window.claude?.hot?.snapshot?.(()=>({...Object.fromEntries(KEYS.map(q=>[q,S[q]])),t:S.t,show:S.show,snap:S.snap,all:S.all,basis:S.basis}));
 const start=d=>{if(d&&Array.isArray(d.P)&&d.P.length===d.n)Object.assign(S,d);dirty=true;draw();const ro=new ResizeObserver(()=>{drawC();drawV();draw3()});['cv','vg','d3'].forEach(i=>ro.observe($(i)))};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
