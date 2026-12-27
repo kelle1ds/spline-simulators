@@ -373,7 +373,7 @@ const V6=v=>nz(Math.abs(v),6);
 const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
 const basS=(c,mode)=>{const d=comD(c),D=d||1;let h='';for(let q=c.length-1;q>=0;q--){const v=c[q]*D,a=V6(v);if(a==='0')continue;const s=v<0,co=q&&a==='1'?'':a;h+=h?(s?' − ':' + '):s?'−':'';
     h+=mode==='p'?co+(q?(co?'*':'')+'t'+(q>1?'^'+q:''):''):`<span class="tm">${co}${q?`τ${q>1?`<sup>${q}</sup>`:''}`:''}</span>`}
-  h=h||'0';return mode==='p'?`(${h.replace(/−/g,'-')})${d>1?'/'+d:''}`:d>1?fr(h,d):`(${h})`};
+  h=h||'0';return mode==='p'?`(${h.replace(/−/g,'-')})${d>1?'/'+d:''}`:d>1?fr(h,d):`(${h.endsWith('</span>')?h.slice(0,-7)+')</span>':h+')'}`};
 const BIN=(n,i)=>{let r=1;for(let j=1;j<=i;j++)r=r*(n-j+1)/j;return Math.round(r)};
 const bern=(k,i,plain)=>{const c=BIN(k,i),w=(b,e)=>e?b+(e>1?plain?'^'+e:`<sup>${e}</sup>`:''):'',a=[c>1?String(c):'',w(plain?'t':'τ',i),w(plain?'(1-t)':'(1 − τ)',k-i)].filter(Boolean);return a.join(plain?'*':' ')};
 let eqKey='';
