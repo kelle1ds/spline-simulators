@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Car body side profile simulator</title>
-<meta name="claude:search" content="An interactive spline application: design the side profile of a car from four joined curves (hood, windshield, roof, rear), as B-splines or Bézier curves of degree 3 to 7. Choose G0, G1 or G2 at each join, see the curvature comb and reflection stripes, set the wheelbase, length, height and head room, copy x(t) and y(t), and download points for CAD. Includes classroom exercises with answers and an APA reference list.">
-<meta name="description" content="Free interactive car profile simulator for students: shape the hood, windshield, roof and rear with B-splines or Bézier curves, compare G0, G1 and G2 joins, check head room and rear slope, and take the curves into CAD.">
+<meta name="claude:search" content="An interactive spline application: design the side profile of a car from four joined curves (hood, windshield, roof, rear), as single-span Bézier curves of degree 3 to 7 or as B-splines. Choose G0, G1 or G2 at each join, see the curvature comb and reflection stripes, set the wheelbase, length, height and head room, copy x(t) and y(t), and download points for CAD. Includes classroom exercises with answers and an APA reference list.">
+<meta name="description" content="Free interactive car profile simulator for students: shape the hood, windshield, roof and rear with Bézier curves or B-splines, compare G0, G1 and G2 joins, check head room and rear slope, and take the curves into CAD.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -14,14 +14,14 @@
 <meta property="og:title" content="Car body side profile simulator">
 <meta property="og:description" content="Draw a sedan, fastback or SUV from four joined curves, compare G0, G1 and G2 joins in the reflections, and check head room and rear slope. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/car/">
-<meta property="og:image" content="https://spline-simulator.com/car/og-image.png?v=1">
+<meta property="og:image" content="https://spline-simulator.com/car/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A car side profile drawn from four joined curves with control points and a curvature comb">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Car body side profile simulator">
 <meta name="twitter:description" content="Draw a sedan, fastback or SUV from four joined curves, compare G0, G1 and G2 joins in the reflections, and check head room and rear slope. Free, with classroom exercises.">
-<meta name="twitter:image" content="https://spline-simulator.com/car/og-image.png?v=1">
+<meta name="twitter:image" content="https://spline-simulator.com/car/og-image.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -81,17 +81,17 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 @media(max-width:700px){.peq .card{padding:16px 16px 18px}#cv{width:860px;max-width:none;aspect-ratio:2.2}.cvw{overflow-x:auto}.tws{overflow-x:auto}.ux{grid-template-columns:minmax(0,1fr)}.ux .nm:empty{display:none}}
 </style>
 </head>
-<body data-ct="bs">
+<body data-ct="bz">
 <nav class="top" aria-label="Simulators"><div class="in">
   <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
   <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../applications/" aria-current="page">Applications</a></div>
 </div></nav>
 <header class="band"><div class="in">
   <h1>Car body side profile simulator</h1>
-  <p>Seen from the side, a car is a chain of curves, and the eye follows them in one sweep. Here the hood, windshield, roof and rear are four curves joined end to end. Choose B-splines, or Bézier curves up to degree 7. Drag the control points, choose how smoothly each pair of curves joins, then check the wheelbase, the head room and the slope of the rear.</p>
+  <p>Seen from the side, a car is a chain of curves, and the eye follows them in one sweep. Here the hood, windshield, roof and rear are four curves joined end to end. They start as Bézier curves of degree 5. A Bézier curve is a single span, which is the usual advice for smooth car bodies, and you can switch to B-splines to compare. Drag the control points, choose how smoothly each pair of curves joins, then check the wheelbase, the head room and the slope of the rear.</p>
   <div class="bar">
     <div class="grp"><label class="lab" for="sh">Start from</label><select id="sh"><option value="sedan">Sedan</option><option value="fast">Fastback</option><option value="suv">SUV</option></select></div>
-    <div class="grp"><span class="lab">Curve type</span><div class="row" id="ct"><button data-v="bs">B-spline</button><button data-v="bz">Bézier</button></div></div>
+    <div class="grp"><span class="lab">Curve type</span><div class="row" id="ct"><button data-v="bz">Bézier</button><button data-v="bs">B-spline</button></div></div>
     <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6" class="bzO">6</button><button data-v="7" class="bzO">7</button></div></div>
     <div class="grp bsO"><label class="lab" for="np">Points in each curve</label><select id="np"></select></div>
     <div class="grp"><label class="lab" for="cu">Length unit</label><select id="cu"><option>mm</option><option>cm</option><option>in</option></select></div>
@@ -126,9 +126,10 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 </div></section>
 
 <section class="band alt"><div class="in">
-  <div class="hd2"><div><h2>From the curves to a car body</h2><p>The first box explains the joins. The second shows how the head room and the slopes are measured. The last two give everything you need to rebuild the profile in CAD.</p></div></div>
+  <div class="hd2"><div><h2>From the curves to a car body</h2><p>The first box explains the joins and the second why one span is better than several. The third shows how the head room and the slopes are measured. The last two give everything you need to rebuild the profile in CAD.</p></div></div>
   <div class="peq">
     <div class="card"><h3>What each join needs</h3><div id="jq"></div></div>
+    <div class="card"><h3>Why single-span curves</h3><div class="st2"><div><p>A Bézier curve is one span: a single polynomial from end to end. Nothing can break inside it, and with few control points it has little room for extra bumps.</p><p>A B-spline with several spans is a chain of polynomials joined at its knots, the small dots on the curve. At a simple knot a curve of degree k is only C<sup>k−1</sup>, so a cubic is only C2: the curvature matches, but its rate of change can jump, and the comb turns a corner. Inside one span every derivative is continuous.</p></div><div><p>Autodesk gives the same advice for Alias: use single-span curves where the shape must be smooth. When one span cannot follow the shape, raise the degree or split the curve into two with a careful join, before you add spans.</p><p id="spn" style="font-weight:700"></p></div></div></div>
     <div class="card"><h3>Head room and slopes</h3><div id="sq"></div></div>
     <div class="card"><h3>Control points<span class="bsO"> and knot vector</span></h3><div id="tb"></div>
       <div class="row" style="margin-top:14px" id="dls"></div>
@@ -149,14 +150,14 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
     <article>
       <h3>Make room for a tall driver</h3>
       <p><b>Set up:</b> The starting sedan. Click Fit the head room.</p>
-      <p><b>Ask:</b> The heights are scaled by 1.0223, but the car grows only from 1446 to 1456 mm. Why is that less than 2%? Do the joins survive?</p>
-      <details><summary>Answer</summary><p>The page scales the heights about J<sub>1</sub>, which is 1000 mm above the ground, so only the 446 mm above it grows. All curves are scaled in the same way, so each G2 join stays G2: its two radii change together, from 2864 to 2809 mm at J<sub>2</sub>.</p></details>
+      <p><b>Ask:</b> The heights are scaled by 1.0349, but the car grows only from 1441 to 1456 mm. Why is that only about 1%? Do the joins survive?</p>
+      <details><summary>Answer</summary><p>The page scales the heights about J<sub>1</sub>, which is 1000 mm above the ground, so only the 441 mm above it grows. All curves are scaled in the same way, so each G2 join stays G2: its two radii change together, from 1358 to 1317 mm at J<sub>2</sub>.</p></details>
     </article>
     <article>
       <h3>A corner on purpose</h3>
       <p><b>Set up:</b> The starting sedan. The hood and the windshield meet at J<sub>1</sub> with G0. Change that join to G1.</p>
       <p><b>Ask:</b> What happens to the foot of the windshield? Why do real cars keep a corner here?</p>
-      <details><summary>Answer</summary><p>W<sub>1</sub> drops from y = 1102 to about 1016 mm to lie on the line of the hood, so the windshield starts almost flat and turns hollow. Glass and metal are separate parts here, with wipers and an air intake between them, so a clean corner is easier to build and looks deliberate.</p></details>
+      <details><summary>Answer</summary><p>W<sub>1</sub> drops from y = 1115 to about 1010 mm to lie on the line of the hood, so the windshield starts almost flat and turns hollow. Glass and metal are separate parts here, with wipers and an air intake between them, so a clean corner is easier to build and looks deliberate.</p></details>
     </article>
     <article>
       <h3>Kink the reflections</h3>
@@ -166,21 +167,27 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
     </article>
     <article>
       <h3>Who moves whom?</h3>
-      <p><b>Set up:</b> The starting sedan, degree 3, 10 points in each curve, G2 at J<sub>2</sub>.</p>
+      <p><b>Set up:</b> The starting sedan. Choose B-spline, degree 3, 10 points in each curve, with G2 at J<sub>2</sub>.</p>
       <p><b>Ask:</b> Drag R<sub>5</sub>, then drag R<sub>2</sub>. Which other control points move each time, and why?</p>
       <details><summary>Answer</summary><p>R<sub>5</sub> moves alone, because the joins use only the first and last three points of a curve. R<sub>2</sub> sets the curvature at J<sub>2</sub>, so W<sub>7</sub>, the third point from the other side, has to follow.</p></details>
     </article>
     <article>
+      <h3>One span or several?</h3>
+      <p><b>Set up:</b> The starting sedan. Look at the combs, choose B-spline (degree 3, 6 points), then lower the points to 4.</p>
+      <p><b>Ask:</b> What do the combs do at the small dots, and why? What changes with 4 points, and what do you give up?</p>
+      <details><summary>Answer</summary><p>The combs turn a corner at the dots. Those are the knots, where a cubic B-spline is only C2: the curvature matches but its rate of change jumps. With 4 points each cubic is a single span, so the corners are gone, but J<sub>2</sub> and J<sub>3</sub> drop to G1. A Bézier curve of degree 5 has it both ways: one span, and enough points for G2 at both ends.</p></details>
+    </article>
+    <article>
       <h3>Count the points</h3>
       <p><b>Set up:</b> The starting sedan. Choose Bézier, degree 4.</p>
-      <p><b>Ask:</b> Why is G2 switched off? What is the lowest Bézier degree that allows G2 at both ends?</p>
-      <details><summary>Answer</summary><p>A G2 join can use three points at the end of a curve, and the roof has a join at each end. That takes 6 points, and a Bézier curve of degree k has k + 1, so the lowest degree is 5. Degree 4 has only 5 points.</p></details>
+      <p><b>Ask:</b> Why does the page change J<sub>3</sub> from G2 to G1? What is the lowest Bézier degree that allows G2 at both ends of the roof?</p>
+      <details><summary>Answer</summary><p>A G2 join can use three points at the end of a curve, and the roof has a join at each end. That takes 6 points, but degree 4 has only 5: enough for G2 at one end and G1 at the other. A Bézier curve of degree k has k + 1 points, so the lowest degree is 5.</p></details>
     </article>
     <article>
       <h3>Compare the rears</h3>
       <p><b>Set up:</b> The sedan, the fastback and the SUV, each as it starts.</p>
       <p><b>Ask:</b> Read the steepest rear slope of each. Which one falls in the range that this page warns about?</p>
-      <details><summary>Answer</summary><p>They are 31.0°, 16.8° and 74.7°. Only the sedan is between 25° and 35°. On simple test bodies the drag peaks near 30° and drops when the slope is steeper. A real car behaves differently in detail, so this has to be tested.</p></details>
+      <details><summary>Answer</summary><p>They are 27.6°, 15.3° and 79.7°. Only the sedan is between 25° and 35°. On simple test bodies the drag peaks near 30° and drops when the slope is steeper. A real car behaves differently in detail, so this has to be tested.</p></details>
     </article>
     <article>
       <h3>Proportions</h3>
@@ -207,6 +214,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
   <p class="rn">The spline methods, the history and the car dimensions on this page are described in the following sources.</p>
   <ul>
     <li>Ahmed, S. R., Ramm, G., &amp; Faltin, G. (1984). <i>Some salient features of the time-averaged ground vehicle wake</i> (SAE Technical Paper 840300). SAE International. <a href="https://doi.org/10.4271/840300">https://doi.org/10.4271/840300</a></li>
+    <li>Autodesk. (2019). <i>Alias golden rule 3: Use single-span for smooth curves</i>. Alias Tutorials. <a href="https://help.autodesk.com/cloudhelp/2019/ENU/Alias-Tutorials/files/GUID-151252E8-8E7F-4119-90D1-9784A81C402A.htm">https://help.autodesk.com/cloudhelp/2019/ENU/Alias-Tutorials/files/GUID-151252E8-8E7F-4119-90D1-9784A81C402A.htm</a></li>
     <li>Bézier, P. (1968). <i>How Renault uses numerical control for car body design and tooling</i> (SAE Technical Paper 680010). SAE International. <a href="https://doi.org/10.4271/680010">https://doi.org/10.4271/680010</a></li>
     <li>de Faget de Casteljau, P. (1999). De Casteljau's autobiography: My time at Citroën. <i>Computer Aided Geometric Design, 16</i>(7), 583–586. <a href="https://doi.org/10.1016/S0167-8396(99)00024-2">https://doi.org/10.1016/S0167-8396(99)00024-2</a></li>
     <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann. <a href="https://doi.org/10.1016/B978-1-55860-737-8.X5000-5">https://doi.org/10.1016/B978-1-55860-737-8.X5000-5</a></li>
@@ -223,16 +231,17 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 const{knots,plane,grid,nearest,grabRadius}=SplineCore;
 const $=id=>document.getElementById(id),PI=Math.PI,A8=8*PI/180,ROOF=45;
 // Lengths in mm: x runs back from the front of the car, y is the height above the ground.
-// Four curves in a chain: a hood, b windshield, c roof, d rear. Each one starts where the one before it ends.
+// Four curves in a chain, given as Bézier curves of degree 5: a hood, b windshield, c roof, d rear. Each one starts where the one before it ends.
 // wb wheelbase, fo front overhang, td tire diameter, cl ground clearance, hx and hy the driver's hip point
-const SH={sedan:{wb:2800,fo:880,td:660,cl:170,hx:2450,hy:520,P:{a:[[0,640],[70,780],[330,860],[700,925],[1080,970],[1420,1000]],b:[[1420,1000],[1565,1102],[1720,1208],[1890,1320],[2040,1375],[2190,1405]],c:[[2190,1405],[2340,1435],[2530,1448],[2760,1446],[2960,1425],[3130,1390]],d:[[3130,1390],[3260,1363],[3440,1320],[3760,1065],[4250,1075],[4750,1010]]}},
-  fast:{wb:2720,fo:860,td:680,cl:140,hx:2470,hy:440,P:{a:[[0,590],[70,715],[330,800],[720,870],[1120,920],[1480,945]],b:[[1480,945],[1620,1030],[1770,1122],[1940,1215],[2090,1260],[2230,1290]],c:[[2230,1290],[2370,1318],[2540,1332],[2750,1330],[2930,1310],[3090,1278]],d:[[3090,1278],[3240,1248],[3420,1200],[3780,1085],[4200,990],[4600,935]]}},
-  suv:{wb:2750,fo:870,td:740,cl:210,hx:2380,hy:720,P:{a:[[0,780],[60,945],[330,1015],[700,1065],[1060,1100],[1390,1120]],b:[[1390,1120],[1520,1235],[1660,1355],[1810,1520],[1960,1605],[2100,1645]],c:[[2100,1645],[2270,1690],[2500,1712],[2950,1712],[3500,1692],[3950,1655]],d:[[3950,1655],[4090,1643],[4250,1610],[4500,1480],[4640,1220],[4700,1000]]}}};
+const SH={sedan:{wb:2800,fo:880,td:660,cl:170,hx:2450,hy:520,P:{a:[[0,640],[70,800],[260,885],[560,935],[950,975],[1420,1000]],b:[[1420,1000],[1575,1115],[1735,1225],[1890,1323],[2040,1375],[2190,1405]],c:[[2190,1405],[2350,1437],[2540,1450],[2760,1447],[2950,1427],[3130,1390]],d:[[3130,1390],[3290,1357],[3480,1303],[3600,1080],[3950,1060],[4750,1010]]}},
+  fast:{wb:2720,fo:860,td:680,cl:140,hx:2470,hy:440,P:{a:[[0,590],[75,740],[280,820],[600,875],[1010,917],[1480,945]],b:[[1480,945],[1630,1045],[1785,1140],[1935,1213],[2085,1262],[2230,1290]],c:[[2230,1290],[2380,1319],[2560,1333],[2750,1330],[2920,1313],[3090,1278]],d:[[3090,1278],[3250,1245],[3460,1186],[3800,1080],[4190,990],[4600,935]]}},
+  suv:{wb:2750,fo:870,td:740,cl:210,hx:2380,hy:720,P:{a:[[0,780],[65,960],[250,1035],[550,1075],[940,1102],[1390,1120]],b:[[1390,1120],[1530,1258],[1675,1402],[1820,1536],[1960,1604],[2100,1645]],c:[[2100,1645],[2300,1703],[2560,1722],[2970,1722],[3500,1699],[3950,1655]],d:[[3950,1655],[4130,1637],[4310,1615],[4500,1560],[4640,1330],[4700,1000]]}}};
 const CV=['a','b','c','d'],NM={a:'Hood',b:'Windshield',c:'Roof',d:'Rear'},PT={a:'H',b:'W',c:'R',d:'T'},KC={a:'P',b:'Q',c:'R',d:'T'},COL={a:'var(--s)',b:'var(--a)',c:'var(--j)',d:'var(--r)'};
 const JN=['Hood to windshield','Windshield to roof','Roof to rear'],R0=[0,2,2];
 const cl=o=>JSON.parse(JSON.stringify(o));
-const S={sh:'sedan',ct:'bs',bk:[3,6],k:3,n:6,r:[...R0],...cl(SH.sedan),hw:900,t:.62,u:'mm',ec:'a',show:{pts:true,comb:true,car:true},snap:false,all:false,basis:true,zeb:true};
-const UN={mm:1,cm:10,in:25.4},KEYS=['sh','ct','bk','k','n','r','P','wb','fo','td','cl','hx','hy','hw','u'];
+const S={sh:'sedan',ct:'bz',bk:[3,6],k:5,n:6,r:[...R0],q:[...R0],...cl(SH.sedan),hw:900,t:.62,u:'mm',ec:'a',show:{pts:true,comb:true,car:true},snap:false,all:false,basis:true,zeb:true};
+// S.r holds the joins now, S.q the joins asked for: they come back when a curve has enough points again
+const UN={mm:1,cm:10,in:25.4},KEYS=['sh','ct','bk','k','n','r','q','P','wb','fo','td','cl','hx','hy','hw','u'];
 const HI=[];
 const save=()=>{HI.push(JSON.stringify(Object.fromEntries(KEYS.map(q=>[q,S[q]]))));if(HI.length>80)HI.shift()};
 const sb=s=>`<sub>${s}</sub>`;
@@ -268,12 +277,14 @@ const top=(c,P,x)=>atX(c[crvAt(P,x)],x);
 // curvature at the end of a clamped curve = F · h / D², D = first leg of the control polygon, h = distance of the next point from the end tangent
 const FF=(k,n)=>{const U=knots(n-1,k,'clamped');return(k-1)/k*(U[k+1]-U[1])/(U[k+2]-U[2])};
 // Join j sits between curve j and curve j + 1. Make it G^r: the curve named by m (0 = front, 1 = rear) is kept, the other one follows.
-// A join uses at most the last three points of one curve and the first three of the next, so with six or more points the joins cannot disturb each other.
+// A G^r join uses the last r + 1 points of one curve and the first r + 1 of the next. The windshield and the roof have a join at each end,
+// so the two joins stay independent as long as (r1 + 1) + (r2 + 1) <= n. fitR lowers joins until that holds; join j, if given, is kept.
 const enforce=(P,j,r,m)=>{if(!r)return P;const n=P.a.length,I=[[n-1,n-2,n-3],[0,1,2]],K=P[CV[j+m]],O=P[CV[j+1-m]],o=I[1-m],[J,M1,M2]=I[m].map(i=>K[i]),T1=O[o[1]],T2=O[o[2]],lM=Math.hypot(J[0]-M1[0],J[1]-M1[1])||1e-9,d=[(J[0]-M1[0])/lM,(J[1]-M1[1])/lM],D=Math.hypot(T1[0]-J[0],T1[1]-J[1]);
   O[o[1]]=[J[0]+d[0]*D,J[1]+d[1]*D];if(r<2)return P;
   const nr=[-d[1],d[0]],q=((M2[0]-J[0])*nr[0]+(M2[1]-J[1])*nr[1])*D*D/(lM*lM),s=(T2[0]-J[0])*d[0]+(T2[1]-J[1])*d[1]; // equal h / D² on the same side of the tangent
   O[o[2]]=[J[0]+d[0]*s+nr[0]*q,J[1]+d[1]*s+nr[1]*q];return P};
-const maxR=(ct,n)=>ct==='bz'&&n<6?1:2;
+const fitR=(r,n,j=-1)=>{r=[...r];for(const[a,b]of j===2?[[1,2],[0,1]]:[[0,1],[1,2]])while(r[a]+r[b]>n-2)r[a===j||b!==j&&r[b]>=r[a]?b:a]--;return r};
+const rTxt=(a,b)=>a.map((v,j)=>v!==b[j]?`J${j+1} to G${b[j]}`:'').filter(Boolean).join(' and ');
 const GAP=5;
 const valid=P=>P.a[0][0]===0&&CV.every(q=>P[q].every((p,i)=>p[1]>=300&&p[1]<=2600&&(!i||p[0]-P[q][i-1][0]>=GAP-1e-6)));
 let dirty=true,C=null,gapMax=0,msg='';
@@ -287,8 +298,10 @@ const compute=()=>{const c={};CV.forEach(q=>{c[q]=mkc(S.k,S.P[q]);const m=Math.m
 const fit1=(o,P,lock,k,n)=>{const old=o.pts.map(q=>q.p),X=Array(n).fill(0),Y=Array(n).fill(0),Hb=HL(),{sp}=basis(k,n);[X[0],Y[0]]=P[0];[X[n-1],Y[n-1]]=P.at(-1);if(lock)X[n-2]=X[n-1];
   const src=t=>{let s=o.sp[0];o.sp.forEach(q=>{if(t>=q.a-1e-12)s=q});const u=(t-s.a)/s.w;return[ev(s.x,u),ev(s.y,u)]},rows=[],ns=Math.max(24,Math.ceil(120/sp.length));
   sp.forEach(s=>{for(let i=0;i<=ns;i++){const r=Array(n).fill(0);for(let j=s.j-k;j<=s.j;j++)r[j]=ev(s.N[j],i/ns);rows.push({r,w:s.w/ns*(i%ns?1:.5),p:src(s.a+s.w*i/ns)})}});
+  // fairness: a small penalty on second differences keeps the control points from bunching up, so the curve does not pick up extra bumps
+  const sys=[...rows,...Array.from({length:n-2},(_,i)=>({r:Array.from({length:n},(_,j)=>[1,-2,1][j-i]||0),w:1e-4*Math.max(1,((n-1)/5)**4),p:[0,0]}))];
   const fx=[],fy=[];for(let i=1;i<n-1;i++){if(!(lock&&i===n-2))fx.push(i);fy.push(i)}
-  const nrm=fr=>fr.map((a,i)=>fr.map((b,j)=>rows.reduce((q,o)=>q+o.w*o.r[a]*o.r[b],0)+(i===j?1e-9:0))),rhs=(fr,d,F)=>fr.map(a=>rows.reduce((q,o)=>q+o.w*o.r[a]*(o.p[d]-o.r.reduce((z,v,i)=>fr.includes(i)?z:z+v*F[i],0)),0)),Hx=nrm(fx),Hy=nrm(fy),G=[];
+  const nrm=fr=>fr.map((a,i)=>fr.map((b,j)=>sys.reduce((q,o)=>q+o.w*o.r[a]*o.r[b],0)+(i===j?1e-9:0))),rhs=(fr,d,F)=>fr.map(a=>sys.reduce((q,o)=>q+o.w*o.r[a]*(o.p[d]-o.r.reduce((z,v,i)=>fr.includes(i)?z:z+v*F[i],0)),0)),Hx=nrm(fx),Hy=nrm(fy),G=[];
   for(let i=1;i<n;i++){const g=fx.map(q=>q===i?1:q===i-1?-1:0);if(g.some(v=>v))G.push({g,h:1.6*GAP-(fx.includes(i)?0:X[i])+(fx.includes(i-1)?0:X[i-1]),l:0})}G.forEach(c=>{c.z=solve(Hx,c.g);c.q=c.g.reduce((a,v,i)=>a+v*c.z[i],0)});
   const qp=(H,b,G)=>{const y=solve(H,b);G.forEach(c=>c.l=0);for(let z=0;z<3000;z++){let mv=0;G.forEach(c=>{const d=Math.max(-c.l,(c.h-c.g.reduce((a,v,i)=>a+v*y[i],0))/c.q);if(d){c.l+=d;c.z.forEach((v,i)=>y[i]+=d*v);mv=Math.max(mv,Math.abs(d)*c.q)}});if(mv<1e-7*Hb)break}return y};
   for(let it=0;it<50;it++){if(fx.length)qp(Hx,rhs(fx,0,X),G).forEach((v,q)=>X[fx[q]]=v);solve(Hy,rhs(fy,1,Y)).forEach((v,q)=>Y[fy[q]]=v);let far=0;rows.forEach(o=>{const[p,e]=near(old,[0,1].map(d=>o.r.reduce((z,v,i)=>z+v*(d?Y:X)[i],0)));far=Math.max(far,e);o.p=p});if(far<1e-5*Hb)break}
@@ -296,7 +309,7 @@ const fit1=(o,P,lock,k,n)=>{const old=o.pts.map(q=>q.p),X=Array(n).fill(0),Y=Arr
 const near=(old,p)=>{let b=1/0,o=p;for(let i=1;i<old.length;i++){const a=old[i-1],d=[old[i][0]-a[0],old[i][1]-a[1]],l=d[0]**2+d[1]**2||1e-30,t=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l)),q=[a[0]+t*d[0],a[1]+t*d[1]],e=(q[0]-p[0])**2+(q[1]-p[1])**2;if(e<b){b=e;o=q}}return[o,Math.sqrt(b)]};
 // apply all three joins; of the ways to choose which side is kept, take the valid one that moves the points least
 const joined=(P,r)=>{let best=null,bd=1/0;for(let z=0;z<8;z++){const Q=cl(P);r.forEach((v,j)=>enforce(Q,j,v,z>>j&1));if(!valid(Q))continue;const d=CV.reduce((a,q)=>a+Q[q].reduce((b,p,i)=>b+(p[0]-P[q][i][0])**2+(p[1]-P[q][i][1])**2,0),0);if(d<bd-1e-9){bd=d;best=Q}}return best};
-const refit=(k,n)=>{const old=C.c,P={};CV.forEach(q=>P[q]=fit1(old[q],S.P[q],false,k,n));S.k=k;S.n=n;const mx=maxR(S.ct,n);if(S.r.some(v=>v>mx)){S.r=S.r.map(v=>Math.min(v,mx));msg=`With ${n} points in each curve, the G2 joins were changed to G1. G2 at both ends needs at least 6 points. `}
+const refit=(k,n)=>{const old=C.c,P={};CV.forEach(q=>P[q]=fit1(old[q],S.P[q],false,k,n));S.k=k;S.n=n;const r=fitR(S.q,n);if(r.join()!==S.r.join()){msg=`With ${n} points in each curve, the page changed ${rTxt(S.r,r)}. `;S.r=r}
   let Q=joined(P,S.r);while(!Q&&S.r.some(v=>v)){S.r=S.r.map(v=>Math.max(0,v-1));Q=joined(P,S.r);msg='Some joins had to be lowered to fit this curve type. '}
   S.P=Q||P;gapMax=0;CV.forEach(q=>{const o=old[q].pts.map(z=>z.p);mkc(k,S.P[q]).sp.forEach(s=>{for(let i=0;i<=24;i++)gapMax=Math.max(gapMax,near(o,at(s,i/24).p)[1])})});dirty=true;if(gapMax>.001*HL())msg+=`The new curves cannot follow the old ones exactly. They are up to ${len(gapMax)} away.`};
 
@@ -361,13 +374,14 @@ const drawS=()=>{const d=C.room-S.hw,ok=Math.abs(d)<.5,A=v=>mn(nz(v,1))+'°';
   $('ji').innerHTML=`<tr><th>Join</th><th>Angle</th><th>Radius in front</th><th>Radius behind</th><th>Has now</th></tr>`+C.j.map((o,j)=>`<tr><td>J${sb(j+1)}</td><td>${mn(nz(Math.abs(o.ang),2))}°</td><td>${rad(o.kA)}</td><td>${rad(o.kB)}</td><td>G${real(o)}</td></tr>`).join('')};
 
 /* ---------- boxes ---------- */
-const drawB=()=>{const n=S.n,F=FF(S.k,n),mx=maxR(S.ct,n),n1=v=>nz(L(v),S.u==='mm'?1:3),o=spot();
+const drawB=()=>{const n=S.n,F=FF(S.k,n),n1=v=>nz(L(v),S.u==='mm'?1:3),o=spot();
   $('jq').innerHTML=`<div class="tws"><table class="jt"><tr><th>Join</th><th>What it needs</th><th>What you see</th></tr><tr><td>G0</td><td>Both curves end at the same point.</td><td>A corner is possible, as at the foot of a windshield. The stripes break apart.</td></tr><tr><td>G1</td><td>The last two points of one curve and the first two of the next lie on one line.</td><td>No corner, but the radius can change suddenly. The stripes meet with a kink.</td></tr><tr><td>G2</td><td>Also the same curvature on both sides, which places one more point on each side.</td><td>The combs end at the same height and the stripes run through smoothly.</td></tr></table></div>
     <div class="st2" style="margin-top:16px"><div><p>At the end of a curve, D is the length of the first leg of the control polygon and h is the distance of the next point from the end tangent. The curvature there is</p><p class="eq">κ = <span class="tm">F · ${fr('h','D²')}</span> &ensp;<span class="tm">with F = ${S.ct==='bz'?`${fr('k − 1','k')} = ${fr(S.k-1,S.k)}`:nz(F,4)}</span></p></div>
-    <div><p>A G2 join fixes up to three points at the end of a curve. The windshield and the roof have a join at both ends, so they need at least 3 + 3 = 6 points for two G2 joins that do not disturb each other. ${mx<2?`These Bézier curves have only ${n}, so this page allows G0 and G1 here.`:`These curves have ${n}.`}</p></div></div>`;
+    <div><p>A join can use up to one point at the end of a curve for G0, two for G1 and three for G2. The windshield and the roof have a join at both ends, so two G2 joins need 3 + 3 = 6 points. ${n<6?`These curves have only ${n}. That is enough for ${n===5?'G2 at one end and G1 at the other':'G1 at both ends, or G2 at one end and G0 at the other'}. If you ask for more, the page lowers the next join.`:`These curves have ${n}, so every choice works.`}</p></div></div>`;
   $('sq').innerHTML=`<div class="st2"><div><p>The head room line starts at the hip point (x<sub>H</sub>, y<sub>H</sub>) and leans back 8°. A point at distance s along it is</p><p class="eq">x = <span class="tm">x<sub>H</sub> + s sin 8°</span>, &ensp;y = <span class="tm">y<sub>H</sub> + s cos 8°</span></p><p>The page finds the s where the line meets the profile, then takes off ${len(ROOF)} for the roof itself.</p><p>The slope of the profile at any point comes from the derivatives of its equations:</p><p class="eq">angle = <span class="tm">arctan( ${fr('dy ⁄ dτ','dx ⁄ dτ')} )</span></p></div>
     <div class="terms">${row('Hip point',`(${n1(S.hx)}, ${n1(S.hy)}) ${S.u}`)}${row('Distance s to the profile',`${n1(C.s)} ${S.u}`)}${row('Head room, s less the roof',`${n1(C.room)} ${S.u}`)}${row('At the red line: x, y',`(${n1(o.p[0])}, ${n1(o.p[1])}) ${S.u}`)}${row('Slope there',mn(nz(deg(o.m),1))+'°')}${row('Radius there',rad(o.k))}${row('Rear is steepest at x',`${n1(C.rx)} ${S.u}`)}</div></div>`;
   $('tb').innerHTML=`<p>${S.ct==='bz'?`Four Bézier curves of degree ${S.k}, each with ${n} control points. They need no knot vector.`:`Four B-splines of degree ${S.k}, each with ${n} control points and ${C.c.a.sp.length===1?'one span, so they are Bézier curves':C.c.a.sp.length+' spans'}.`} Values are in ${S.u}.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px 40px">${CV.map((q,z)=>`<div><h4 class="k${KC[q]}">${NM[q]}</h4><div class="terms">${S.P[q].map((p,i)=>row(`<span class="k${KC[q]}">${PT[q]}${sb(i)}</span>${!i&&z?` = J${sb(z)}`:i===n-1&&z<3?` = J${sb(z+1)}`:''}`,`(${mn(nz(L(p[0]),dec()))}, ${mn(nz(L(p[1]),dec()))})`)).join('')}</div></div>`).join('')}</div><p class="kvv bsO" style="margin:12px 0 0">They all use U = [ ${C.c.a.U.map(v=>nz(v,4)).join(', ')} ]</p>`;
+  {const z=C.c.a.sp.length;$('spn').textContent=`Now: ${z===1?'one span':z+' spans'} in each curve, ${n} control points, degree ${S.k}.${z>1?` The curves are only C${S.k-1} at the knots.`:' There are no knots inside the curves.'}`}
   $('pu').textContent=$('eu').textContent=$('gu').textContent=S.u};
 const COP=[];
 const cpb=(lab,aria,plain,html)=>{COP.push([plain,html||`<p>${plain}</p>`]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
@@ -401,20 +415,20 @@ $('dls').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!
 /* ---------- controls ---------- */
 $('jn').innerHTML=JN.map((s,j)=>`<span>${s}, J${sb(j+1)}</span><div class="row" id="jn${j}" role="group" aria-label="${s}">${[0,1,2].map(r=>`<button data-v="${r}">G${r}</button>`).join('')}</div>`).join('');
 const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
-const drawUI=()=>{document.body.dataset.ct=S.ct;press('ct',S.ct);press('dg',S.k);S.r.forEach((r,j)=>{press('jn'+j,r);document.querySelector(`#jn${j} [data-v="2"]`).disabled=maxR(S.ct,S.n)<2});$('sh').value=S.sh;$('cu').value=S.u;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));$('zb').setAttribute('aria-pressed',S.zeb);
-  if(!$('np').options.length)$('np').innerHTML=[6,7,8,9,10].map(i=>`<option>${i}</option>`).join('');$('np').value=S.n;
+const drawUI=()=>{document.body.dataset.ct=S.ct;press('ct',S.ct);press('dg',S.k);S.r.forEach((r,j)=>press('jn'+j,r));$('sh').value=S.sh;$('cu').value=S.u;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));$('zb').setAttribute('aria-pressed',S.zeb);
+  if($('np').dataset.lo!==String(S.k+1)){$('np').dataset.lo=S.k+1;$('np').innerHTML=Array.from({length:10-S.k},(_,i)=>`<option>${S.k+1+i}</option>`).join('')}$('np').value=S.n;
   $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length};
 const drawT=()=>{$('t').value=S.t;const o=spot();$('to').textContent=`x = ${len(o.p[0])}, height ${len(o.p[1])}, slope ${mn(nz(deg(o.m),1))}°`;drawC();drawE()};
 const draw=()=>{if(dirty)compute();drawUI();drawP();drawS();drawB();eqKey='';drawT();draw3()};
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)f(b.dataset.v)});
 const prep=()=>{S.P=joined(S.P,S.r)||S.P;dirty=true};
-const load=v=>{const bz=S.ct==='bz',k=S.k;Object.assign(S,cl(SH[v]),{sh:v,ct:'bs',k:3,n:6,r:[...R0],bk:[3,6]});prep();if(bz){compute();S.ct='bz';refit(k,k+1)}};
+const load=v=>{const{ct,k,n}=S;Object.assign(S,cl(SH[v]),{sh:v,ct:'bz',k:5,n:6,r:[...R0],q:[...R0]});prep();if(ct==='bs'||k!==5){compute();S.ct=ct;refit(k,n)}};
 const chg=f=>{save();msg='';f();dirty=true;draw()};
 $('sh').addEventListener('change',e=>chg(()=>load(e.target.value)));
 $('rl').addEventListener('click',()=>chg(()=>load(S.sh)));
 pick('ct',v=>{if(v!==S.ct)chg(()=>{if(v==='bz'){S.bk=[S.k,S.n];S.ct=v;refit(5,6)}else{S.ct=v;refit(...S.bk)}})});
-pick('dg',v=>{if(+v!==S.k)chg(()=>{const k=+v;refit(k,S.ct==='bz'?k+1:Math.max(S.n,6))})});
-JN.forEach((s,j)=>pick('jn'+j,v=>{if(+v!==S.r[j])chg(()=>{const r=S.r.map((q,i)=>i===j?+v:q),Q=joined(S.P,r),low=+v<S.r[j];if(!Q){msg=`G${v} does not fit this shape. Move the points near J${j+1} first.`;return}S.P=Q;S.r=r;if(low)msg=`The shape has not changed yet. Drag the points next to J${j+1} to see the difference.`})}));
+pick('dg',v=>{if(+v!==S.k)chg(()=>{const k=+v;refit(k,S.ct==='bz'?k+1:Math.max(S.n,k+1))})});
+JN.forEach((s,j)=>pick('jn'+j,v=>{if(+v!==S.r[j])chg(()=>{const w=S.r.map((q,i)=>i===j?+v:q),r=fitR(w,S.n,j),Q=joined(S.P,r),low=+v<S.r[j];if(!Q){msg=`G${v} does not fit this shape. Move the points near J${j+1} first.`;return}S.P=Q;S.r=r;S.q=[...r];if(r.join()!==w.join())msg=`${S.n} points are not enough for both joins, so the page changed ${rTxt(w,r)}.`;else if(low)msg=`The shape has not changed yet. Drag the points next to J${j+1} to see the difference.`})}));
 $('np').addEventListener('change',e=>chg(()=>refit(S.k,+e.target.value)));
 $('cu').addEventListener('change',e=>chg(()=>S.u=e.target.value));
 pick('fitb',()=>chg(()=>{const y0=S.P.b[0][1],f0=x=>x>C.H?0:top(C.c,S.P,x).p[1];let a=.3,b=2.5;for(let i=0;i<50;i++){const m=(a+b)/2;if(headLine(x=>y0+(f0(x)-y0)*m,S.hx,S.hy)-ROOF<S.hw)a=m;else b=m}const old=S.P;scl(1,a,y0);if(!valid(S.P)){S.P=old;msg='This head room does not fit. Move the hip point first.'}else msg=`Scaled the heights about J1 by ${a.toFixed(4)}.`}));
