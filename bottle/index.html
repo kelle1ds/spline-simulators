@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bottle design simulator</title>
-<meta name="claude:search" content="An interactive spline application: design a bottle, vase or glass by revolving a B-spline or a Bézier curve of degree 3 to 7. Drag control points, join the body to a straight neck with G0, G1 or G2 continuity, and see the exact capacity from the volume integral, the fill line, headspace, surface area and wall mass. Reach a target capacity by scaling the whole shape, the widths or the heights. Copy x(t) and y(t), and download profile points for CAD. Includes classroom exercises with answers and an APA reference list.">
+<meta name="claude:search" content="An interactive spline application: design a bottle, vase or glass by revolving a B-spline or a Bézier curve of degree 3 to 7. Drag control points, join the body to a straight neck with G0, G1 or G2 continuity, and see the exact capacity from the volume integral, the fill line, headspace and inside surface area. The profile is the inside surface; the wall is added outward in CAD. Reach a target capacity by scaling the whole shape, the widths or the heights. Copy x(t) and y(t), and download profile points for CAD. Includes classroom exercises with answers and an APA reference list.">
 <meta name="description" content="Free interactive bottle design simulator for students: revolve a B-spline or Bézier profile, calculate its exact volume, size it to a target capacity, and take the profile into CAD.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -71,7 +71,6 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 #cv{height:clamp(420px,72vh,680px);touch-action:auto}
 #d3{width:100%;height:340px;display:block;background:var(--panel);border-radius:14px}
 #vg{width:100%;height:320px;display:block}
-.sel{width:100%;margin-top:4px}
 @media(min-width:1000px){.st2{grid-template-columns:repeat(2,minmax(0,1fr))}.pic{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}#d3{height:clamp(420px,72vh,680px)}}
 @media(max-width:700px){.peq .card{padding:16px 16px 18px}#cv{height:auto;aspect-ratio:.72}#vg{height:280px}.tws{overflow-x:auto}.ux{grid-template-columns:minmax(0,1fr)}.ux .nm:empty{display:none}}
 </style>
@@ -83,7 +82,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 </div></nav>
 <header class="band"><div class="in">
   <h1>Bottle design simulator</h1>
-  <p>A bottle is a surface of revolution: one profile curve turned around an axis. Here the inside of the bottle is one curve with a straight neck on top. Choose a B-spline, or a Bézier curve up to degree 7. Drag its control points, watch the capacity change, then size the shape so it holds exactly what you want.</p>
+  <p>A bottle is a surface of revolution: one profile curve turned around an axis. Here the inside of the bottle is one curve with a straight neck on top. It has no wall: you add the material in your CAD system, toward the outside, so the capacity stays the same. Choose a B-spline, or a Bézier curve up to degree 7. Drag its control points, watch the capacity change, then size the shape so it holds exactly what you want.</p>
   <div class="bar">
     <div class="grp"><label class="lab" for="sh">Start from</label><select id="sh"><option value="water">Water bottle</option><option value="wine">Wine bottle</option><option value="vase">Vase</option><option value="glass">Drinking glass</option></select></div>
     <div class="grp"><span class="lab">Curve type</span><div class="row" id="ct"><button data-v="bs">B-spline</button><button data-v="bz">Bézier</button></div></div>
@@ -118,7 +117,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
     <hr>
     <h3>Size</h3>
     <div class="sl" id="p2"></div>
-    <label class="hint" for="ma" style="display:block;margin:10px 0 0">Wall material</label><select id="ma" class="sel"><option value="2.5">Glass, 2.5 g/cm³</option><option value="1.38">PET plastic, 1.38 g/cm³</option><option value="0.95">HDPE plastic, 0.95 g/cm³</option><option value="2.7">Aluminum, 2.7 g/cm³</option></select>
+    <p class="hint" style="margin:10px 0 0">All sizes are inside sizes. Add the wall outward in CAD.</p>
     <div class="terms" id="fi" style="margin-top:12px"></div>
   </div>
 </div></section>
@@ -135,7 +134,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
     <div class="card"><h3>Three ways to reach the target</h3><div id="sq"></div></div>
     <div class="card"><h3>Control points<span class="bsO"> and knot vector</span></h3><div id="tb"></div>
       <div class="row" style="margin-top:14px"><button data-dl="prof">Download profile points</button><button data-dl="ctrl">Download control points</button></div>
-      <p class="hint">Both are ASC files: one point per line as x y z, with z = 0 and no heading, in <span id="pu"></span>. The y axis is the axis of the bottle. The files hold the body curve only. <span id="nl"></span></p>
+      <p class="hint">Both are ASC files: one point per line as x y z, with z = 0 and no heading, in <span id="pu"></span>. The y axis is the axis of the bottle. The files hold the inside of the body curve only. <span id="nl"></span> After you revolve the profile, thicken the surface toward the outside.</p>
     </div>
     <div class="card"><h3>Equations of the profile</h3>
       <p>x is the inside radius and y is the height above the inside of the base, both in <span id="eu"></span>. <span class="bsO">In each span</span><span class="bzO">Along the curve</span> τ runs from 0 to 1. The Copy buttons use a plain t in place of τ. The basis form keeps each control point value in front of the function that multiplies it. The final form adds everything up.</p>
@@ -167,10 +166,10 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
       <details><summary>Answer</summary><p>The neck has to fit the same cap, so it does not grow and holds no more than before. The body must make up the difference: 1.267 for the whole shape, 1.429 for the widths and 2.006 for the heights.</p></details>
     </article>
     <article>
-      <h3>Save material</h3>
+      <h3>The least surface</h3>
       <p><b>Set up:</b> The starting water bottle, target 1000 ml, neck size kept.</p>
-      <p><b>Ask:</b> Which way of scaling needs the least wall material? Try each one, using Undo in between.</p>
-      <details><summary>Answer</summary><p>Widths needs about 557 cm² of surface, the whole shape 590 cm² and heights 684 cm². For a given volume, the surface is smallest when a container is about as wide as it is tall. The starting bottle is tall and thin, so widening it moves toward that shape.</p></details>
+      <p><b>Ask:</b> Which way of scaling gives the smallest inside surface, and why does that matter when you add the wall in CAD? Try each one, using Undo in between.</p>
+      <details><summary>Answer</summary><p>Widths gives about 557 cm² of surface, the whole shape 590 cm² and heights 684 cm². For the same thin wall, less surface means less material. For a given volume, the surface is smallest when a container is about as wide as it is tall. The starting bottle is tall and thin, so widening it moves toward that shape.</p></details>
     </article>
     <article>
       <h3>Why the fill line is in the neck</h3>
@@ -199,16 +198,16 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
     <article>
       <h3>Check it in CAD</h3>
       <p><b>Set up:</b> Any bottle you like.</p>
-      <p><b>Ask:</b> Rebuild the profile in CAD, revolve it and measure the volume. What should it match?</p>
-      <details><summary>Answer</summary><p>It should match the value for filled to the rim. Close the profile with the neck line, a line across the top, the axis and the base before you revolve it. A spline through the downloaded profile points gives a very close value. A curve built from the control points matches exactly if it has the same degree and, for a B-spline, the same knot vector.</p></details>
+      <p><b>Ask:</b> Rebuild the profile in CAD, revolve it and measure the volume. What should it match? Then add a wall. Which way must it go?</p>
+      <details><summary>Answer</summary><p>It should match the value for filled to the rim. Close the profile with the neck line, a line across the top, the axis and the base before you revolve it. A spline through the downloaded profile points gives a very close value. A curve built from the control points matches exactly if it has the same degree and, for a B-spline, the same knot vector. The wall must go outward. Added inward, it would take up space meant for the liquid, and the bottle would hold too little.</p></details>
     </article>
   </div>
 </div></section>
 
 <footer class="band"><div class="in notes">
-  <div><h3>Why the inside</h3><p>Capacity belongs to the inside surface, so the spline draws the inside. In CAD, revolve the profile, check the volume, then add the wall outward.</p></div>
+  <div><h3>Why the inside</h3><p>Capacity belongs to the inside surface, so the spline draws the inside. In CAD, revolve the profile, check the volume, then add the wall toward the outside. The capacity does not change, whatever the thickness.</p></div>
   <div><h3>Why the volume is exact</h3><p>Each span of x(τ) and y(τ) is a polynomial, so the function inside the integral is one too. It is integrated term by term, with no slicing error.</p></div>
-  <div><h3>What is left out</h3><p>The wall mass is the inside area times the thickness, which is close for thin walls. Threads, a pushed-up base, uneven walls, strength and molding limits are not included.</p></div>
+  <div><h3>What is left out</h3><p>The wall is left to your CAD system, so its thickness and mass are not shown here. Threads, a pushed-up base, strength and molding limits are not included either.</p></div>
 </div>
 <div class="in refs" id="references">
   <h2>References</h2>
@@ -233,8 +232,8 @@ const SH={water:{k:3,n:8,r:1,rn:12,hn:22,hs:15,tv:500,P:[[27,0],[34,0],[34,30],[
   glass:{k:3,n:5,r:0,rn:41,hn:0,hs:15,tv:350,P:[[26,0],[32,0],[31,40],[36,85],[41,125]]}};
 const cl=o=>JSON.parse(JSON.stringify(o));
 // ct: 'bs' B-spline or 'bz' Bézier (always k + 1 points, so one span); bk: the B-spline settings to go back to
-const S={sh:'water',ct:'bs',bk:[3,8],...cl(SH.water),w:2,ma:2.5,keep:true,t:.55,u:'mm',vu:'ml',show:{pts:true,comb:false},snap:false,all:false,basis:true};
-const UN={mm:1,cm:10,in:25.4},VU={ml:1,floz:29.5735295625,in3:16.387064},VN={ml:'ml',floz:'fl oz',in3:'in³'},KEYS=['sh','ct','bk','k','n','r','rn','hn','hs','tv','P','w','ma','keep','u','vu'];
+const S={sh:'water',ct:'bs',bk:[3,8],...cl(SH.water),keep:true,t:.55,u:'mm',vu:'ml',show:{pts:true,comb:false},snap:false,all:false,basis:true};
+const UN={mm:1,cm:10,in:25.4},VU={ml:1,floz:29.5735295625,in3:16.387064},VN={ml:'ml',floz:'fl oz',in3:'in³'},KEYS=['sh','ct','bk','k','n','r','rn','hn','hs','tv','P','keep','u','vu'];
 const HI=[];
 const save=()=>{HI.push(JSON.stringify(Object.fromEntries(KEYS.map(q=>[q,S[q]]))));if(HI.length>80)HI.shift()};
 const sb=s=>`<sub>${s}</sub>`;
@@ -341,18 +340,18 @@ const drawV=()=>{const sv=$('vg'),W=sv.clientWidth,H=sv.clientHeight,l=64,r=W-16
 
 /* ---------- side panel ---------- */
 const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
-const PR=[['tv','Target capacity',20,5000,'v','p1'],['hs','Fill line below the rim',0,150,'l','p1'],['hb','Body height',30,500,'l','p2'],['rn','Neck radius',4,100,'l','p2'],['hn','Neck height',0,150,'l','p2'],['w','Wall thickness',.2,10,'t','p2']];
+const PR=[['tv','Target capacity',20,5000,'v','p1'],['hs','Fill line below the rim',0,150,'l','p1'],['hb','Body height',30,500,'l','p2'],['rn','Neck radius',4,100,'l','p2'],['hn','Neck height',0,150,'l','p2']];
 ['p1','p2'].forEach(b=>$(b).innerHTML=PR.filter(p=>p[5]===b).map(([k,l])=>`<label for="r_${k}" id="l_${k}"></label><input id="r_${k}" type="range"><input id="v_${k}" type="number" step="any" inputmode="decimal" aria-label="${l}, exact value">`).join(''));
 const get=k=>k==='hb'?S.P.at(-1)[1]:S[k];
 const put=(k,v)=>{if(k==='hb'){const f=v/get('hb');S.P=S.P.map(q=>[q[0],q[1]*f]);S.P.at(-1)[1]=v}else if(k==='rn'){S.rn=v;S.P=S.P.map((q,i)=>locked(i)||i===S.n-1?[v,q[1]]:q)}else S[k]=v};
-const lims=([k,,a,b,ty])=>ty==='v'?[a,b,{ml:5,floz:.5,in3:.5}[S.vu],VU[S.vu]]:[a,k==='hs'?Math.min(b,C?C.Ht:b):b,ty==='t'?{mm:.1,cm:.01,in:.005}[S.u]:{mm:1,cm:.1,in:.05}[S.u],UN[S.u]];
+const lims=([k,,a,b,ty])=>ty==='v'?[a,b,{ml:5,floz:.5,in3:.5}[S.vu],VU[S.vu]]:[a,k==='hs'?Math.min(b,C?C.Ht:b):b,{mm:1,cm:.1,in:.05}[S.u],UN[S.u]];
 const drawP=()=>PR.forEach(p=>{const k=p[0],[a,b,st,f]=lims(p),r=$('r_'+k),n=$('v_'+k);$('l_'+k).textContent=(k==='rn'&&!S.hn?'Rim radius':p[1])+', '+(p[4]==='v'?VN[S.vu]:S.u);r.min=0;r.max=nz(b/f,3);r.step=st;r.min=nz(Math.ceil(a/f/st-1e-9)*st,4);r.value=get(k)/f;if(document.activeElement!==n)n.value=nz(get(k)/f,p[4]==='v'?2:3)});
 let msg='';
 const drawS=()=>{const d=C.vf-S.tv,ok=Math.abs(d)<.0005*S.tv;
   $('ca').innerHTML=row('Holds, up to the fill line',vol(C.vf))+row('Difference from the target',ok?'on target':`<span class="warn">${d>0?'+':''}${vol(d)}</span>`)+row('Holds, filled to the rim',vol(C.vb));
   $('kn').setAttribute('aria-pressed',S.keep&&S.hn>0);$('kn').disabled=!S.hn;document.querySelectorAll('#fitb button').forEach(b=>b.disabled=ok||C.fac[b.dataset.v]===null);
   const t=[];if(msg)t.push(msg);if(C.yf<C.Hb&&S.hn>0)t.push('The fill line is below the neck.');if(!ok&&Object.values(C.fac).some(v=>v===null))t.push('A gray button cannot reach the target with this neck.');$('nt').textContent=t.join(' ');
-  $('fi').innerHTML=row('Total inside height',len(C.Ht))+row('Widest inside diameter',len(2*C.mx))+row('Inside surface area',S.u==='in'?nz(C.A/6.4516,1)+' in²':nz(C.A,1)+' cm²')+row('Wall mass, about',nz(C.A*S.w/10*S.ma,1)+' g')};
+  $('fi').innerHTML=row('Total inside height',len(C.Ht))+row('Widest inside diameter',len(2*C.mx))+row('Inside surface area',S.u==='in'?nz(C.A/6.4516,1)+' in²':nz(C.A,1)+' cm²')};
 
 /* ---------- boxes ---------- */
 const drawB=()=>{const f=v=>v===null?'–':v.toFixed(4),K=S.keep&&S.hn>0,rat=S.tv/C.vf,z=spanAt(S.t).q;
@@ -393,7 +392,7 @@ document.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=
 
 /* ---------- controls ---------- */
 const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
-const drawUI=()=>{document.body.dataset.ct=S.ct;press('ct',S.ct);press('dg',S.k);press('jn',S.r);$('sh').value=S.sh;$('cu').value=S.u;$('vu').value=S.vu;$('ma').value=S.ma;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
+const drawUI=()=>{document.body.dataset.ct=S.ct;press('ct',S.ct);press('dg',S.k);press('jn',S.r);$('sh').value=S.sh;$('cu').value=S.u;$('vu').value=S.vu;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
   const lo=Math.max(S.k+1,4);if($('np').dataset.lo!==String(lo)){$('np').dataset.lo=lo;$('np').innerHTML=Array.from({length:13-lo},(_,i)=>`<option>${i+lo}</option>`).join('')}$('np').value=S.n;
   $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length};
 const drawT=()=>{$('t').value=S.t;const z=spanAt(S.t),o=at(z.s,z.t);$('to').textContent=`u = ${nz(S.t,3)}, x = ${nz(L(o.p[0]),2)}, y = ${nz(L(o.p[1]),2)} ${S.u}`;drawC();drawE()};
@@ -412,7 +411,6 @@ pick('jn',v=>chg(()=>{const r=+v;if(S.k<r+1){S.r=Math.min(S.r,r);refit(r+1,Math.
 $('np').addEventListener('change',e=>chg(()=>refitS(S.k,+e.target.value)));
 $('cu').addEventListener('change',e=>chg(()=>S.u=e.target.value));
 $('vu').addEventListener('change',e=>chg(()=>S.vu=e.target.value));
-$('ma').addEventListener('change',e=>chg(()=>S.ma=+e.target.value));
 $('kn').addEventListener('click',()=>chg(()=>S.keep=!S.keep));
 pick('fitb',v=>{const s=C.fac[v];if(s===null)return;chg(()=>{Object.assign(S,scaled(v,s));msg=`Scaled ${{a:'the whole shape',w:'the widths',h:'the heights'}[v]} by ${s.toFixed(4)}${S.keep&&S.hn?', keeping the neck':''}.`})});
 pick('so',v=>{S.show[v]=!S.show[v];drawUI();drawC()});
