@@ -14,14 +14,14 @@
 <meta property="og:title" content="Car body side profile simulator">
 <meta property="og:description" content="Draw a sedan, fastback or SUV from four joined curves, compare G0, G1 and G2 joins in the reflections, and check head room and rear slope. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/car/">
-<meta property="og:image" content="https://spline-simulator.com/car/og-image.png?v=2">
+<meta property="og:image" content="https://spline-simulator.com/car/og-image.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A car side profile drawn from four joined curves with control points and a curvature comb">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Car body side profile simulator">
 <meta name="twitter:description" content="Draw a sedan, fastback or SUV from four joined curves, compare G0, G1 and G2 joins in the reflections, and check head room and rear slope. Free, with classroom exercises.">
-<meta name="twitter:image" content="https://spline-simulator.com/car/og-image.png?v=2">
+<meta name="twitter:image" content="https://spline-simulator.com/car/og-image.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -88,7 +88,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 </div></nav>
 <header class="band"><div class="in">
   <h1>Car body side profile simulator</h1>
-  <p>Seen from the side, a car is a chain of curves, and the eye follows them in one sweep. Here the hood, windshield, roof and rear are four curves joined end to end. They start as Bézier curves of degree 5. A Bézier curve is a single span, which is the usual advice for smooth car bodies, and you can switch to B-splines to compare. Drag the control points, choose how smoothly each pair of curves joins, then check the wheelbase, the head room and the slope of the rear.</p>
+  <p>Seen from the side, a car is a chain of curves, and the eye follows them in one sweep. Here the hood, windshield, roof and rear are four curves joined end to end. They start as Bézier curves of degree 3, with 4 control points each. A Bézier curve is a single span, which is the usual advice for smooth car bodies. Raise the degree when you need more control, or switch to B-splines to compare. Drag the control points, choose how smoothly each pair of curves joins, then check the wheelbase, the head room and the slope of the rear.</p>
   <div class="bar">
     <div class="grp"><label class="lab" for="sh">Start from</label><select id="sh"><option value="sedan">Sedan</option><option value="fast">Fastback</option><option value="suv">SUV</option></select></div>
     <div class="grp"><span class="lab">Curve type</span><div class="row" id="ct"><button data-v="bz">Bézier</button><button data-v="bs">B-spline</button></div></div>
@@ -150,20 +150,20 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
     <article>
       <h3>Make room for a tall driver</h3>
       <p><b>Set up:</b> The starting sedan. Click Fit the head room.</p>
-      <p><b>Ask:</b> The heights are scaled by 1.0349, but the car grows only from 1441 to 1456 mm. Why is that only about 1%? Do the joins survive?</p>
-      <details><summary>Answer</summary><p>The page scales the heights about J<sub>1</sub>, which is 1000 mm above the ground, so only the 441 mm above it grows. All curves are scaled in the same way, so each G2 join stays G2: its two radii change together, from 1358 to 1317 mm at J<sub>2</sub>.</p></details>
+      <p><b>Ask:</b> The heights are scaled by 1.0356, but the car grows only from 1440 to 1456 mm. Why is that only about 1%? Do the joins survive?</p>
+      <details><summary>Answer</summary><p>The page scales the heights about J<sub>1</sub>, which is 1000 mm above the ground, so only the 440 mm above it grows. All curves are scaled in the same way, so the joins survive: the two radii at J<sub>2</sub> change together, from 1305 to 1266 mm.</p></details>
     </article>
     <article>
       <h3>A corner on purpose</h3>
       <p><b>Set up:</b> The starting sedan. The hood and the windshield meet at J<sub>1</sub> with G0. Change that join to G1.</p>
       <p><b>Ask:</b> What happens to the foot of the windshield? Why do real cars keep a corner here?</p>
-      <details><summary>Answer</summary><p>W<sub>1</sub> drops from y = 1115 to about 1010 mm to lie on the line of the hood, so the windshield starts almost flat and turns hollow. Glass and metal are separate parts here, with wipers and an air intake between them, so a clean corner is easier to build and looks deliberate.</p></details>
+      <details><summary>Answer</summary><p>W<sub>1</sub> drops from y = 1175 to about 1018 mm to lie on the line of the hood, so the windshield starts almost flat and turns hollow. Glass and metal are separate parts here, with wipers and an air intake between them, so a clean corner is easier to build and looks deliberate.</p></details>
     </article>
     <article>
       <h3>Kink the reflections</h3>
-      <p><b>Set up:</b> The starting sedan. Set J<sub>2</sub> to G1, then drag R<sub>2</sub> upward.</p>
+      <p><b>Set up:</b> The starting sedan, with G1 at J<sub>2</sub>. Drag W<sub>1</sub> upward.</p>
       <p><b>Ask:</b> The angle at J<sub>2</sub> stays 0°. What changes in the comb, in the table and in the stripes?</p>
-      <details><summary>Answer</summary><p>The comb gets a step at J<sub>2</sub>, the radii in front and behind are no longer equal, and the stripes bend sharply there. Many buyers notice such a line in the reflections, even if they cannot say what is wrong.</p></details>
+      <details><summary>Answer</summary><p>At the start both radii at J<sub>2</sub> are 1305 mm. Now the comb gets a step there, because only the radius in front changes, and the stripes bend sharply. G1 protects the tangent but not the curvature. Many buyers notice such a line in the reflections, even if they cannot say what is wrong.</p></details>
     </article>
     <article>
       <h3>Who moves whom?</h3>
@@ -173,21 +173,21 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
     </article>
     <article>
       <h3>One span or several?</h3>
-      <p><b>Set up:</b> The starting sedan. Look at the combs, choose B-spline (degree 3, 6 points), then lower the points to 4.</p>
+      <p><b>Set up:</b> The starting sedan. Choose B-spline (degree 3, 6 points) and drag R<sub>2</sub> up a little. Then lower the points to 4.</p>
       <p><b>Ask:</b> What do the combs do at the small dots, and why? What changes with 4 points, and what do you give up?</p>
-      <details><summary>Answer</summary><p>The combs turn a corner at the dots. Those are the knots, where a cubic B-spline is only C2: the curvature matches but its rate of change jumps. With 4 points each cubic is a single span, so the corners are gone, but J<sub>2</sub> and J<sub>3</sub> drop to G1. A Bézier curve of degree 5 has it both ways: one span, and enough points for G2 at both ends.</p></details>
+      <details><summary>Answer</summary><p>The combs turn a corner at the dots. Those are the knots, where a cubic B-spline is only C2: the curvature matches but its rate of change jumps. With 4 points each cubic is a single span, so the corners are gone, but the shape moves a little, and J<sub>2</sub> and J<sub>3</sub> drop to G1. A Bézier curve of degree 5 has it both ways: one span, and enough points for G2 at both ends.</p></details>
     </article>
     <article>
       <h3>Count the points</h3>
-      <p><b>Set up:</b> The starting sedan. Choose Bézier, degree 4.</p>
-      <p><b>Ask:</b> Why does the page change J<sub>3</sub> from G2 to G1? What is the lowest Bézier degree that allows G2 at both ends of the roof?</p>
-      <details><summary>Answer</summary><p>A G2 join can use three points at the end of a curve, and the roof has a join at each end. That takes 6 points, but degree 4 has only 5: enough for G2 at one end and G1 at the other. A Bézier curve of degree k has k + 1 points, so the lowest degree is 5.</p></details>
+      <p><b>Set up:</b> The starting sedan. Set J<sub>2</sub> to G2.</p>
+      <p><b>Ask:</b> Why does the page change J<sub>3</sub> from G1 to G0? What is the lowest Bézier degree that allows G2 at both ends of the roof?</p>
+      <details><summary>Answer</summary><p>A G2 join can use three points at the end of a curve, and the roof has a join at each end. G2 at one end leaves only one of the 4 points of a cubic for the other end, which is G0. G2 at both ends takes 6 points, and a Bézier curve of degree k has k + 1, so the lowest degree is 5. The table may still say G2 at J<sub>3</sub>, because the starting shape happens to match there. Drag T<sub>1</sub> and the match is lost.</p></details>
     </article>
     <article>
       <h3>Compare the rears</h3>
       <p><b>Set up:</b> The sedan, the fastback and the SUV, each as it starts.</p>
       <p><b>Ask:</b> Read the steepest rear slope of each. Which one falls in the range that this page warns about?</p>
-      <details><summary>Answer</summary><p>They are 27.6°, 15.3° and 79.7°. Only the sedan is between 25° and 35°. On simple test bodies the drag peaks near 30° and drops when the slope is steeper. A real car behaves differently in detail, so this has to be tested.</p></details>
+      <details><summary>Answer</summary><p>They are 26.3°, 15.3° and 78.7°. Only the sedan is between 25° and 35°. On simple test bodies the drag peaks near 30° and drops when the slope is steeper. A real car behaves differently in detail, so this has to be tested.</p></details>
     </article>
     <article>
       <h3>Proportions</h3>
@@ -231,15 +231,16 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO{display:none}
 const{knots,plane,grid,nearest,grabRadius}=SplineCore;
 const $=id=>document.getElementById(id),PI=Math.PI,A8=8*PI/180,ROOF=45;
 // Lengths in mm: x runs back from the front of the car, y is the height above the ground.
-// Four curves in a chain, given as Bézier curves of degree 5: a hood, b windshield, c roof, d rear. Each one starts where the one before it ends.
+// Four curves in a chain, given as Bézier curves of degree 3, with nearly equal curvature on both sides of J2 and J3: a hood, b windshield, c roof, d rear. Each one starts where the one before it ends.
 // wb wheelbase, fo front overhang, td tire diameter, cl ground clearance, hx and hy the driver's hip point
-const SH={sedan:{wb:2800,fo:880,td:660,cl:170,hx:2450,hy:520,P:{a:[[0,640],[70,800],[260,885],[560,935],[950,975],[1420,1000]],b:[[1420,1000],[1575,1115],[1735,1225],[1890,1323],[2040,1375],[2190,1405]],c:[[2190,1405],[2350,1437],[2540,1450],[2760,1447],[2950,1427],[3130,1390]],d:[[3130,1390],[3290,1357],[3480,1303],[3600,1080],[3950,1060],[4750,1010]]}},
-  fast:{wb:2720,fo:860,td:680,cl:140,hx:2470,hy:440,P:{a:[[0,590],[75,740],[280,820],[600,875],[1010,917],[1480,945]],b:[[1480,945],[1630,1045],[1785,1140],[1935,1213],[2085,1262],[2230,1290]],c:[[2230,1290],[2380,1319],[2560,1333],[2750,1330],[2920,1313],[3090,1278]],d:[[3090,1278],[3250,1245],[3460,1186],[3800,1080],[4190,990],[4600,935]]}},
-  suv:{wb:2750,fo:870,td:740,cl:210,hx:2380,hy:720,P:{a:[[0,780],[65,960],[250,1035],[550,1075],[940,1102],[1390,1120]],b:[[1390,1120],[1530,1258],[1675,1402],[1820,1536],[1960,1604],[2100,1645]],c:[[2100,1645],[2300,1703],[2560,1722],[2970,1722],[3500,1699],[3950,1655]],d:[[3950,1655],[4130,1637],[4310,1615],[4500,1560],[4640,1330],[4700,1000]]}}};
+const SH={sedan:{wb:2800,fo:880,td:660,cl:170,hx:2450,hy:520,P:{a:[[0,640],[103,889],[620,952],[1420,1000]],b:[[1420,1000],[1668,1175],[1869,1340],[2189,1404]],c:[[2189,1404],[2474,1461],[2919,1451],[3192,1373]],d:[[3192,1373],[3556,1269],[3590,1051],[4750,1010]]}},
+  fast:{wb:2720,fo:860,td:680,cl:140,hx:2470,hy:440,P:{a:[[0,590],[104,807],[595,888],[1480,945]],b:[[1480,945],[1753,1125],[1966,1236],[2222,1288]],c:[[2222,1288],[2488,1342],[2799,1332],[3072,1280]],d:[[3072,1280],[3450,1208],[3926,1023],[4600,935]]}},
+  suv:{wb:2750,fo:870,td:740,cl:210,hx:2380,hy:720,P:{a:[[0,780],[90,1067],[691,1085],[1390,1120]],b:[[1390,1120],[1604,1317],[1812,1563],[2107,1647]],c:[[2107,1647],[2532,1768],[3627,1692],[4011,1648]],d:[[4011,1648],[4299,1615],[4589,1554],[4700,1000]]}}};
 const CV=['a','b','c','d'],NM={a:'Hood',b:'Windshield',c:'Roof',d:'Rear'},PT={a:'H',b:'W',c:'R',d:'T'},KC={a:'P',b:'Q',c:'R',d:'T'},COL={a:'var(--s)',b:'var(--a)',c:'var(--j)',d:'var(--r)'};
+// joins asked for at the start; with 4 points in each curve they become G0, G1, G1
 const JN=['Hood to windshield','Windshield to roof','Roof to rear'],R0=[0,2,2];
 const cl=o=>JSON.parse(JSON.stringify(o));
-const S={sh:'sedan',ct:'bz',bk:[3,6],k:5,n:6,r:[...R0],q:[...R0],...cl(SH.sedan),hw:900,t:.62,u:'mm',ec:'a',show:{pts:true,comb:true,car:true},snap:false,all:false,basis:true,zeb:true};
+const S={sh:'sedan',ct:'bz',bk:[3,6],k:3,n:4,r:[0,1,1],q:[...R0],...cl(SH.sedan),hw:900,t:.62,u:'mm',ec:'a',show:{pts:true,comb:true,car:true},snap:false,all:false,basis:true,zeb:true};
 // S.r holds the joins now, S.q the joins asked for: they come back when a curve has enough points again
 const UN={mm:1,cm:10,in:25.4},KEYS=['sh','ct','bk','k','n','r','q','P','wb','fo','td','cl','hx','hy','hw','u'];
 const HI=[];
@@ -422,11 +423,11 @@ const drawT=()=>{$('t').value=S.t;const o=spot();$('to').textContent=`x = ${len(
 const draw=()=>{if(dirty)compute();drawUI();drawP();drawS();drawB();eqKey='';drawT();draw3()};
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)f(b.dataset.v)});
 const prep=()=>{S.P=joined(S.P,S.r)||S.P;dirty=true};
-const load=v=>{const{ct,k,n}=S;Object.assign(S,cl(SH[v]),{sh:v,ct:'bz',k:5,n:6,r:[...R0],q:[...R0]});prep();if(ct==='bs'||k!==5){compute();S.ct=ct;refit(k,n)}};
+const load=v=>{const{ct,k,n}=S;Object.assign(S,cl(SH[v]),{sh:v,ct,k:3,n:4,r:[0,1,1],q:[...R0]});prep();if(k!==3||n!==4){compute();S.r=fitR(S.q,n);refit(k,n)}};
 const chg=f=>{save();msg='';f();dirty=true;draw()};
 $('sh').addEventListener('change',e=>chg(()=>load(e.target.value)));
 $('rl').addEventListener('click',()=>chg(()=>load(S.sh)));
-pick('ct',v=>{if(v!==S.ct)chg(()=>{if(v==='bz'){S.bk=[S.k,S.n];S.ct=v;refit(5,6)}else{S.ct=v;refit(...S.bk)}})});
+pick('ct',v=>{if(v!==S.ct)chg(()=>{if(v==='bz'){S.bk=[S.k,S.n];S.ct=v;refit(3,4)}else{S.ct=v;refit(...S.bk)}})});
 pick('dg',v=>{if(+v!==S.k)chg(()=>{const k=+v;refit(k,S.ct==='bz'?k+1:Math.max(S.n,k+1))})});
 JN.forEach((s,j)=>pick('jn'+j,v=>{if(+v!==S.r[j])chg(()=>{const w=S.r.map((q,i)=>i===j?+v:q),r=fitR(w,S.n,j),Q=joined(S.P,r),low=+v<S.r[j];if(!Q){msg=`G${v} does not fit this shape. Move the points near J${j+1} first.`;return}S.P=Q;S.r=r;S.q=[...r];if(r.join()!==w.join())msg=`${S.n} points are not enough for both joins, so the page changed ${rTxt(w,r)}.`;else if(low)msg=`The shape has not changed yet. Drag the points next to J${j+1} to see the difference.`})}));
 $('np').addEventListener('change',e=>chg(()=>refit(S.k,+e.target.value)));
