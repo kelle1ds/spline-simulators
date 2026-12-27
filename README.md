@@ -14,7 +14,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 | Surface alignment | `alignment/` | A new multi-span B-spline surface aligned to an existing one with G0 to G3: which rows of control points move, span widths, adding spans or a best fit when spans do not line up, seam tolerances, zebra stripes and curvature maps |
 | Applications: NACA airfoil | `airfoil/` | NACA 4-digit airfoils fitted with separate B-splines, or Bézier curves of degree 3 to 7, for the upper and lower profiles, G0/G1/G2 joins at the nose, point spacing, fit error, a chord length setting (mm, cm, m, in or ft), and control points to download and span equations to copy into CAD |
 | Applications: cam design | `cam/` | Plate cam with a roller follower: rise and return as B-splines joined to the dwells with C0 to C3 continuity, cubic, 3-4-5 and 4-5-6-7 polynomial motions as special cases, velocity, acceleration and jerk, pressure angle, undercutting, cam profile points (ASC) and pitch curve equations for CAD |
-| Applications: bottle design | `bottle/` | Bottle, vase or glass as a revolved B-spline profile with a straight neck (G0 to G2 join): exact volume, fill line, scaling to a target capacity, surface area and wall mass, profile points (ASC) and span equations for CAD |
+| Applications: bottle design | `bottle/` | Bottle, vase or glass as a revolved B-spline or Bézier (degree 3 to 7) profile with a straight neck (G0 to G2 join): exact volume, fill line, scaling to a target capacity, surface area and wall mass, profile points (ASC) and span equations for CAD |
 
 Each simulator ends with classroom exercises (answers hidden until opened) and an APA reference list.
 
