@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ergonomic handle simulator</title>
-<meta name="claude:search" content="An interactive spline application: design a tool handle from palm-side and finger-side curves, with a screwdriver that stays symmetric about its long axis, as B-splines or Bézier curves of degree 3 to 7. Join the palm curves with G0, G1 or G2 continuity, see the curvature comb and the reflection stripes on a 3D view, size the girth and length to a hand, copy x(t) and y(t), and download points for CAD. Includes classroom exercises with answers and an APA reference list.">
+<meta name="claude:search" content="An interactive spline application: design a tool handle from palm-side and finger-side curves, or a screwdriver handle from one profile revolved about its axis, as B-splines or Bézier curves of degree 3 to 7. Join the palm curves with G0, G1 or G2 continuity, see the curvature comb and the reflection stripes on a 3D view, size the girth and length to a hand, copy x(t) and y(t), and download points for CAD. Includes classroom exercises with answers and an APA reference list.">
 <meta name="description" content="Free interactive handle design simulator for students: shape a grip with B-splines or Bézier curves, compare G0, G1 and G2 joins, size it to a hand, and take the curves into CAD.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
@@ -14,14 +14,14 @@
 <meta property="og:title" content="Ergonomic handle simulator">
 <meta property="og:description" content="Shape a comfortable tool handle with B-splines or Bézier curves, compare G0, G1 and G2 joins in the reflections, and size it to a hand. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/handle/">
-<meta property="og:image" content="https://spline-simulator.com/handle/og-image.png?v=2">
+<meta property="og:image" content="https://spline-simulator.com/handle/og-image.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A symmetric screwdriver handle drawn from mirrored curves with control points and a curvature comb">
+<meta property="og:image:alt" content="A screwdriver handle drawn as one profile above its axis of revolution, with control points and a curvature comb">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Ergonomic handle simulator">
 <meta name="twitter:description" content="Shape a comfortable tool handle with B-splines or Bézier curves, compare G0, G1 and G2 joins in the reflections, and size it to a hand. Free, with classroom exercises.">
-<meta name="twitter:image" content="https://spline-simulator.com/handle/og-image.png?v=2">
+<meta name="twitter:image" content="https://spline-simulator.com/handle/og-image.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@
 .kP{color:var(--s)}.kQ{color:var(--a)}.kR{color:var(--j)}
 body[data-ct=bs] .bzO,body[data-ct=bz] .bsO,body[data-sy="1"] .nsO,body[data-sy="0"] .syO{display:none}
 .axl{stroke:var(--mute);stroke-width:1.3;stroke-dasharray:16 5 3 5}
-.mir{opacity:.7}
+.sil{fill:none;stroke:var(--mute);stroke-width:1.6}
 .pic{display:grid;gap:14px}
 #cv{height:auto;aspect-ratio:1.72;touch-action:auto}
 #d3{width:100%;height:clamp(240px,36vh,360px);display:block;background:var(--panel);border-radius:14px}
@@ -83,7 +83,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO,body[data-sy="1"] .nsO,body[data-sy=
 </div></nav>
 <header class="band"><div class="in">
   <h1>Ergonomic handle simulator</h1>
-  <p>A handle has to fit a hand, and a hand notices how curves meet. Here the palm side is two curves joined at the swell, and the finger side is a third. A screwdriver turns in the hand, so its finger side is always the mirror image of its palm side. Choose B-splines, or Bézier curves up to degree 7. Drag the control points, compare G0, G1 and G2 joins in the reflections, then size the handle to a hand.</p>
+  <p>A handle has to fit a hand, and a hand notices how curves meet. Here the palm side is two curves joined at the swell, and the finger side is a third. A screwdriver turns in the hand, so it needs only one profile, revolved about its long axis. Choose B-splines, or Bézier curves up to degree 7. Drag the control points, compare G0, G1 and G2 joins in the reflections, then size the handle to a hand.</p>
   <div class="bar">
     <div class="grp"><label class="lab" for="sh">Start from</label><select id="sh"><option value="driver">Screwdriver handle</option><option value="knife">Kitchen knife handle</option><option value="hammer">Hammer handle</option></select></div>
     <div class="grp"><span class="lab">Curve type</span><div class="row" id="ct"><button data-v="bs">B-spline</button><button data-v="bz">Bézier</button></div></div>
@@ -104,7 +104,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO,body[data-sy="1"] .nsO,body[data-sy=
       <div><canvas id="d3" role="img" aria-label="The handle as a solid surface"></canvas>
       <div class="tr"><label for="ro" class="hint" style="margin:0">Turn</label><input id="ro" type="range" min="-180" max="180" step="1" value="50"><button id="zb">Reflection stripes</button></div></div>
     </div>
-    <p class="hint"><span class="kP">P</span> and <span class="kQ">Q</span> shape the palm side and share the join J. <span class="nsO"><span class="kR">R</span> shapes the finger side.</span><span class="syO">The finger side, <span class="kP">P′</span> and <span class="kQ">Q′</span>, is their mirror image in the long axis: drag a point on either side and the other follows.</span> The two sides meet at the end E, always with a vertical tangent, so the end stays rounded. Hollow points can only move up and down<span class="syO">, and E only along the axis</span>. The grid shows real lengths in <span id="gu"></span>. The comb is cut short at tight corners.</p>
+    <p class="hint"><span class="nsO"><span class="kP">P</span> and <span class="kQ">Q</span> shape the palm side and share the join J. <span class="kR">R</span> shapes the finger side. The two sides meet at the end E, always with a vertical tangent, so the end stays rounded. Hollow points can only move up and down.</span><span class="syO"><span class="kP">P</span> and <span class="kQ">Q</span> share the join J and make one profile, which is revolved about the x axis. The gray outline is the other side of the solid. The profile cannot cross the axis, and it always meets it at 90° at the end E, so the revolved end stays smooth. Hollow points can only move up and down, and E only along the axis.</span> The grid shows real lengths in <span id="gu"></span>. The comb is cut short at tight corners.</p>
   </div>
   <div class="side">
     <h3>Fit to the hand</h3>
@@ -128,11 +128,11 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO,body[data-sy="1"] .nsO,body[data-sy=
     <div class="card"><h3>From cross-section to grip size</h3><div id="sq"></div></div>
     <div class="card"><h3>Control points<span class="bsO"> and knot vector</span></h3><div id="tb"></div>
       <div class="row" style="margin-top:14px" id="dls"></div>
-      <p class="hint">ASC files: one point per line as x y z, with no heading, in <span id="pu"></span>. All the curves lie in the plane z = 0. The section file is the ellipse at the red line, so its points have a z value.</p>
+      <p class="hint">ASC files: one point per line as x y z, with no heading, in <span id="pu"></span>. All the curves lie in the plane z = 0. The section file is the <span class="nsO">ellipse</span><span class="syO">circle</span> at the red line, so its points have a z value.</p>
     </div>
     <div class="card"><h3>Equations of the curves</h3>
       <p>x runs along the handle from the front face and y is the height, both in <span id="eu"></span>. <span class="bsO">In each span</span><span class="bzO">Along each curve</span> τ runs from 0 to 1. The Copy buttons use a plain t in place of τ. The basis form keeps each control point value in front of the function that multiplies it. The final form adds everything up.</p>
-      <div class="row" id="ec"><button data-v="a">Front palm curve, P</button><button data-v="b">Rear palm curve, Q</button><button data-v="c"><span class="nsO">Finger curve, R</span><span class="syO">Front finger curve, P′</span></button><button data-v="d" class="syO">Rear finger curve, Q′</button></div>
+      <div class="row" id="ec"><button data-v="a">Front <span class="nsO">palm curve</span><span class="syO">of the profile</span>, P</button><button data-v="b">Rear <span class="nsO">palm curve</span><span class="syO">of the profile</span>, Q</button><button data-v="c" class="nsO">Finger curve, R</button></div>
       <div class="row" style="margin-top:8px"><button id="qa" class="bsO" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="true">Show basis functions</button></div>
       <div id="eq" style="margin-top:14px"></div>
     </div>
@@ -180,9 +180,9 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO,body[data-sy="1"] .nsO,body[data-sy=
     </article>
     <article>
       <h3>Round or oval</h3>
-      <p><b>Set up:</b> The starting screwdriver handle. Set Width ÷ height to 0.7.</p>
-      <p><b>Ask:</b> The height does not change. What happens to the round diameter, and which height brings it back to 36.4 mm?</p>
-      <details><summary>Answer</summary><p>The girth drops, so the round diameter falls from 38 to 32.6 mm. A height of about 42.5 mm brings it back to 36.4 mm. An oval section also helps a hand feel which way a tool is turned.</p></details>
+      <p><b>Set up:</b> The starting hammer handle. Its Width ÷ height is 0.8.</p>
+      <p><b>Ask:</b> Set it to 0.7. The height does not change. What happens to the round diameter, and which height brings it back?</p>
+      <details><summary>Answer</summary><p>The girth drops, so the round diameter falls from 31.8 to 30.2 mm. A height of about 37.1 mm instead of 35.2 mm brings it back. An oval section also helps a hand feel which way a tool is turned. A revolved screwdriver handle is always round, so it gives no such hint.</p></details>
     </article>
     <article>
       <h3>Add a finger groove</h3>
@@ -191,10 +191,10 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO,body[data-sy="1"] .nsO,body[data-sy=
       <details><summary>Answer</summary><p>R<sub>5</sub> acts on k + 1 = 4 of the 7 spans: spans 3, 4, 5 and 6. The Bézier curve has one span, so every point moves the whole finger side and a narrow groove is hard to make. Grooves also fit only one hand size well.</p></details>
     </article>
     <article>
-      <h3>What symmetry gives you</h3>
-      <p><b>Set up:</b> The starting screwdriver handle. Drag Q<sub>4</sub> up and down and watch the combs at E.</p>
-      <p><b>Ask:</b> Q and Q′ meet at E. What is their join there, and why does nobody have to adjust it? Is the same true for the hammer handle?</p>
-      <details><summary>Answer</summary><p>It is always G2. The tangent at E is vertical, and mirroring in the long axis keeps it vertical, so there is no corner. A mirror image has the same curvature, so the combs always end at the same height. On the hammer handle Q and R are separate curves, so they usually meet at E with only G1.</p></details>
+      <h3>Meet the axis square</h3>
+      <p><b>Set up:</b> The starting screwdriver handle. Drag Q<sub>4</sub> up and down, then try to drag Q<sub>3</sub> below the axis.</p>
+      <p><b>Ask:</b> Why does Q<sub>4</sub> always stay straight above E? What would the revolved end look like if it did not? Why does the profile stop at the axis?</p>
+      <details><summary>Answer</summary><p>The leg from Q<sub>4</sub> to E is the tangent there. At 90° to the axis, the revolved end closes smoothly. It is even G2, because both sides of a revolved profile have the same curvature. At any other angle the end would be a sharp point or a dimple. A profile that crossed the axis would make the solid cut through itself, and CAD systems usually refuse to revolve it. A curve stays inside the convex hull of its control points, so it is enough to keep every point on or above the axis.</p></details>
     </article>
     <article>
       <h3>Check it in CAD</h3>
@@ -208,7 +208,7 @@ body[data-ct=bs] .bzO,body[data-ct=bz] .bsO,body[data-sy="1"] .nsO,body[data-sy=
 <footer class="band"><div class="in notes">
   <div><h3>Where the sizes come from</h3><p>Kong and Lowe (2005) found that the most comfortable cylinder had a diameter of 19.7% of hand length. NIOSH (2004) suggests 1¼ to 2 inches for tools that need force. The 15 mm of spare length at each end is this page's own allowance.</p></div>
   <div><h3>Why G2 at the swell</h3><p>With G1 the surface has no edge, but its radius changes suddenly. Reflections bend sharply there, and that is how designers check a surface. A G2 join also removes the jump in curvature.</p></div>
-  <div><h3>What is left out</h3><p>The cross-section is always an ellipse. Grip texture, gloves, handle angle, weight, balance and strength are not included. Test a printed model in real hands before you trust any size.</p></div>
+  <div><h3>What is left out</h3><p>The cross-section is always a circle or an ellipse. Grip texture, gloves, handle angle, weight, balance and strength are not included. Test a printed model in real hands before you trust any size.</p></div>
 </div>
 <div class="in refs" id="references">
   <h2>References</h2>
@@ -232,10 +232,12 @@ const $=id=>document.getElementById(id),PI=Math.PI;
 const SH={driver:{rho:1,P:{a:[[0,11],[14,10],[27,11],[38,16.5],[50,19],[64,19]],b:[[64,19],[78,19],[94,16.5],[115,16],[125,10.5],[125,0]]}},
   knife:{rho:.68,P:{a:[[0,14],[14,14],[28,14],[42,17],[54,18.6],[66,19.4]],b:[[66,19.4],[78,20.2],[92,18.6],[113,16],[124,9],[124,-4]],c:[[0,-12],[16,-10],[44,-16],[84,-10],[124,-26],[124,-4]]}},
   hammer:{rho:.8,P:{a:[[0,13],[20,12],[38,13],[54,16.5],[68,18],[82,18]],b:[[82,18],[96,18],[112,16.5],[134,18.5],[145,12],[145,0]],c:[[0,-13],[24,-11],[56,-19],[104,-14],[145,-22],[145,0]]}}};
-// The screwdriver is symmetric about its long axis y = 0: its finger side is c, the mirror image of a, and d, the mirror image of b.
-const sy=()=>S.sh==='driver',PALM=['a','b'],CV=()=>sy()?['a','b','c','d']:['a','b','c'];
-const NM={a:'Front palm curve',b:'Rear palm curve',get c(){return sy()?'Front finger curve':'Finger curve'},d:'Rear finger curve'},PT={a:'P',b:'Q',get c(){return sy()?'P′':'R'},d:'Q′'},KC={a:'P',b:'Q',get c(){return sy()?'P':'R'},d:'Q'},COL={a:'var(--s)',b:'var(--a)',get c(){return sy()?'var(--s)':'var(--j)'},d:'var(--a)'};
-const flip=a=>a.map(p=>[p[0],p[1]?-p[1]:0]),mir=P=>{if(sy()){P.b.at(-1)[1]=0;P.c=flip(P.a);P.d=flip(P.b)}return P};
+// The screwdriver is a solid of revolution: its one profile, a then b, is revolved about the axis y = 0, so there is no curve c.
+// A curve stays inside the convex hull of its control points, so keeping every control point at y >= 0 keeps the profile from crossing the axis.
+// The last inner point sits straight above E, so the profile meets the axis at 90 degrees and the revolved end has no point.
+const sy=()=>S.sh==='driver',PALM=['a','b'],CV=()=>sy()?PALM:['a','b','c'];
+const NM={get a(){return sy()?'Front of the profile':'Front palm curve'},get b(){return sy()?'Rear of the profile':'Rear palm curve'},c:'Finger curve'},PT={a:'P',b:'Q',c:'R'},KC=PT,COL={a:'var(--s)',b:'var(--a)',c:'var(--j)'};
+const flip=a=>a.map(p=>[p[0],-p[1]]),onAx=P=>{if(sy()){P.b.at(-1)[1]=0;delete P.c;delete P.d}return P}; // E stays on the axis
 const cl=o=>JSON.parse(JSON.stringify(o));
 const S={sh:'driver',ct:'bs',bk:[3,6],k:3,n:6,r:2,...cl(SH.driver),hl:185,hb:84,t:.4,u:'mm',ec:'a',show:{pts:true,comb:true,fing:true},snap:false,all:false,basis:true,zeb:true};
 const UN={mm:1,cm:10,in:25.4},KEYS=['sh','ct','bk','k','n','r','rho','P','hl','hb','u'];
@@ -278,7 +280,7 @@ const enforce=(P,r,m)=>{if(!r)return P;const n=P.a.length,I={a:[n-1,n-2,n-3],b:[
   let s=(T2[0]-J[0])*d[0]+(T2[1]-J[1])*d[1];if(o==='b'&&n===4)s=(P.b[3][0]-J[0]-nr[0]*q)/d[0];
   P[o][I[o][2]]=[J[0]+d[0]*s+nr[0]*q,J[1]+d[1]*s+nr[1]*q];return P};
 const GAP=.4;
-const valid=P=>{const n=P.a.length,Lx=P.b[n-1][0],s=sy();for(const q of s?PALM:CV())for(let i=1;i<n;i++)if(!(P[q][i][0]-P[q][i-1][0]>=(q!=='a'&&i===n-1?-1e-6:GAP-1e-6)))return false;
+const valid=P=>{const n=P.a.length,Lx=P.b[n-1][0],s=sy();if(s&&PALM.some(q=>P[q].some(p=>p[1]<-1e-9)))return false;for(const q of CV())for(let i=1;i<n;i++)if(!(P[q][i][0]-P[q][i-1][0]>=(q!=='a'&&i===n-1?-1e-6:GAP-1e-6)))return false;
   if(Math.abs(P.a[0][0])>1e-6||Math.abs(P.b[n-2][0]-Lx)>1e-6||P.b[n-2][1]<P.b[n-1][1]+1||!s&&P.c[n-2][1]>P.c[n-1][1]-1)return false;
   const c={a:mkc(S.k,P.a),b:mkc(S.k,P.b),c:s?null:mkc(S.k,P.c)},J=P.b[0][0];for(let i=0;i<=30;i++){const x=Lx*.97*i/30;const y=atX(x<J?c.a:c.b,x).p[1];if(y-(s?-y:atX(c.c,x).p[1])<4)return false}return true};
 let dirty=true,C=null,gapMax=0;
@@ -300,8 +302,8 @@ const fit1=(o,P,lock,k,n)=>{const old=o.pts.map(q=>q.p),X=Array(n).fill(0),Y=Arr
   return X.map((x,i)=>[x,Y[i]])};
 const near=(old,p)=>{let b=1/0,o=p;for(let i=1;i<old.length;i++){const a=old[i-1],d=[old[i][0]-a[0],old[i][1]-a[1]],l=d[0]**2+d[1]**2||1e-30,t=Math.max(0,Math.min(1,((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/l)),q=[a[0]+t*d[0],a[1]+t*d[1]],e=(q[0]-p[0])**2+(q[1]-p[1])**2;if(e<b){b=e;o=q}}return[o,Math.sqrt(b)]};
 // apply the join, keeping whichever palm curve lets the handle stay valid
-const joined=(P,r)=>{for(const m of PALM){const Q=mir(enforce(cl(P),r,m));if(valid(Q))return Q}return null};
-const refit=(k,n)=>{const old=C.c,P={a:fit1(old.a,S.P.a,false,k,n),b:fit1(old.b,S.P.b,true,k,n)};if(!sy())P.c=fit1(old.c,S.P.c,true,k,n);S.k=k;S.n=n;let Q=joined(P,S.r);if(!Q){while(S.r&&!Q)Q=joined(P,--S.r);Q=Q||mir(P);msg=`The join could only be kept as G${S.r}. `}
+const joined=(P,r)=>{for(const m of PALM){const Q=onAx(enforce(cl(P),r,m));if(valid(Q))return Q}return null};
+const refit=(k,n)=>{const old=C.c,P={a:fit1(old.a,S.P.a,false,k,n),b:fit1(old.b,S.P.b,true,k,n)};if(sy())PALM.forEach(q=>P[q].forEach(p=>p[1]=Math.max(0,p[1])));else P.c=fit1(old.c,S.P.c,true,k,n);S.k=k;S.n=n;let Q=joined(P,S.r);if(!Q){while(S.r&&!Q)Q=joined(P,--S.r);Q=Q||onAx(P);msg=`The join could only be kept as G${S.r}. `}
   S.P=Q;gapMax=0;CV().forEach(q=>{const o=old[q].pts.map(z=>z.p),c=mkc(k,Q[q]);c.sp.forEach(s=>{for(let i=0;i<=24;i++)gapMax=Math.max(gapMax,near(o,at(s,i/24).p)[1])})});dirty=true;if(gapMax>.0015*HL())msg+=`The new curves cannot follow the old ones exactly. They are up to ${len(gapMax)} away.`};
 
 /* ---------- the side view ---------- */
@@ -311,18 +313,18 @@ const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixe
 const view=()=>{const H=hold||C.H,m=plane($('cv'),{x0:-.06,x1:1.08,y0:-.4,y1:.26},ZM.z),c=L(H),Q=m.R,rm={...m,u:m.u/c,WX:x=>m.WX(x/c),WY:y=>m.WY(y/c),R:{x0:Q.x0*c,x1:Q.x1*c,y0:Q.y0*c,y1:Q.y1*c}};
   return{rm,st:nice(30/rm.u,true),X:x=>m.WX(x/H),Y:y=>m.WY(y/H),iX:p=>(p-m.WX(0))/m.u*H,iY:p=>(m.WY(0)-p)/m.u*H,u:m.u/H,H}};
 // points that can be dragged: [curve, index, 1 = moves only up and down, 2 = only along the axis]
-const HP=()=>{const n=S.n,s=sy(),o=[];CV().forEach(q=>S.P[q].forEach((p,i)=>{if((q==='b'||q==='d')&&i===0||q===(s?'d':'b')&&i===n-1)return;o.push([q,i,i===0||(s?q==='b'||q==='d':q!=='a')&&i===n-2?1:s&&q==='b'&&i===n-1?2:0])}));return o};
-const lab=([q,i])=>i<S.n-1?[PT[q],i]:q==='a'?['J','']:q==='c'&&sy()?['J′','']:['E',''];
+const HP=()=>{const n=S.n,s=sy(),o=[];CV().forEach(q=>S.P[q].forEach((p,i)=>{if(q==='b'&&(i===0||!s&&i===n-1))return;o.push([q,i,i===0||q!=='a'&&i===n-2?1:s&&q==='b'&&i===n-1?2:0])}));return o};
+const lab=([q,i])=>i<S.n-1?[PT[q],i]:q==='a'?['J','']:['E',''];
 const lowY=x=>sy()?-atX(x<C.J[0]?C.c.a:C.c.b,x).p[1]:atX(C.c.c,x).p[1];
 const drawC=()=>{const{rm,st,X,Y,u,H}=view(),R={},s=sy();CV().forEach(q=>R[q]=C.c[q].pts.map(o=>o.p));
-  let h=grid(rm,'gcv',st)+`<path class="body" d="${dP([...R.a,...R.b,...(s?[...R.c,...R.d]:R.c.slice()).reverse()],X,Y)}Z"/>`;
-  if(s)h+=`<line class="axl" x1="${X(-.03*C.H)}" x2="${X(1.05*C.H)}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  let h=grid(rm,'gcv',st)+`<path class="body" d="${dP([...R.a,...R.b,...(s?flip([...R.a,...R.b]):R.c.slice()).reverse()],X,Y)}Z"/>`;
+  if(s)h+=`<path class="sil" d="${dP(flip([...R.a,...R.b]),X,Y)}"/><line class="axl" x1="${X(-.03*C.H)}" x2="${X(1.05*C.H)}" y1="${Y(0)}" y2="${Y(0)}"/>`;
   if(S.show.fing){const f=S.hb/8;for(let i=0;i<4;i++){const xc=C.H/2+(i-1.5)*2*f;let y=1/0;for(let j=-12;j<=12;j++){const x=xc+f*j/12.01;if(x>0&&x<C.H)y=Math.min(y,lowY(x)-Math.sqrt(f*f-(x-xc)**2))}if(y<1e9)h+=`<circle class="fing" cx="${X(xc)}" cy="${Y(y)}" r="${f*u}"/>`}}
   if(S.show.comb){const all=CV().flatMap(q=>C.c[q].pts),mk=Math.max(...all.filter(q=>q.p[0]<.86*C.H).map(q=>Math.abs(q.k)),1e-9);CV().forEach(q=>{const E=C.c[q].pts.map(o=>{const e=.09*H*Math.max(-1.3,Math.min(1.3,o.k/mk));return[o.p[0]+o.n[0]*e,o.p[1]+o.n[1]*e]});h+=`<path class="cmb" style="stroke:${COL[q]}" d="${C.c[q].pts.map((o,i)=>`M${X(o.p[0]).toFixed(1)} ${Y(o.p[1]).toFixed(1)}L${X(E[i][0]).toFixed(1)} ${Y(E[i][1]).toFixed(1)}`).join('')}${dP(E,X,Y)}"/>`})}
-  h+=`<line class="cu" style="stroke:var(--mute)" x1="${X(0)}" x2="${X(0)}" y1="${Y(S.P.a[0][1])}" y2="${Y(S.P.c[0][1])}"/>`;
+  h+=`<line class="cu" style="stroke:var(--mute)" x1="${X(0)}" x2="${X(0)}" y1="${Y(S.P.a[0][1])}" y2="${Y(s?-S.P.a[0][1]:S.P.c[0][1])}"/>`;
   const x=S.t*C.H,o=sect();h+=`<line class="sec" x1="${X(x)}" x2="${X(x)}" y1="${Y(o.yu)}" y2="${Y(o.yl)}"/>`;
   CV().forEach(q=>{h+=`<path class="cu" stroke="${COL[q]}" d="${dP(R[q],X,Y)}"/>`;C.c[q].sp.slice(1).forEach(s=>{h+=`<circle class="kd" cx="${X(ev(s.x,0))}" cy="${Y(ev(s.y,0))}" r="3"/>`})});
-  if(S.show.pts){CV().forEach(q=>h+=`<path class="cpg" style="stroke:${COL[q]}" d="${dP(S.P[q],X,Y)}"/>`);HP().forEach(z=>{const[q,i,lk]=z,p=S.P[q][i],[a,b]=lab(z),x=X(p[0]),y=Y(p[1]),c=a[0]==='J'||a==='E'?'var(--ink)':COL[q],e=p[0]>C.H-1e-6;h+=(lk&&a!=='E'?`<circle class="lk0" style="stroke:${c}" cx="${x}" cy="${y}" r="6.5"/>`:`<circle class="cp" cx="${x}" cy="${y}" r="7.5" fill="${c}"/>`)+`<text class="lbl" x="${x+(e?13:0)}" y="${e?y+(a==='E'&&s?-7:5):q==='c'||q==='d'?y+23:y-13}" text-anchor="${e?'start':'middle'}" style="fill:${c}">${a}${b===''?'':`<tspan baseline-shift="sub" font-size="10">${b}</tspan>`}</text>`})}
+  if(S.show.pts){CV().forEach(q=>h+=`<path class="cpg" style="stroke:${COL[q]}" d="${dP(S.P[q],X,Y)}"/>`);HP().forEach(z=>{const[q,i,lk]=z,p=S.P[q][i],[a,b]=lab(z),x=X(p[0]),y=Y(p[1]),c=a[0]==='J'||a==='E'?'var(--ink)':COL[q],e=p[0]>C.H-1e-6;h+=(lk&&a!=='E'?`<circle class="lk0" style="stroke:${c}" cx="${x}" cy="${y}" r="6.5"/>`:`<circle class="cp" cx="${x}" cy="${y}" r="7.5" fill="${c}"/>`)+`<text class="lbl" x="${x+(e?13:0)}" y="${e?y+(a==='E'&&s?-7:5):q==='c'?y+23:y-13}" text-anchor="${e?'start':'middle'}" style="fill:${c}">${a}${b===''?'':`<tspan baseline-shift="sub" font-size="10">${b}</tspan>`}</text>`})}
   $('cv').innerHTML=h};
 const sect=()=>{const x=S.t*C.H,yu=atX(x<C.J[0]?C.c.a:C.c.b,x).p[1],yl=lowY(x),h=yu-yl,w=S.rho*h;return{x,yu,yl,h,w,g:peri(h/2,w/2),d:peri(h/2,w/2)/PI}};
 
@@ -342,31 +344,34 @@ const draw3=()=>{const cv=$('d3'),W=cv.clientWidth,H=cv.clientHeight;if(!W)retur
 
 /* ---------- side panel ---------- */
 const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
-const PR=[['hl','Hand length',140,230,'p1'],['hb','Hand breadth',60,115,'p1'],['L','Handle length',70,220,'p2'],['big','Greatest height',12,70,'p2'],['rho','Width ÷ height',.5,1.3,'p2']];
-['p1','p2'].forEach(b=>$(b).innerHTML=PR.filter(p=>p[4]===b).map(([k,l])=>`<label for="r_${k}" id="l_${k}"></label><input id="r_${k}" type="range"><input id="v_${k}" type="number" step="any" inputmode="decimal" aria-label="${l}, exact value">`).join(''));
+const PR=[['hl','Hand length',140,230,'p1'],['hb','Hand breadth',60,115,'p1'],['L','Handle length',70,220,'p2'],['big','Greatest height',12,70,'p2'],['rho','Width ÷ height',.5,1.3,'p2','nsO']];
+['p1','p2'].forEach(b=>$(b).innerHTML=PR.filter(p=>p[4]===b).map(([k,l,,,,c=''])=>`<label class="${c}" for="r_${k}" id="l_${k}"></label><input class="${c}" id="r_${k}" type="range"><input class="${c}" id="v_${k}" type="number" step="any" inputmode="decimal" aria-label="${l}, exact value">`).join(''));
 const big=()=>C.big.yu-C.big.yl,scl=(fx,fy)=>CV().forEach(q=>S.P[q]=S.P[q].map(p=>[p[0]*fx,p[1]*fy]));
 const get=k=>k==='L'?HL():k==='big'?big():S[k];
 const put=(k,v)=>{if(k==='L')scl(v/HL(),1);else if(k==='big'){if(dirty)compute();scl(1,v/big())}else S[k]=v};
 const lims=([k,,a,b])=>k==='rho'?[a,b,.01,1]:[a,b,{mm:1,cm:.1,in:.05}[S.u],UN[S.u]];
-const drawP=()=>PR.forEach(p=>{const k=p[0],[a,b,st,f]=lims(p),r=$('r_'+k),n=$('v_'+k);$('l_'+k).textContent=p[1]+(k==='rho'?'':', '+S.u);r.min=0;r.max=nz(b/f,3);r.step=st;r.min=nz(Math.ceil(a/f/st-1e-9)*st,4);r.value=get(k)/f;if(document.activeElement!==n)n.value=nz(get(k)/f,S.u==='mm'?2:3)});
+const drawP=()=>PR.forEach(p=>{const k=p[0],[a,b,st,f]=lims(p),r=$('r_'+k),n=$('v_'+k);$('l_'+k).textContent=(k==='big'&&sy()?'Greatest diameter':p[1])+(k==='rho'?'':', '+S.u);r.min=0;r.max=nz(b/f,3);r.step=st;r.min=nz(Math.ceil(a/f/st-1e-9)*st,4);r.value=get(k)/f;if(document.activeElement!==n)n.value=nz(get(k)/f,S.u==='mm'?2:3)});
 let msg='';
 const rad=k=>Math.abs(k)<1e-6?'straight':len(1/Math.abs(k))+(k<0?'':' (hollow)');
 const okG=()=>Math.abs(C.dW-C.ideal)<.005*C.ideal,jump=()=>Math.abs(C.kP-C.kQ)/Math.max(Math.abs(C.kP),Math.abs(C.kQ),1e-9);
+// angle between the profile and the axis at E: 90 degrees closes the revolved end without a point, and the curvature then matches by symmetry
+const endA=()=>{const n=at(C.c.b.sp.at(-1),1).n;return Math.abs(Math.atan2(n[0],-n[1])*180/PI)};
 const real=()=>Math.abs(C.ang)>.05?0:jump()>.01?1:2;
 const drawS=()=>{const d=C.dW-C.ideal,ok=okG(),e=C.H-C.need;
   $('ca').innerHTML=row('Suggested diameter for this hand',len(C.ideal))+row('Widest girth, as a round diameter',len(C.dW))+row('Difference',ok?'on target':`<span class="warn">${d>0?'+':''}${len(d)}</span>`)+row('Handle length, suggested',len(C.need))+row('Handle length, this shape',e<-.05?`<span class="warn">${len(C.H)}</span>`:len(C.H));
   document.querySelector('#fitb [data-v=g]').disabled=ok;document.querySelector('#fitb [data-v=l]').disabled=Math.abs(e)<.05;
   const t=[];if(msg)t.push(msg);if(C.dW<31.75||C.dW>50.8)t.push(`The widest girth is outside the NIOSH range of ${len(31.75)} to ${len(50.8)} for tools that need force.`);if(C.H<S.hb)t.push('The handle is shorter than the hand is broad, so its end presses into the palm.');$('nt').textContent=t.join(' ');
-  const g=real();$('ji').innerHTML=row('Corner angle',mn(nz(Math.abs(C.ang),2))+'°')+row('Radius on the P side',rad(C.kP))+row('Radius on the Q side',rad(C.kQ))+row('What the curves have now',`G${g}`)};
+  const g=real();$('ji').innerHTML=row('Corner angle',mn(nz(Math.abs(C.ang),2))+'°')+row('Radius on the P side',rad(C.kP))+row('Radius on the Q side',rad(C.kQ))+row('What the curves have now',`G${g}`)+(sy()?row('Profile at E, to the axis',mn(nz(endA(),2))+'°')+row('Revolved end at E',Math.abs(endA()-90)<.05?'G2':'a point'):'')};
 
 /* ---------- boxes ---------- */
 const drawB=()=>{const T=(lv,a,b,c)=>`<tr${S.r===lv?' class="on"':''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`,n=S.n,F=FF(S.k,n),lg=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),D=[lg(S.P.a[n-2],S.P.a[n-1]),lg(S.P.b[1],S.P.b[0])],hh=[C.kP,C.kQ].map((k,i)=>Math.abs(k)*D[i]**2/F),P=`P${sb(n-2)}`,o=sect(),a=S.rho*o.h/2,b=o.h/2,n4=v=>nz(L(v),4);
-  $('jq').innerHTML=`<div class="tws"><table class="jt"><tr><th>Join</th><th>What it needs</th><th>What you see</th></tr>${T(0,'G0','Both curves end at J.','The curves meet, but can leave a corner. The stripes break apart.')}${T(1,'G1',`${P}, J and Q${sb(1)} lie on one line.`,'No corner, but the radius can change suddenly. The stripes meet with a kink.')}${T(2,'G2',`Also the same curvature on both sides, which sets how far P${sb(n-3)} and Q${sb(2)} lie from that line.`,'The combs end at the same height and the stripes run through smoothly.')}</table></div>
+  $('jq').innerHTML=`<div class="tws"><table class="jt"><tr><th>Join</th><th>What it needs</th><th>What you see</th></tr>${T(0,'G0','Both curves end at J.','The curves meet, but can leave a corner. The stripes break apart.')}${T(1,'G1',`${P}, J and Q${sb(1)} lie on one line.`,'No corner, but the radius can change suddenly. The stripes meet with a kink.')}${T(2,'G2',`Also the same curvature on both sides, which sets how far P${sb(n-3)} and Q${sb(2)} lie from that line.`,'The combs end at the same height and the stripes run through smoothly.')}${sy()?`<tr><td>End E</td><td>Q${sb(n-2)} sits straight above E, so the profile meets the axis at 90°. The page always keeps this.</td><td>The revolved end closes round. At any other angle it would be a sharp point or a dimple.</td></tr>`:''}</table></div>
     <div class="st2" style="margin-top:16px"><div><p>At the end of a curve, D is the length of the first leg of the control polygon and h is the distance of the next point from the end tangent. The curvature there is</p><p class="eq">κ = <span class="tm">F · ${fr('h','D²')}</span> &ensp;<span class="tm">with F = ${S.ct==='bz'?`${fr('k − 1','k')} = ${fr(S.k-1,S.k)}`:nz(F,4)}</span></p>${S.ct==='bz'?'':`<p class="hint" style="margin:0">For these B-splines F depends on the degree and on the first knot spans. A Bézier curve of the same degree has F = ${S.k-1} ⁄ ${S.k}.</p>`}</div>
     <div class="terms">${row(`<span class="kP">P side:</span> D, h`,`${n4(D[0])}, ${n4(hh[0])} ${S.u}`)}${row(`<span class="kQ">Q side:</span> D, h`,`${n4(D[1])}, ${n4(hh[1])} ${S.u}`)}${row('Curvature, P side',`${nz(+(Math.abs(C.kP)*UN[S.u]).toPrecision(4),8)} ⁄ ${S.u}`)}${row('Curvature, Q side',`${nz(+(Math.abs(C.kQ)*UN[S.u]).toPrecision(4),8)} ⁄ ${S.u}`)}</div></div>`;
-  $('sq').innerHTML=`<div class="st2"><div><p>Each cross-section is an ellipse. Its height is the distance between the two sides, and its width is ${nz(S.rho,3)} times the height. With half axes a and b, Ramanujan's formula gives the girth:</p><p class="eq">G ≈ <span class="tm">π [ 3(a + b) −</span> <span class="tm">√( (3a + b)(a + 3b) ) ]</span></p><p>A round handle with the same girth has diameter d = G ⁄ π. That is the number to compare with the hand, because grip sizes are published for cylinders.</p></div>
+  $('sq').innerHTML=sy()?`<div class="st2"><div><p>The profile is revolved about the axis, so every cross-section is a circle. Its radius is the height y of the profile:</p><p class="eq">d = <span class="tm">2y</span>, &ensp;G = <span class="tm">πd</span></p><p>Compare d with the hand, because grip sizes are published for cylinders.</p></div>
+    <div class="terms">${row('Section at x',`${n4(o.x)} ${S.u}`)}${row('Radius, y',`${n4(o.yu)} ${S.u}`)}${row('Diameter, d',`${n4(o.d)} ${S.u}`)}${row('Girth, G',`${n4(o.g)} ${S.u}`)}${row('Suggested: 0.197 × hand length',`${n4(C.ideal)} ${S.u}`)}</div></div>`:`<div class="st2"><div><p>Each cross-section is an ellipse. Its height is the distance between the two sides, and its width is ${nz(S.rho,3)} times the height. With half axes a and b, Ramanujan's formula gives the girth:</p><p class="eq">G ≈ <span class="tm">π [ 3(a + b) −</span> <span class="tm">√( (3a + b)(a + 3b) ) ]</span></p><p>A round handle with the same girth has diameter d = G ⁄ π. That is the number to compare with the hand, because grip sizes are published for cylinders.</p></div>
     <div class="terms">${row('Section at x',`${n4(o.x)} ${S.u}`)}${row('Height, 2b',`${n4(o.h)} ${S.u}`)}${row('Width, 2a',`${n4(o.w)} ${S.u}`)}${row('Girth, G',`${n4(o.g)} ${S.u}`)}${row('Round diameter, d',`${n4(o.d)} ${S.u}`)}${row('Suggested: 0.197 × hand length',`${n4(C.ideal)} ${S.u}`)}</div></div>`;
-  $('tb').innerHTML=`<p>${S.ct==='bz'?`${sy()?'Four':'Three'} Bézier curves of degree ${S.k}, each with ${n} control points. They need no knot vector.`:`${sy()?'Four':'Three'} B-splines of degree ${S.k}, each with ${n} control points and ${C.c.a.sp.length===1?'one span, so they are Bézier curves':C.c.a.sp.length+' spans'}.`} Values are in ${S.u}.</p>${sy()?`<p>P′ and Q′ are P and Q with the sign of y changed. ${Math.abs(S.rho-1)<1e-9?'The section is round, so in CAD you need only P and Q: revolve them about the x axis.':'In CAD you can draw P and Q and mirror them in the x axis.'}</p>`:''}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,${sy()?400:270}px),1fr));gap:14px 40px">${CV().map(q=>`<div><h4 class="k${KC[q]}">${NM[q]}</h4><div class="terms">${S.P[q].map((p,i)=>row(`<span class="k${KC[q]}">${PT[q]}${sb(i)}</span>${q==='a'&&i===n-1||q==='b'&&!i?' = J':sy()&&(q==='c'&&i===n-1||q==='d'&&!i)?' = J′':i===n-1?' = E':''}`,`(${mn(n4(p[0]))}, ${mn(n4(p[1]))})`)).join('')}</div></div>`).join('')}</div><p class="kvv bsO" style="margin:12px 0 0">They all use U = [ ${C.c.a.U.map(v=>nz(v,4)).join(', ')} ]</p>`;
+  $('tb').innerHTML=`<p>${S.ct==='bz'?`${sy()?'Two':'Three'} Bézier curves of degree ${S.k}, each with ${n} control points. They need no knot vector.`:`${sy()?'Two':'Three'} B-splines of degree ${S.k}, each with ${n} control points and ${C.c.a.sp.length===1?'one span, so they are Bézier curves':C.c.a.sp.length+' spans'}.`} Values are in ${S.u}.</p>${sy()?`<p>P and Q make one profile. In CAD, revolve it 360° about the x axis. No control point has a negative y, so the profile cannot cross the axis.</p>`:''}<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,${sy()?400:270}px),1fr));gap:14px 40px">${CV().map(q=>`<div><h4 class="k${KC[q]}">${NM[q]}</h4><div class="terms">${S.P[q].map((p,i)=>row(`<span class="k${KC[q]}">${PT[q]}${sb(i)}</span>${q==='a'&&i===n-1||q==='b'&&!i?' = J':i===n-1?' = E':''}`,`(${mn(n4(p[0]))}, ${mn(n4(p[1]))})`)).join('')}</div></div>`).join('')}</div><p class="kvv bsO" style="margin:12px 0 0">They all use U = [ ${C.c.a.U.map(v=>nz(v,4)).join(', ')} ]</p>`;
   $('pu').textContent=$('eu').textContent=$('gu').textContent=S.u};
 const COP=[];
 const cpb=(lab,aria,plain,html)=>{COP.push([plain,html||`<p>${plain}</p>`]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
@@ -392,9 +397,9 @@ const drawE=force=>{const cur=curQ(),K=S.ec+cur;if(!force&&K===eqKey)return;eqKe
 
 /* ---------- downloads ---------- */
 const line3=q=>[0,1,2].map(i=>nz(L(q[i]||0),dec())).join(' ');
-const drawD=()=>$('dls').innerHTML=CV().map(q=>`<button data-dl="prof" data-q="${q}">${PT[q]} curve points</button><button data-dl="ctrl" data-q="${q}">${PT[q]} control points</button>`).join('')+'<button data-dl="sec">Section points</button>';
-const SLUG={a:'front-palm',b:'rear-palm',get c(){return sy()?'front-finger':'finger'},d:'rear-finger'},tag=()=>S.ct==='bz'?`bezier${S.k}`:`degree${S.k}`;
-const FILES={prof:q=>[`handle-${SLUG[q]}-curve-${tag()}-${S.u}.asc`,C.c[q].sp.flatMap((s,z,A)=>{const m=A.length<3?48:16;return Array.from({length:m+1},(_,i)=>line3(at(s,i/m).p)).slice(z?1:0)})],ctrl:q=>[`handle-${SLUG[q]}-control-points-${tag()}-${S.u}.asc`,S.P[q].map(line3)],
+const drawD=()=>$('dls').innerHTML=(sy()?'<button data-dl="all">Whole profile</button>':'')+CV().map(q=>`<button data-dl="prof" data-q="${q}">${PT[q]} curve points</button><button data-dl="ctrl" data-q="${q}">${PT[q]} control points</button>`).join('')+'<button data-dl="sec">Section points</button>';
+const SLUG={get a(){return sy()?'profile-front':'front-palm'},get b(){return sy()?'profile-rear':'rear-palm'},c:'finger'},cpt=q=>C.c[q].sp.flatMap((s,z,A)=>{const m=A.length<3?48:16;return Array.from({length:m+1},(_,i)=>line3(at(s,i/m).p)).slice(z?1:0)}),tag=()=>S.ct==='bz'?`bezier${S.k}`:`degree${S.k}`;
+const FILES={prof:q=>[`handle-${SLUG[q]}-curve-${tag()}-${S.u}.asc`,cpt(q)],all:()=>[`handle-profile-${tag()}-${S.u}.asc`,[...cpt('a'),...cpt('b').slice(1)]],ctrl:q=>[`handle-${SLUG[q]}-control-points-${tag()}-${S.u}.asc`,S.P[q].map(line3)],
   sec:()=>{const o=sect();return[`handle-section-x${nz(L(o.x),2)}-${S.u}.asc`,Array.from({length:73},(_,i)=>{const t=2*PI*(i%72)/72;return line3([o.x,(o.yu+o.yl)/2+o.h/2*Math.cos(t),o.w/2*Math.sin(t)])})]}};
 $('dls').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const[name,rows]=FILES[b.dataset.dl](b.dataset.q),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/plain'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)});
 
@@ -403,10 +408,10 @@ const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setA
 const drawUI=()=>{document.body.dataset.ct=S.ct;const z=sy()?'1':'0';if(document.body.dataset.sy!==z||!$('dls').innerHTML){document.body.dataset.sy=z;drawD()}press('ct',S.ct);press('dg',S.k);press('jn',S.r);$('sh').value=S.sh;$('cu').value=S.u;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));$('zb').setAttribute('aria-pressed',S.zeb);
   const lo=Math.max(S.k+1,5);if($('np').dataset.lo!==String(lo)){$('np').dataset.lo=lo;$('np').innerHTML=Array.from({length:11-lo},(_,i)=>`<option>${i+lo}</option>`).join('')}$('np').value=S.n;
   $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length};
-const drawT=()=>{$('t').value=S.t;const o=sect();$('to').textContent=`x = ${nz(L(o.x),2)}, ${nz(L(o.h),2)} high × ${nz(L(o.w),2)} wide ${S.u}`;drawC();drawE()};
-const draw=()=>{if(S.ec==='d'&&!sy())S.ec='c';if(dirty)compute();drawUI();drawP();drawS();drawB();eqKey='';drawT();draw3()};
+const drawT=()=>{$('t').value=S.t;const o=sect();$('to').textContent=sy()?`x = ${nz(L(o.x),2)}, diameter ${nz(L(o.h),2)} ${S.u}`:`x = ${nz(L(o.x),2)}, ${nz(L(o.h),2)} high × ${nz(L(o.w),2)} wide ${S.u}`;drawC();drawE()};
+const draw=()=>{if(!CV().includes(S.ec))S.ec='a';if(dirty)compute();drawUI();drawP();drawS();drawB();eqKey='';drawT();draw3()};
 const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
-const load=v=>{const bz=S.ct==='bz',k=S.k;Object.assign(S,cl(SH[v]),{sh:v,ct:'bs',k:3,n:6,r:2,bk:[3,6]});S.P=mir(enforce(S.P,2,'a'));dirty=true;if(bz){compute();S.ct='bz';refit(k,k+1)}};
+const load=v=>{const bz=S.ct==='bz',k=S.k;Object.assign(S,cl(SH[v]),{sh:v,ct:'bs',k:3,n:6,r:2,bk:[3,6]});S.P=onAx(enforce(S.P,2,'a'));dirty=true;if(bz){compute();S.ct='bz';refit(k,k+1)}};
 const chg=f=>{save();msg='';f();dirty=true;draw()};
 $('sh').addEventListener('change',e=>chg(()=>load(e.target.value)));
 $('rl').addEventListener('click',()=>chg(()=>load(S.sh)));
@@ -436,15 +441,16 @@ let drag=null;
 const loc=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const hit=(px,py,r)=>{if(!S.show.pts)return -1;const f=view();return nearest(HP().map(([q,i])=>[f.X(S.P[q][i][0]),f.Y(S.P[q][i][1])]),px,py,r)};
 // the shape with one point moved: J takes its neighbors along, E takes the points above and below it, and the join is restored
-const moved=(z,x,y)=>{let[q,i,lk]=z;const n=S.n,P=cl(S.P),s=sy();if(s&&(q==='c'||q==='d')){q=q==='c'?'a':'b';y=-y}if(lk===1)x=P[q][i][0];if(lk===2)y=0;if(q==='a'&&i===n-1){const dx=x-P.a[i][0],dy=y-P.a[i][1];for(let j=0;j<=S.r;j++){const A=P.a[n-1-j],B=P.b[j];if(n-1-j>0)P.a[n-1-j]=[A[0]+dx,A[1]+dy];if(j<n-2)P.b[j]=[B[0]+dx,B[1]+dy]}}
+const moved=(z,x,y)=>{let[q,i,lk]=z;const n=S.n,P=cl(S.P),s=sy();if(s)y=Math.max(0,y);if(lk===1)x=P[q][i][0];if(lk===2)y=0;if(q==='a'&&i===n-1){const dx=x-P.a[i][0],dy=y-P.a[i][1];for(let j=0;j<=S.r;j++){const A=P.a[n-1-j],B=P.b[j];if(n-1-j>0)P.a[n-1-j]=[A[0]+dx,A[1]+dy];if(j<n-2)P.b[j]=[B[0]+dx,B[1]+dy]}}
   else if(s&&q==='b'&&i===n-1){P.b[n-1]=[x,0];P.b[n-2][0]=x;q='a'}
   else if(q==='c'&&i===n-1){P.b[n-1]=[x,y];P.c[n-1]=[x,y];P.b[n-2][0]=P.c[n-2][0]=x}else P[q][i]=[x,y];
-  return mir(q==='c'?i===n-1?enforce(P,S.r,'a'):P:enforce(P,S.r,q))};
+  return onAx(q==='c'?i===n-1?enforce(P,S.r,'a'):P:enforce(P,S.r,q))};
 $('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=loc(e),i=hit(px,py,grabRadius(e));if(i<0)return;e.preventDefault();const f=view(),z=HP()[i],p=S.P[z[0]][z[1]];drag={z,ox:f.X(p[0])-px,oy:f.Y(p[1])-py,saved:false};hold=C.H;$('cv').setPointerCapture(e.pointerId)});
 $('cv').addEventListener('touchstart',e=>{const t=e.touches[0],r=$('cv').getBoundingClientRect();if(hit(t.clientX-r.left,t.clientY-r.top,32)>=0)e.preventDefault()},{passive:false}); // a finger on a point drags it, elsewhere it scrolls the page
 $('cv').addEventListener('pointermove',e=>{const[px,py]=loc(e);if(!drag){const i=hit(px,py,16);$('cv').style.cursor=i<0?'default':['move','ns-resize','ew-resize'][HP()[i][2]];return}
   if(!drag.saved){save();drag.saved=true}msg='';
   const f=view(),p=S.P[drag.z[0]][drag.z[1]],sn=v=>{if(!S.snap)return v;const g=f.st/2*UN[S.u];return Math.round(v/g)*g},x=sn(f.iX(px+drag.ox)),y=sn(f.iY(py+drag.oy)),go=t=>moved(drag.z,p[0]+(x-p[0])*t,p[1]+(y-p[1])*t);
+  if(sy()&&drag.z[2]!==2&&f.iY(py+drag.oy)<0)msg='The profile stops at the axis. If it crossed, the revolved solid would cut through itself.';
   let Q=go(1);if(!valid(Q)){if(S.snap)return;let a=0,b=1;for(let i=0;i<7;i++){const m=(a+b)/2;if(valid(go(m)))a=m;else b=m}if(!a)return;Q=go(a)}
   S.P=Q;dirty=true;draw()});
 const drop=()=>{if(drag){drag=null;hold=null;draw()}};$('cv').addEventListener('pointerup',drop);$('cv').addEventListener('pointercancel',drop);
@@ -456,7 +462,7 @@ const copy=async([text,html])=>{try{await navigator.clipboard.write([new Clipboa
 $('eq').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;copy(COP[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})});
 
 window.claude?.hot?.snapshot?.(()=>({...Object.fromEntries(KEYS.map(q=>[q,S[q]])),t:S.t,ec:S.ec,show:S.show,snap:S.snap,all:S.all,basis:S.basis,zeb:S.zeb}));
-const start=d=>{if(d&&d.P&&Array.isArray(d.P.a)&&d.P.a.length===d.n){Object.assign(S,d);mir(S.P)}else S.P=mir(enforce(S.P,2,'a'));dirty=true;draw();const ro=new ResizeObserver(()=>{drawC();draw3()});['cv','d3'].forEach(i=>ro.observe($(i)))};
+const start=d=>{if(d&&d.P&&Array.isArray(d.P.a)&&d.P.a.length===d.n){Object.assign(S,d);onAx(S.P)}else S.P=onAx(enforce(S.P,2,'a'));dirty=true;draw();const ro=new ResizeObserver(()=>{drawC();draw3()});['cv','d3'].forEach(i=>ro.observe($(i)))};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
