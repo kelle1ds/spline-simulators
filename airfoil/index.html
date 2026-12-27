@@ -142,8 +142,8 @@ body[data-ct=bz] .bsO,body:not([data-ct=bz]) .bzO{display:none}
     <div class="card"><h3>The NACA 4-digit formula</h3><div id="nq"></div></div>
     <div class="card"><h3>Control points<span class="bsO"> and knot vectors</span></h3><div class="st2" id="tb"></div></div>
     <div class="card"><h3>Equations of the two profiles</h3>
-      <p><span class="bsO">Each span has its own parameter τ that runs from 0 to 1.</span><span class="bzO">Each profile is one curve with a single pair of equations, and τ runs from 0 to 1 along it.</span> The equations are multiplied out, so they can go straight into a CAD equation curve. The Copy buttons use a plain t in place of τ. Values are in <span id="eu"></span>.</p>
-      <div class="row"><button id="qa" class="bsO" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="false">Show basis functions</button></div>
+      <p><span class="bsO">Each span has its own parameter τ that runs from 0 to 1.</span><span class="bzO">Each profile is one curve with a single pair of equations, and τ runs from 0 to 1 along it.</span> The basis form keeps each control point value in front of the function that multiplies it. The final form adds everything up, so it can go straight into a CAD equation curve. The Copy buttons use a plain t in place of τ. Values are in <span id="eu"></span>.</p>
+      <div class="row"><button id="qa" class="bsO" aria-pressed="false">Show every span</button><button id="qb" aria-pressed="true">Show basis functions</button></div>
       <div class="st2" id="eq" style="margin-top:14px"></div>
     </div>
     <div class="card"><h3>Joining the profiles at the nose</h3><div id="jq"></div></div>
@@ -234,7 +234,7 @@ const{knots,spanD,coxDeBoor,fmt,plane,grid,nearest,grabRadius}=SplineCore;
 const $=id=>document.getElementById(id),PI=Math.PI,hyp=Math.hypot;
 const COL=['var(--up)','var(--lo)'],CL=['u','l'],PT=['P','Q'],NAME=['Upper','Lower'];
 const DEF={m:2,p:40,T:12,k:3,n:[8,8],sp:'nose',jn:2,te:'open',c:1000,u:'mm',ct:'bs',alt:{k:5,n:[6,6]}}; // alt: degree and points of the curve type not in use
-const S={...structuredClone(DEF),P:null,ed:false,f:.3,view:'all',show:{exact:true,camber:false,pts:true,comb:false},snap:false,all:false,basis:false};
+const S={...structuredClone(DEF),P:null,ed:false,f:.3,view:'all',show:{exact:true,camber:false,pts:true,comb:false},snap:false,all:false,basis:true};
 const HI=[];
 const save=()=>{HI.push(JSON.stringify({m:S.m,p:S.p,T:S.T,k:S.k,n:S.n,sp:S.sp,jn:S.jn,te:S.te,P:S.P,ed:S.ed,c:S.c,u:S.u,ct:S.ct,alt:S.alt}));if(HI.length>80)HI.shift()};
 const sb=s=>`<sub>${s}</sub>`;
@@ -389,11 +389,10 @@ const V6=v=>nz(Math.abs(v),6);
 const polyS=(c,rich)=>{let h='';c.forEach((v,q)=>{const a=V(v);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=rich==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${rich==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return rich==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
 const comD=c=>{for(let d=1;d<=2000;d++)if(c.every(a=>Math.abs(a*d-Math.round(a*d))<1e-6))return d;return 0};
 const basS=(c,mode)=>{const d=comD(c),D=d||1;let h='';for(let q=c.length-1;q>=0;q--){const v=c[q]*D,a=V6(v);if(a==='0')continue;const s=v<0,co=q&&a==='1'?'':a;h+=h?(s?' − ':' + '):s?'−':'';
-    h+=mode==='p'?co+(q?(co?'*':'')+'t'+(q>1?'^'+q:''):''):co+(q?`τ${q>1?`<sup>${q}</sup>`:''}`:'')}
-  h=h||'0';return mode==='p'?`(${h.replace(/−/g,'-')})${d>1?'/'+d:''}`:d>1?fr(h,d):`(${h})`};
+    h+=mode==='p'?co+(q?(co?'*':'')+'t'+(q>1?'^'+q:''):''):`<span class="tm">${co}${q?`τ${q>1?`<sup>${q}</sup>`:''}`:''}</span>`}
+  h=h||'0';return mode==='p'?`(${h.replace(/−/g,'-')})${d>1?'/'+d:''}`:d>1?fr(h,d):`(${h.endsWith('</span>')?h.slice(0,-7)+')</span>':h+')'}`};
 const BIN=(n,i)=>{let r=1;for(let j=1;j<=i;j++)r=r*(n-j+1)/j;return Math.round(r)};
-const bern=(k,i,plain)=>{const c=BIN(k,i),w=(b,e)=>e?b+(e>1?plain?'^'+e:`<sup>${e}</sup>`:''):'',a=[c>1?String(c):'',w(plain?'t':'τ',i),w(plain?'(1-t)':'(1 − τ)',k-i)].filter(Boolean);return a.join(plain?'*':' ')};
-const basF=(s,i,plain)=>S.ct==='bz'?bern(S.k,i,plain):basS(s.N[i],plain?'p':'');
+const bern=(k,i)=>{const c=BIN(k,i),w=(b,e)=>e?b+(e>1?`<sup>${e}</sup>`:''):'';return[c>1?String(c):'',w('τ',i),w('(1 − τ)',k-i)].filter(Boolean).join(' ')};
 const drawN=()=>{const f=F,x=sOf(0,S.f)**2,x2=sOf(1,S.f)**2,n5=v=>mn(nz(v,5)),deg=v=>mn((v*180/PI).toFixed(3))+'°';
   const m=S.m,p=n5(f.p),fwd=x<f.p,q=[f.at(0,Math.sqrt(x)),f.at(1,Math.sqrt(x))],vec=a=>`(${mn(a[0].toFixed(5))}, ${mn(a[1].toFixed(5))})`;
   $('nq').innerHTML=`<div class="st2"><div>
@@ -424,11 +423,12 @@ $('tb').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b
 const drawE=()=>{$('qa').setAttribute('aria-pressed',S.all);$('qb').setAttribute('aria-pressed',S.basis);
   $('eq').innerHTML=C.map((c,sd)=>{const cur=spOf(sd,S.f);return `<div><h4 class="${CL[sd]}">${NAME[sd]} profile</h4>`+c.sp.map((s,q)=>{if(!S.all&&s!==cur)return '';const k=S.k,one=S.ct==='bz',who=`${NAME[sd].toLowerCase()} profile${one?'':`, span ${q+1}`}`;
       let h=`<div class="pc${s===cur?' on':''}"><h4 style="margin-top:0">${one?`One Bézier curve of degree ${k}`:`Span ${q+1} of ${c.sp.length}: t from ${nz(s.a,4)} to ${nz(s.a+s.w,4)}`}</h4>`;
-      ['x','y'].forEach((a,z)=>{const K=(z?s.Y:s.X).map(v=>v*chord()),pv=i=>c.P[i][z]*chord();
-        if(!S.basis){h+=`<div class="eqb"><p class="eq">${a}(τ) = ${polyS(K)}</p>${cpb(`Copy ${a}(t)`,`Copy ${a}(t), ${who}`,`${a}(t) = ${polyS(K,'p')}`,`<p>${a}(t) = ${polyS(K,'h')}</p>`)}</div>`;return}
-        const ids=[];for(let i=s.j-k;i<=s.j;i++)ids.push(i);const pl=ids.map(i=>{const v=pv(i);return[v,basF(s,i,true)]});
-        const txt=`${a}(t) = `+pl.map(([v,b],i)=>(i?(v<0?' - ':' + '):v<0?'-':'')+V(v)+'*'+b).join('');
-        h+=`<div class="ux">${ids.map((i,r)=>`<span class="nm">${r?'':a+'(τ) ='}</span><span>${r?(pv(i)<0&&V(pv(i))!=='0'?'− ':'+ '):pv(i)<0&&V(pv(i))!=='0'?'−':''}<b class="${CL[sd]}">${V(pv(i))}</b> · ${basF(s,i)}<small>${S.ct==='bz'?'B':'N'}${sb(i+','+k)}, ${PT[sd]}${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${a}(t)`,`Copy ${a}(t) with basis functions, ${who}`,txt)}</div>`});
+      const xy=[['x',0],['y',1]];
+      if(S.basis){h+='<h4>With basis functions</h4>'+xy.map(([a,z])=>{
+        const ids=Array.from({length:k+1},(_,r)=>s.j-k+r),pv=i=>c.P[i][z]*chord(),neg=i=>pv(i)<0&&V(pv(i))!=='0',sg=(i,r,m)=>r?(neg(i)?` ${m} `:' + '):neg(i)?m:'';
+        const txt=`${a}(t) = `+ids.map((i,r)=>`${sg(i,r,'-')}${V(pv(i))}*${basS(s.N[i],'p')}`).join('');
+        return`<div class="ux">${ids.map((i,r)=>`<span class="nm">${r?'':a+'(τ) ='}</span><span>${sg(i,r,'−').trimStart()}<b class="${CL[sd]}">${V(pv(i))}</b> · ${basS(s.N[i])}<small>${one?`B${sb(i+','+k)} = ${bern(k,i)}`:`N${sb(i+','+k)}`}, ${PT[sd]}${sb(i)}</small></span>`).join('')}</div><div class="row">${cpb(`Copy ${a}(t), basis form`,`Copy ${a}(t) with basis functions, ${who}`,txt)}</div>`}).join('')+'<h4>Final form, multiplied out</h4>'}
+      h+=xy.map(([a,z])=>{const K=(z?s.Y:s.X).map(v=>v*chord());return`<div class="eqb"><p class="eq">${a}(τ) = ${polyS(K)}</p>${cpb(`Copy ${a}(t)`,`Copy ${a}(t), ${who}`,`${a}(t) = ${polyS(K,'p')}`,`<p>${a}(t) = ${polyS(K,'h')}</p>`)}</div>`}).join('');
       return h+'</div>'}).join('')+'</div>'}).join('')};
 const drawJ=()=>{const U=[C[0].U,C[1].U],k=S.k,R=(lv,a,b,c)=>`<tr${S.jn===lv?' class="on"':''}><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
   const D=[0,1].map(sd=>hyp(...S.P[sd][1])),E=[0,1].map(sd=>{const P=S.P[sd],e=eOf(sd,[P[1][0]/D[sd],P[1][1]/D[sd]]);return P[2][0]*e[0]+P[2][1]*e[1]}),n5=v=>mn(nz(v,5));
