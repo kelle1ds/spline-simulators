@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parametric curve simulator</title>
-<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a Lissajous curve, a cycloid, the involute of a gear tooth, a helix, a conical spiral, a spherical helix, a Viviani curve, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
-<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, Lissajous curves, cycloids, gear involute, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
+<meta name="claude:search" content="An interactive parametric curve simulator: a circle, an ellipse, a sine wave, a wavy circle, a Lissajous curve, a cycloid, the involute of a gear tooth, a parabolic mirror that reflects light rays to its focal point, a helix, a conical spiral, a spherical helix, a Viviani curve, torus knots such as the trefoil, and a torus drawn as a wireframe, in a 3D view you can turn. Sliders change each shape's parameters, and the page shows the general parametric equations, the same equations with the current numbers, the point and tangent vector at the parameter t, arc length and implicit forms. A first lesson before Bézier curves, with classroom exercises and an APA reference list.">
+<meta name="description" content="Free interactive parametric curve simulator for students: circle, ellipse, sine waves, Lissajous curves, cycloids, gear involute, parabolic mirror, helix, conical spiral, spherical helix, Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations, tangent vectors and arc length. Includes classroom exercises.">
 <meta name="author" content="David Kelley">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spline-simulator.com/parametric/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Parametric curve simulator">
-<meta property="og:description" content="Circles, ellipses, sine waves, Lissajous curves, cycloids, gear involutes, helices (including a conical spiral and a spherical helix), a Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
+<meta property="og:description" content="Circles, ellipses, sine waves, Lissajous curves, cycloids, gear involutes, a parabolic mirror, helices (including a conical spiral and a spherical helix), a Viviani curve, torus knots and a torus wireframe in 3D, with live parametric equations and tangent vectors. Free, with classroom exercises.">
 <meta property="og:url" content="https://spline-simulator.com/parametric/">
 <meta property="og:image" content="https://spline-simulator.com/parametric/og-image.png?v=2">
 <meta property="og:image:width" content="1200">
@@ -39,6 +39,9 @@
 .gl{fill:var(--line);fill-opacity:.45;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round}
 .gc{fill:none;stroke:var(--mute);stroke-width:1.3;stroke-dasharray:6 5}
 .me{fill:none;stroke:#8e5bd8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lr,.lr1{fill:none;stroke:#f08a24;stroke-width:1.5;stroke-linejoin:round;opacity:.85}
+.lr1{stroke:var(--acc);stroke-width:2.6;opacity:1}
+.fp{paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
 .wr{fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.75}
 .iso{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 
@@ -66,9 +69,9 @@
   <h1>Parametric curve simulator</h1>
   <p>A parametric curve gives every coordinate its own function of one parameter t: as t runs through its range, the point (x(t), y(t), z(t)) traces the curve. Pick a shape, change its parameters, move t, and watch the equations and the point together. The torus is drawn as a single wire: a helix that follows the path of a circle, winding round the surface of a torus. A torus knot is another single curve wound round a torus.</p>
   <div class="bar">
-    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="lissajous">Lissajous curve</button><button data-s="cycloid">Cycloid</button><button data-s="involute">Gear involute</button><button data-s="helix">Helix</button><button data-s="cone">Conical spiral</button><button data-s="sphere">Spherical helix</button><button data-s="viviani">Viviani curve</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
+    <div class="grp"><span class="lab">Shape</span><div class="row" id="sh"><button data-s="circle">Circle</button><button data-s="ellipse">Ellipse</button><button data-s="sine">Sine wave</button><button data-s="wavy">Wavy circle</button><button data-s="lissajous">Lissajous curve</button><button data-s="cycloid">Cycloid</button><button data-s="involute">Gear involute</button><button data-s="mirror">Parabolic mirror</button><button data-s="helix">Helix</button><button data-s="cone">Conical spiral</button><button data-s="sphere">Spherical helix</button><button data-s="viviani">Viviani curve</button><button data-s="torus">Torus</button><button data-s="knot">Torus knot</button></div></div>
     <div class="grp"><span class="lab">View</span><div class="row" id="vw"><button data-v="iso">3D</button><button data-v="top">Top</button><button data-v="front">Front</button><button data-v="side">Side</button></div></div>
-    <div class="grp"><span class="lab">Show</span><div class="row"><button id="tk" aria-pressed="true">Equal steps in t</button><button id="tg" aria-pressed="true">Tangent vector</button><button id="wg" aria-pressed="false" hidden>Whole gear</button></div></div>
+    <div class="grp"><span class="lab">Show</span><div class="row"><button id="tk" aria-pressed="true">Equal steps in t</button><button id="tg" aria-pressed="true">Tangent vector</button><button id="wg" aria-pressed="false" hidden>Whole gear</button><button id="wd" aria-pressed="false" hidden>Whole mirror</button></div></div>
   </div>
 </div></header>
 
@@ -168,6 +171,12 @@
       <details><summary>Answer</summary><p>The pitch radius is ½ × 0.5 × 18 = 4.5, the base radius is 4.5 cos 20° ≈ 4.229 and the tip radius is 4.5 + 0.5 = 5. At t = 0 the point is on the base circle at (4.229, 0) and its speed is 0: the string is only starting to unwind, and the curve leaves the base circle at a right angle. At t = 1 the string, the base radius and the line from the centre to the tip form a right triangle, so the string is √(5² − 4.229²) ≈ 2.668 long. That equals the arc it was unwound from, r<sub>b</sub> × πΦ/180 = 4.229 × 0.631.</p></details>
     </article>
     <article>
+      <h3>One point for every ray</h3>
+      <p><b>Set up:</b> Parabolic mirror, f = 2, W = 8, beam tilt 0°. Move t to 0.75. Afterwards set the beam tilt to 5°.</p>
+      <p><b>Ask:</b> Find the point, the slope of the mirror there, and the direction of the reflected ray. Does the ray pass through F? What does the tilt change?</p>
+      <details><summary>Answer</summary><p>x = 8 × 0.25 = 2 and y = 2² / 8 = 0.5. The slope is x / (2f) = 0.5, so the mirror is turned tan⁻¹ 0.5 ≈ 26.57° from level, and so is the normal from the vertical. The ray comes straight down, 26.57° from the normal, and leaves 26.57° on the other side: 53.13° from the vertical. The line from (2, 0.5) to F = (0, 2) goes 2 across and 1.5 up, and tan⁻¹(2 / 1.5) = 53.13°, so the ray does pass through F. With a 5° tilt the ray turns by 5° and misses F by 2.5 sin 5° ≈ 0.218, where 2.5 is the distance from the point to F. Rays from other points miss by other amounts, so they no longer meet.</p></details>
+    </article>
+    <article>
       <h3>A helix on a sphere</h3>
       <p><b>Set up:</b> Spherical helix, R = 2, 8 turns, Equal steps in t on. Move t to 0.5, then play it.</p>
       <p><b>Ask:</b> Where is the point at t = 0.5? Where do the dots crowd together, and why? How fast is the point at the poles and at the equator?</p>
@@ -212,6 +221,7 @@
   <ul>
     <li>do Carmo, M. P. (2016). <i>Differential geometry of curves and surfaces</i> (2nd ed.). Dover Publications.</li>
     <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann. <a href="https://doi.org/10.1016/B978-1-55860-737-8.X5000-5">https://doi.org/10.1016/B978-1-55860-737-8.X5000-5</a></li>
+    <li>Hecht, E. (2017). <i>Optics</i> (5th ed.). Pearson.</li>
     <li>Litvin, F. L., &amp; Fuentes, A. (2004). <i>Gear geometry and applied theory</i> (2nd ed.). Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511547126">https://doi.org/10.1017/CBO9780511547126</a></li>
     <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
     <li>Stewart, J. (2015). <i>Calculus: Early transcendentals</i> (8th ed.). Cengage Learning.</li>
@@ -342,6 +352,37 @@ involute:{name:'Gear involute',view:'top',ang:true,open:true,ticks:8,
   close(q){const{rb,ra,rr,F}=this.g(q);return `Both edges run from the base circle (t = 0) to the tip (t = 1). To close the tooth, join the two tip ends with an arc of radius ${f5(ra)} about the origin. ${rr<rb?`Then draw a straight line from each base end towards the origin, down to the root radius ${f5(rr)}.`:`Trim both edges at the root radius ${f5(rr)}, which they cross at t = ${f5(sqrt((rr/rb)**2-1)/F)}.`} For the whole gear, copy the tooth ${nm(q.N)} times round the origin, ${f5(360/q.N)}° apart.`},
   ev(t,q,C){const{rb,F}=this.g(q),T=n3(t),a=(F*t*180/PI).toFixed(3)+'°',w=f5(F*t);return[`θ(${T}) = ${f5(F*180/PI)} × ${T} = ${a}, &ensp;(π/180) θ = ${w}`,`x(${T}) = ${f5(rb)} (cos ${a} + ${w} sin ${a}) = ${n3(C[0])}`,`y(${T}) = ${f5(rb)} (sin ${a} − ${w} cos ${a}) = ${n3(C[1])}`,`z(${T}) = 0`]},
   fact(t,q,C,L){const{rp,rb,ra,rr,F}=this.g(q),mn1=2/sin(q.al*PI/180)**2;return `<p>Radii: root ${f3(rr)}, base ${f3(rb)}, pitch ${f3(rp)}, tip ${f3(ra)}. The point is ${f3(Math.hypot(C[0],C[1]))} from the centre.</p><p>The curve crosses the pitch circle at t = ${f3(Math.tan(q.al*PI/180)/F)}. There the string makes the pressure angle α = ${nm(q.al)}° with the tangent to the pitch circle.</p><p>The string always meets the curve at a right angle, so meshing teeth push along one fixed line and the speed ratio stays constant.</p><p>Length r<sub>b</sub>(πΦ/180)²/2 = ${f3(rb*F*F/2)}; measured: ${f3(L.len)}.</p>${q.N<mn1?`<p>Cut with a standard rack, a gear with fewer than 2/sin² α = ${f3(mn1)} teeth loses part of the flank near the base circle (undercutting). That is not drawn here.</p>`:''}${rr>rb?'<p>With this many teeth the root circle is outside the base circle, so the tooth uses the curve only from the root circle outwards.</p>':''}`}},
+// A parabolic mirror opening along +y, with a parallel beam. be: tilt of the beam away from the axis.
+mirror:{name:'Parabolic mirror',view:'top',ang:false,open:true,ticks:8,f0:.75,noang:true,dish:true,
+  prm:[['f','Focal length f',.5,4,.1,2.5],['W','Width W',2,10,.5,8],['n','Light rays',1,21,2,9],['be','Beam tilt β (°)',-15,15,1,0]],
+  T:()=>1,
+  P:(t,q)=>{const x=q.W*(t-.5);return[x,x*x/(4*q.f),0]},D:(t,q)=>[q.W,q.W*q.W*(t-.5)/(2*q.f),0],
+  dep:q=>q.W*q.W/(16*q.f),top(q){const h=max(this.dep(q),q.f);return h+max(.2*h,.22*q.W)},
+  // one ray: where it comes in, where it hits, and where it is drawn to after reflecting. null when the rim shades it
+  ray(t,q){const[x,y]=this.P(t,q),b=q.be*PI/180,d=[sin(b),-cos(b)],l=Math.hypot(x,2*q.f),N=[-x/l,2*q.f/l],k=2*(d[0]*N[0]+d[1]*N[1]),r=[d[0]-k*N[0],d[1]-k*N[1]],F=y+q.f;
+    if(b){const s=(4*q.f*cos(b)+2*x*sin(b))/sin(b)**2;if(s>1e-9&&y+s*cos(b)<this.dep(q))return null}
+    let e=b?1.4*F:F;if(b&&abs(r[0])>1e-9){const s=(4*q.f*r[1]-2*x*r[0])/r[0]**2;if(s>1e-9)e=min(e,s)}
+    const a=(this.top(q)-y)/cos(b);return{a:[x-d[0]*a,y-d[1]*a,0],p:[x,y,0],b:[x+r[0]*e,y+r[1]*e,0],N,inc:Math.acos(min(1,-d[0]*N[0]-d[1]*N[1]))*180/PI}},
+  fit(q){const h=this.top(q),w=q.W/2,s=h*Math.tan(q.be*PI/180),o=[[-w-s,h,0],[w-s,h,0]];if(S.dish)o.push([0,this.dep(q),w],[0,this.dep(q),-w]);return o},
+  back(q){const p=[],o=[];for(let i=0;i<=60;i++){const a=this.P(i/60,q),l=Math.hypot(a[0],2*q.f),e=.03*q.W;p.push(a);o.unshift([a[0]+e*a[0]/l,a[1]-e*2*q.f/l,0])}return{gear:p.concat(o),circles:[]}},
+  labels:()=>[],
+  wire(q){if(!S.dish)return[];const at=(t,a)=>{const[x,y]=this.P(t,q);return[x*cos(a),y,x*sin(a)]},o=[];
+    for(let i=0;i<24;i++)o.push(Array.from({length:17},(_,j)=>at(.5+j/32,i/24*TAU)));for(let j=1;j<=6;j++)o.push(Array.from({length:73},(_,i)=>at(.5+j/12,i/72*TAU)));return o},
+  paint(t,q,X,P2){const mid=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),seg=(a,b,k,c)=>`<path class="${c}" d="M${P2(a)}L${P2(mid(a,b,k))}L${P2(b)}" marker-mid="url(#ah_${c==='lr'?'u':'ink'})"/>`;let h='';
+    for(let i=0;i<q.n;i++){const R=this.ray(q.n===1?.5:.02+.96*i/(q.n-1),q);if(R)h+=seg(R.a,R.p,.5,'lr')+seg(R.p,R.b,.45,'lr')}
+    const R=this.ray(t,q);if(R){h+=seg(R.a,R.p,.4,'lr1')+seg(R.p,R.b,.55,'lr1');const e=.16*q.W;h+=`<path class="gc" d="M${P2(R.p)}L${P2([R.p[0]+R.N[0]*e,R.p[1]+R.N[1]*e,0])}"/>`}
+    const f=X([0,q.f,0]);return h+`<circle cx="${f[0]}" cy="${f[1]}" r="6.5" fill="${COL.z}" stroke="var(--bg)" stroke-width="2"/><text class="lbl fp" x="${f[0]+12}" y="${f[1]-12}" style="fill:${COL.z}">F, focal point</text>`},
+  gen:['x(t) = W (t − ½)','y(t) = x(t)² / (4 f) = W² (t − ½)² / (4 f)','z(t) = 0','F = (0, f, 0) &ensp;(focal point)'],dom:'0 ≤ t ≤ 1, &ensp;from the left rim to the right rim',
+  dgen:'C′(t) = (W, W² (t − ½) / (2 f), 0)',imp:'x² = 4 f y',
+  about:'A mirror whose section is a parabola. Rays that arrive parallel to its axis, here the y-axis, all reflect to one point: the focal point F, at the distance f from the bottom of the mirror. W is the width of the opening. Every ray obeys the law of reflection: it leaves at the same angle to the normal, the dashed line, as it arrives. The pink ray is the one that hits the mirror at the current t. Tilt the beam to see the rays miss F. For more on mirrors, see Hecht (2017).',
+  num:q=>[`x(t) = ${nm(q.W)} × (t − 0.5)`,`y(t) = ${f5(q.W**2/(4*q.f))} × (t − 0.5)²`,'z(t) = 0'],
+  ev:(t,q,C)=>{const T=n3(t);return[`x(${T}) = ${nm(q.W)} × (${T} − 0.5) = ${n3(C[0])}`,`y(${T}) = ${f5(q.W**2/(4*q.f))} × (${T} − 0.5)² = ${n3(C[1])}`,`z(${T}) = 0`]},
+  fact(t,q,C,L){const R=this.ray(t,q),d=this.dep(q),c=q.W**2/(4*q.f),PF=C[1]+q.f,w=nm(q.W/2);
+    return `<p>The focal point is F = (0, ${nm(q.f)}, 0). The mirror is W²/(16 f) = ${f3(d)} deep.</p>`+
+      (R?`<p>The pink ray arrives at ${R.inc.toFixed(1)}° to the normal and leaves at ${R.inc.toFixed(1)}° on the other side of it.</p>`:'<p>The rim shades the mirror at this t, so no ray reaches it.</p>')+
+      (q.be?`<p>The beam is tilted by ${nm(q.be)}°, so the rays no longer meet at one point. ${R?`The pink ray misses F by (y + f) sin |β| = ${f3(PF*sin(abs(q.be)*PI/180))}. `:''}Rays from other points miss by other amounts, so the light makes a smeared spot. The main cause of the smear is called coma, and it is why a dish must point straight at its source.</p>`
+        :`<p>Every ray travels the same distance. From the level of the rim to the mirror is ${f3(d-C[1])}, and from the mirror to F is y + f = ${f3(PF)}. The total is always ${f3(d+q.f)}, so the light waves arrive at F in step.</p>`)+
+      `<p>Multiplied out, y(t) = ${f3(c)} t² − ${f3(c)} t + ${f3(c/4)}. Both x(t) and y(t) are polynomials of degree 2 or less, so this mirror is exactly a Bézier curve of degree 2, with control points (−${w}, ${f3(d)}), (0, −${f3(d)}) and (${w}, ${f3(d)}).</p><p>Run the light backwards, from a lamp at F, and it leaves as a parallel beam: a headlight or searchlight. Length measured along the curve: ${f3(L.len)}.</p>`}},
 helix:{name:'Helix',view:'iso',ang:true,
   prm:[['r','Radius r',.5,3,.1,1.5],['h','Pitch h',.2,3,.1,1],['N','Turns N',1,6,.5,3]],
   T:()=>1,P:(t,q)=>[q.r*cos(TAU*q.N*t),q.r*sin(TAU*q.N*t),q.N*q.h*t],D:(t,q)=>[-TAU*q.N*q.r*sin(TAU*q.N*t),TAU*q.N*q.r*cos(TAU*q.N*t),q.N*q.h],
@@ -429,7 +470,7 @@ const finalEq=()=>{if(SH[S.s].fin)return SH[S.s].fin(S.q[S.s]);const all=SH[S.s]
   return all.filter(l=>!helpers(l)).map(l=>l.replace(/ρ\(t\)/g,()=>h.ρ.includes(' + ')?`(${h.ρ})`:h.ρ).replace(/ ([θφ])/g,(m,c)=>`(${h[c]})`))};
 const tidy=s=>s.replace(/(\.\d*?)0+(?!\d)/g,'$1').replace(/\.(?!\d)/g,''); // 18.850 becomes 18.85
 // typed maths for the plain-text copy: 2 cos²(360 × t) becomes 2*cos(360*t)^2
-const plainEq=s=>tidy(s).replace(/−/g,'-').replace(/°/g,'').replace(/(cos|sin)²(\([^()]*\))/g,'$1$2^2').replace(/ × /g,'*').replace(/([\dt)]) (?=cos|sin|\()/g,'$1*');
+const plainEq=s=>tidy(s).replace(/−/g,'-').replace(/°/g,'').replace(/(cos|sin)²(\([^()]*\))/g,'$1$2^2').replace(/\)²/g,')^2').replace(/ × /g,'*').replace(/([\dt)]) (?=cos|sin|\()/g,'$1*');
 const copyEq=async l=>{const text=plainEq(l),html=`<p>${tidy(l)}</p>`;
   try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
   let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true}; // older browsers and embedded pages
@@ -457,7 +498,7 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
   const M=surf?0:sh.onTorus?2400:900,cs=[];let len=0,smin=1e9,smax=0;
   if(surf){for(let i=0;i<=24;i++)for(let j=0;j<=24;j++)cs.push(sh.S(i/24,j/24,q))}
   else{let prevS=null;for(let i=0;i<=M;i++){const tt=T*i/M;cs.push(sh.P(tt,q));const d=sh.D(tt,q),sp=Math.hypot(...d);smin=min(smin,sp);smax=max(smax,sp);if(prevS!=null)len+=(prevS+sp)/2*T/M;prevS=sp}}
-  const fit=sh.frame?cs.concat(sh.frame(q)):cs,close=!!sh.frame&&!S.whole;
+  const fit=sh.frame?cs.concat(sh.frame(q)):sh.fit?cs.concat(sh.fit(q)):cs,close=!!sh.frame&&!S.whole;
   const lo=[0,1,2].map(k=>min(...fit.map(p=>p[k]))),hi=[0,1,2].map(k=>max(...fit.map(p=>p[k])));
   const cen=lo.map((a,k)=>(a+hi[k])/2);let ext=0;fit.forEach(p=>ext=max(ext,Math.hypot(p[0]-cen[0],p[1]-cen[1],p[2]-cen[2])));ext=niceExt(max(ext,.5));
   const{yaw,pitch}=S.cam,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),spt=sin(pitch);
@@ -511,6 +552,7 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
     for(let i=0;i<M;i+=6){const j=min(M,i+6),o=flat?1:.3+.7*((dz[i]+dz[j])/2-d0)/(d1-d0);
       h+=`<path class="c3" style="opacity:${o.toFixed(2)}" d="M${sc.slice(i,j+1).map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}"/>`}
     if(S.tk){const n=sh.ticks||24,closed=sh.ang&&!sh.open&&!['helix'].includes(S.s);for(let i=0;i<(closed?n:n+1);i++){const p=X(sh.P(T*i/n,q));h+=`<circle class="tk" cx="${p[0]}" cy="${p[1]}" r="3.6"/>`}}
+    if(sh.paint)h+=sh.paint(t,q,X,P2);
     if(sh.extra){let wd='';for(const pl of sh.extra(t,q))wd+='M'+pl.map(P2).join('L');h+=`<path class="wr" d="${wd}"/>`}
     C=sh.P(t,q);D=sh.D(t,q);
     if(S.tg&&smax>0)arrow(C,D,.35*ext/smax,'ink','C′(t)');
@@ -534,21 +576,22 @@ const draw=()=>{const sh=SH[S.s],q=S.q[S.s],sv=$('cv'),W=sv.clientWidth,H=sv.cli
   $('gq').innerHTML=`<p class="pm">${sh.about}</p>${sh.gen.map(e=>`<p class="eq">${e}</p>`).join('')}<p class="eq">${sh.dom}</p>`+(sh.gen2?`<h4>Mirrored edge of the same tooth</h4>${sh.gen2.map(e=>`<p class="eq">${e}</p>`).join('')}`:'')+
     (sh.imp?`<h4>Implicit form</h4><p class="eq">${sh.imp}</p>`:'')+`<h4>${surf?'Tangent vectors':'Tangent vector'}</h4><p class="eq">${sh.dgen}</p>`;
   $('nh').textContent=`This ${sh.name.toLowerCase()}`;
-  $('nq').innerHTML=`<p class="pm">${sh.prm.filter(([k])=>!['nu','nv'].includes(k)).map(([k,lab])=>`${lab.replace(/ \(.*\)/,'')} = ${nm(q[k])}${lab.includes('(°)')?'°':''}`).join(', ')}</p>${sh.num(q).some(helpers)?sh.num(q).map(e=>`<p class="eq">${e}</p>`).join('')+`<h4>Final equations${sh.fin2?' of the first edge':''}, with ${sh.num(q).filter(helpers).map(l=>l[0]).join(' and ')} put in</h4>`:''}${finalH()}<p class="hint" style="margin:4px 0 0">The angles are in degrees, in the copied equations too, so set the program you paste into to degrees.</p>`+
+  $('nq').innerHTML=`<p class="pm">${sh.prm.filter(([k])=>!['nu','nv'].includes(k)).map(([k,lab])=>`${lab.replace(/ \(.*\)/,'')} = ${nm(q[k])}${lab.includes('(°)')?'°':''}`).join(', ')}</p>${sh.num(q).some(helpers)?sh.num(q).map(e=>`<p class="eq">${e}</p>`).join('')+`<h4>Final equations${sh.fin2?' of the first edge':''}, with ${sh.num(q).filter(helpers).map(l=>l[0]).join(' and ')} put in</h4>`:''}${finalH()}${sh.noang?'':'<p class="hint" style="margin:4px 0 0">The angles are in degrees, in the copied equations too, so set the program you paste into to degrees.</p>'}`+
     `<h4>At ${surf?`u = ${f3(t)}, v = ${f3(v)}`:`t = ${f3(t)}`}</h4>${sh.ev(t,q,C,v).map(e=>`<p class="eq">${e}</p>`).join('')}`+
-    `<div class="terms" style="margin-top:8px">${sh.M?`<div><span>Mirrored edge at the same t</span><b>${vec(sh.M(t,q))}</b></div>`:''}<div class="res"><span>${surf?'S(u, v)':'C(t)'}</span><b>${vec(C)}</b></div></div><p class="hint" style="margin:0">Values are rounded to three decimals; angles are in degrees.</p>`;
+    `<div class="terms" style="margin-top:8px">${sh.M?`<div><span>Mirrored edge at the same t</span><b>${vec(sh.M(t,q))}</b></div>`:''}<div class="res"><span>${surf?'S(u, v)':'C(t)'}</span><b>${vec(C)}</b></div></div><p class="hint" style="margin:0">Values are rounded to three decimals${sh.noang?'':'; angles are in degrees'}.</p>`;
   document.querySelectorAll('#sh button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.s)));
   document.querySelectorAll('#vw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.view)));
-  $('tk').setAttribute('aria-pressed',String(S.tk));$('tg').setAttribute('aria-pressed',String(S.tg));$('tk').disabled=surf;$('wg').hidden=!sh.frame;$('wg').setAttribute('aria-pressed',String(S.whole));
+  $('tk').setAttribute('aria-pressed',String(S.tk));$('tg').setAttribute('aria-pressed',String(S.tg));$('tk').disabled=surf;$('wg').hidden=!sh.frame;$('wg').setAttribute('aria-pressed',String(S.whole));$('wd').hidden=!sh.dish;$('wd').setAttribute('aria-pressed',String(!!S.dish));
   $('t').value=Math.round(S.f*1000);$('v').value=Math.round(S.fv*1000)};
 
 /* ---------- controls ---------- */
-const setShape=s=>{S.s=s;S.f=0;S.view=SH[s].view;S.cam={...VIEWS[S.view]};buildPrm();draw()};
+const setShape=s=>{S.s=s;S.f=SH[s].f0||0;S.dish=false;S.view=SH[s].view;S.cam={...VIEWS[S.view]};buildPrm();draw()};
 $('sh').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setShape(b.dataset.s)});
 $('vw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;S.cam={...VIEWS[S.view]};draw()});
 $('tk').addEventListener('click',()=>{S.tk=!S.tk;draw()});
 $('tg').addEventListener('click',()=>{S.tg=!S.tg;draw()});
 $('wg').addEventListener('click',()=>{S.whole=!S.whole;draw()});
+$('wd').addEventListener('click',()=>{S.dish=!S.dish;S.view=S.dish?'iso':'top';S.cam={...VIEWS[S.view]};draw()});
 $('t').addEventListener('input',e=>{S.f=+e.target.value/1000;draw()});
 $('v').addEventListener('input',e=>{S.fv=+e.target.value/1000;draw()});
 let rot=null;
