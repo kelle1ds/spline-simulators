@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bottle design simulator</title>
+<meta name="claude:search" content="An interactive spline application: design a bottle, vase or glass by revolving a B-spline profile. Drag control points, join the body to a straight neck with G0, G1 or G2 continuity, and see the exact capacity from the volume integral, the fill line, headspace, surface area and wall mass. Reach a target capacity by scaling the whole shape, the widths or the heights. Copy x(t) and y(t), and download profile points for CAD. Includes classroom exercises with answers and an APA reference list.">
+<meta name="description" content="Free interactive bottle design simulator for students: revolve a B-spline profile, calculate its exact volume, size it to a target capacity, and take the profile into CAD.">
+<meta name="author" content="David Kelley">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://spline-simulator.com/bottle/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bottle design simulator">
+<meta property="og:description" content="Shape a bottle with a B-spline, revolve it, and size it to an exact capacity. Free, with classroom exercises.">
+<meta property="og:url" content="https://spline-simulator.com/bottle/">
+<meta property="og:image" content="https://spline-simulator.com/bottle/og-image.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A bottle drawn from a B-spline profile with control points, filled to a line, beside its capacity">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bottle design simulator">
+<meta name="twitter:description" content="Shape a bottle with a B-spline, revolve it, and size it to an exact capacity. Free, with classroom exercises.">
+<meta name="twitter:image" content="https://spline-simulator.com/bottle/og-image.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono:wght@500&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=20">
+<style>
+:root{--s:#3a6ee8;--a:#c9640a;--j:#0f8378}
+@media (prefers-color-scheme:dark){:root{--s:#7da2ff;--a:#ffa64d;--j:#3fcabb}}
+:root[data-theme=light]{--s:#3a6ee8;--a:#c9640a;--j:#0f8378}:root[data-theme=dark]{--s:#7da2ff;--a:#ffa64d;--j:#3fcabb}
+.sl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.4em;gap:2px 12px;align-items:center;font-size:15px}
+.sl input{min-width:0}
+.sl input[type=number]{width:100%;font:500 14px "Red Hat Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;height:36px;text-align:right}
+.peq{display:grid;gap:20px}
+.peq .card{position:static;padding:22px 26px 24px}
+.peq .card>p{max-width:78ch}
+.peq h3{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:20px}
+.peq h4{margin:14px 0 2px;font-size:15px}
+.peq .eq{white-space:normal;line-height:2.2;overflow:visible;margin:0 0 6px}
+.peq .eq .tm{white-space:nowrap;display:inline-block}
+.peq .pc{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:12px 0}
+.peq .pc.on{border-left-color:var(--acc)}
+.st2{display:grid;gap:14px 40px;align-items:start}
+.st2>div>:first-child{margin-top:0}
+.eqb{margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;justify-content:space-between}
+.eqb .eq{flex:1 1 260px}
+.kvv{font:14px/1.75 "Red Hat Mono",monospace;overflow-wrap:anywhere;margin:0 0 10px}
+.jt{width:100%;border-collapse:collapse;font-size:15px}
+.jt th,.jt td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.jt tr.on td{font-weight:700}
+.jt.num td:not(:first-child),.jt.num th:not(:first-child){text-align:right}
+.jt.num td:not(:first-child){font-family:"Red Hat Mono",monospace;font-size:14px}
+.warn{color:var(--acc);font-weight:700}
+.dsh{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:5 5}
+.cu{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.cpg{fill:none;stroke:var(--s);stroke-width:1.3;stroke-dasharray:5 5;opacity:.75}
+.lk0{fill:var(--bg);stroke:var(--s);stroke-width:2.5}
+.wall{fill:var(--mute);fill-opacity:.09}
+.liq{fill:var(--s);fill-opacity:.24}
+.out{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.fl{stroke:var(--acc);stroke-width:2}
+.cmb{fill:none;stroke:var(--a);stroke-width:1.2}
+.pic{display:grid;gap:14px}
+#cv{height:clamp(420px,72vh,680px);touch-action:auto}
+#d3{width:100%;height:340px;display:block;background:var(--panel);border-radius:14px}
+#vg{width:100%;height:320px;display:block}
+.sel{width:100%;margin-top:4px}
+@media(min-width:1000px){.st2{grid-template-columns:repeat(2,minmax(0,1fr))}.pic{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}#d3{height:clamp(420px,72vh,680px)}}
+@media(max-width:700px){.peq .card{padding:16px 16px 18px}#cv{height:auto;aspect-ratio:.72}#vg{height:280px}.tws{overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Simulators"><div class="in">
+  <a class="home" href="../"><img src="../assets/favicon.svg" alt="">Spline and Surface Simulators</a>
+  <div class="lk"><a href="../parametric/">Parametric</a><a href="../bezier/">Bézier</a><a href="../bspline/">B-spline</a><a href="../bspline-equations/">B-spline equations</a><a href="../nurbs/">NURBS</a><a href="../continuity/">Continuity</a><a href="../surfaces/">Surfaces</a><a href="../alignment/">Alignment</a><a href="../applications/" aria-current="page">Applications</a></div>
+</div></nav>
+<header class="band"><div class="in">
+  <h1>Bottle design simulator</h1>
+  <p>A bottle is a surface of revolution: one profile curve turned around an axis. Here the inside of the bottle is a B-spline with a straight neck on top. Drag its control points, watch the capacity change, then size the shape so it holds exactly what you want.</p>
+  <div class="bar">
+    <div class="grp"><label class="lab" for="sh">Start from</label><select id="sh"><option value="water">Water bottle</option><option value="wine">Wine bottle</option><option value="vase">Vase</option><option value="glass">Drinking glass</option></select></div>
+    <div class="grp"><span class="lab">Degree k</span><div class="row" id="dg"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
+    <div class="grp"><label class="lab" for="np">Control points</label><select id="np"></select></div>
+    <div class="grp"><span class="lab">Join with the neck</span><div class="row" id="jn"><button data-v="0">G0</button><button data-v="1">G1</button><button data-v="2">G2</button></div></div>
+    <div class="grp"><label class="lab" for="cu">Length unit</label><select id="cu"><option>mm</option><option>cm</option><option>in</option></select></div>
+    <div class="grp"><label class="lab" for="vu">Volume unit</label><select id="vu"><option value="ml">ml (cm³)</option><option value="floz">US fl oz</option><option value="in3">in³</option></select></div>
+    <div class="grp"><span class="lab">Show</span><div class="row" id="so"><button data-v="pts">Control points</button><button data-v="comb">Curvature comb</button></div></div>
+    <div class="grp"><span class="lab">Edit</span><div class="row"><button id="gs" aria-pressed="false">Grid Snap Off</button><button id="un">Undo</button><button id="rl">Reset shape</button></div></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in main">
+  <div>
+    <div class="pic">
+      <div><svg id="cv" aria-label="Section through the bottle, with draggable control points on the right side"></svg></div>
+      <div><canvas id="d3" role="img" aria-label="The bottle as a solid surface"></canvas>
+      <div class="tr"><label for="ti" class="hint" style="margin:0">Tilt</label><input id="ti" type="range" min="0" max="80" step="1" value="22"></div></div>
+    </div>
+    <div class="tr"><label for="t" class="hint" style="margin:0">Point on the curve</label><input id="t" type="range" min="0" max="1" step="0.005"><output id="to"></output></div>
+    <p class="hint">Drag the points on the right side; the left side follows. P<sub>0</sub> sets the base and only moves sideways. Hollow points are locked to the neck radius and only move up or down. The grid shows real lengths in <span id="gu"></span>. The curvature comb is cut short at tight corners.</p>
+  </div>
+  <div class="side">
+    <h3>Capacity</h3>
+    <div class="terms" id="ca"></div>
+    <div class="sl" id="p1" style="margin-top:12px"></div>
+    <p class="hint" style="margin:10px 0 6px">Reach the target by scaling:</p>
+    <div class="row" id="fitb"><button data-v="a">Whole shape</button><button data-v="w">Widths</button><button data-v="h">Heights</button></div>
+    <div class="row" style="margin-top:8px"><button id="kn">Keep the neck size</button></div>
+    <p class="hint" id="nt" style="margin:8px 0 12px" aria-live="polite"></p>
+    <hr>
+    <h3>Size</h3>
+    <div class="sl" id="p2"></div>
+    <label class="hint" for="ma" style="display:block;margin:10px 0 0">Wall material</label><select id="ma" class="sel"><option value="2.5">Glass, 2.5 g/cm³</option><option value="1.38">PET plastic, 1.38 g/cm³</option><option value="0.95">HDPE plastic, 0.95 g/cm³</option><option value="2.7">Aluminum, 2.7 g/cm³</option></select>
+    <div class="terms" id="fi" style="margin-top:12px"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <div class="hd2"><div><h2>Capacity against fill height</h2><p>The curve climbs quickly where the bottle is wide and slowly in the neck. Its slope at any height is the area of the liquid's surface there. That is why a small filling error matters less when the fill line is in the neck.</p></div></div>
+  <svg id="vg" aria-label="Volume of liquid against fill height"></svg>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <div class="hd2"><div><h2>From the curve to the volume</h2><p>The first box finds the volume from the curve's equations. The second explains the three ways to scale. The last two give everything you need to rebuild the bottle in CAD.</p></div></div>
+  <div class="peq">
+    <div class="card"><h3>How the volume is found</h3><div id="vq"></div></div>
+    <div class="card"><h3>Three ways to reach the target</h3><div id="sq"></div></div>
+    <div class="card"><h3>Control points and knot vector</h3><div id="tb"></div>
+      <div class="row" style="margin-top:14px"><button data-dl="prof">Download profile points</button><button data-dl="ctrl">Download control points</button></div>
+      <p class="hint">Both are ASC files: one point per line as x y z, with z = 0 and no heading, in <span id="pu"></span>. The y axis is the axis of the bottle. The files hold the body curve only. <span id="nl"></span></p>
+    </div>
+    <div class="card"><h3>Equations of the profile</h3>
+      <p>x is the inside radius and y is the height above the inside of the base, both in <span id="eu"></span>. In each span τ runs from 0 to 1. The Copy buttons use a plain t in place of τ.</p>
+      <div class="row"><button id="qa" aria-pressed="false">Show every span</button></div>
+      <div id="eq" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="instructors"><div class="in">
+  <div class="hd2"><div><h2>For instructors</h2><p>Use the page to connect calculus with CAD: the volume integral, scaling laws, and a revolved model that can be checked. Answers are hidden until a student opens them.</p></div></div>
+  <div class="ex" id="exs">
+    <article>
+      <h3>Estimate first</h3>
+      <p><b>Set up:</b> The starting water bottle.</p>
+      <p><b>Ask:</b> Treat the body as a cylinder of radius 33 mm up to 150 mm, topped by a cone frustum narrowing to 12 mm at 182 mm. Estimate the capacity to the fill line and compare it with the page.</p>
+      <details><summary>Answer</summary><p>The cylinder holds about 513 ml, the frustum 55 ml and the filled 7 mm of neck 3 ml, so about 571 ml. The page says 542.9 ml. The estimate is about 5% high because it ignores the waist and the rounded base edge, and because the curved shoulder stays inside the wide points that shape it.</p></details>
+    </article>
+    <article>
+      <h3>Double the volume</h3>
+      <p><b>Set up:</b> The starting water bottle, with Keep the neck size off and a target of 1085.8 ml.</p>
+      <p><b>Ask:</b> The volume must double. Predict the scale factor for the whole shape, for the widths and for the heights, then check the table.</p>
+      <details><summary>Answer</summary><p>∛2 = 1.26 for the whole shape, √2 = 1.41 for the widths and 2 for the heights. A bottle that holds twice as much is only 26% larger in every direction.</p></details>
+    </article>
+    <article>
+      <h3>Keep the cap</h3>
+      <p><b>Set up:</b> The same, but turn Keep the neck size on.</p>
+      <p><b>Ask:</b> Why are the factors now slightly larger than the rule gives?</p>
+      <details><summary>Answer</summary><p>The neck has to fit the same cap, so it does not grow and holds no more than before. The body must make up the difference: 1.267 for the whole shape, 1.429 for the widths and 2.006 for the heights.</p></details>
+    </article>
+    <article>
+      <h3>Save material</h3>
+      <p><b>Set up:</b> The starting water bottle, target 1000 ml, neck size kept.</p>
+      <p><b>Ask:</b> Which way of scaling needs the least wall material? Try each one, using Undo in between.</p>
+      <details><summary>Answer</summary><p>Widths needs about 557 cm² of surface, the whole shape 590 cm² and heights 684 cm². For a given volume, the surface is smallest when a container is about as wide as it is tall. The starting bottle is tall and thin, so widening it moves toward that shape.</p></details>
+    </article>
+    <article>
+      <h3>Why the fill line is in the neck</h3>
+      <p><b>Set up:</b> The starting water bottle, scaled to 500 ml with Widths. Then the drinking glass.</p>
+      <p><b>Ask:</b> In each one, lower the fill line by 2 mm. How much liquid is missing?</p>
+      <details><summary>Answer</summary><p>The bottle loses 0.9 ml, or 0.2%. The glass loses 9.5 ml, or 2.4%. The error is the area of the liquid's surface times 2 mm, and the neck has a small area.</p></details>
+    </article>
+    <article>
+      <h3>Join the neck smoothly</h3>
+      <p><b>Set up:</b> The starting wine bottle, with the curvature comb on. It has a G2 join. Then choose G1, which frees P<sub>5</sub>, and drag P<sub>5</sub> outward a little.</p>
+      <p><b>Ask:</b> What does the comb do where the body meets the straight neck?</p>
+      <details><summary>Answer</summary><p>A straight neck has zero curvature. With G2 the comb shrinks to zero at the join. With G1 only the direction has to match, so once P<sub>5</sub> leaves the neck line the comb ends at a height other than zero and the curvature jumps. On a shiny bottle the jump can show as a break in the reflections.</p></details>
+    </article>
+    <article>
+      <h3>Round the base</h3>
+      <p><b>Set up:</b> The starting water bottle.</p>
+      <p><b>Ask:</b> P<sub>0</sub> and P<sub>1</sub> both have height 0. What happens to the edge of the base when you drag P<sub>1</sub> upward, and why?</p>
+      <details><summary>Answer</summary><p>The edge becomes a sharp corner. A clamped B-spline leaves P<sub>0</sub> in the direction of P<sub>1</sub>. When both have the same height, the curve starts out horizontal and flows smoothly out of the flat base.</p></details>
+    </article>
+    <article>
+      <h3>Local control</h3>
+      <p><b>Set up:</b> The water bottle, degree 3, 12 control points.</p>
+      <p><b>Ask:</b> Which spans can change volume when you drag P<sub>5</sub>? Predict, then watch the volume table.</p>
+      <details><summary>Answer</summary><p>P<sub>5</sub> acts on k + 1 = 4 of the 9 spans: spans 3, 4, 5 and 6. The volumes of the other spans stay the same.</p></details>
+    </article>
+    <article>
+      <h3>Check it in CAD</h3>
+      <p><b>Set up:</b> Any bottle you like.</p>
+      <p><b>Ask:</b> Rebuild the profile in CAD, revolve it and measure the volume. What should it match?</p>
+      <details><summary>Answer</summary><p>It should match the value for filled to the rim. Close the profile with the neck line, a line across the top, the axis and the base before you revolve it. A spline through the downloaded profile points gives a very close value. A curve built from the control points matches exactly if it has the same degree and knot vector.</p></details>
+    </article>
+  </div>
+</div></section>
+
+<footer class="band"><div class="in notes">
+  <div><h3>Why the inside</h3><p>Capacity belongs to the inside surface, so the spline draws the inside. In CAD, revolve the profile, check the volume, then add the wall outward.</p></div>
+  <div><h3>Why the volume is exact</h3><p>Each span of x(τ) and y(τ) is a polynomial, so the function inside the integral is one too. It is integrated term by term, with no slicing error.</p></div>
+  <div><h3>What is left out</h3><p>The wall mass is the inside area times the thickness, which is close for thin walls. Threads, a pushed-up base, uneven walls, strength and molding limits are not included.</p></div>
+</div>
+<div class="in refs" id="references">
+  <h2>References</h2>
+  <p class="rn">The spline methods and volume integral on this page are described in the following sources.</p>
+  <ul>
+    <li>Farin, G. (2002). <i>Curves and surfaces for CAGD: A practical guide</i> (5th ed.). Morgan Kaufmann. <a href="https://doi.org/10.1016/B978-1-55860-737-8.X5000-5">https://doi.org/10.1016/B978-1-55860-737-8.X5000-5</a></li>
+    <li>Piegl, L., &amp; Tiller, W. (1997). <i>The NURBS book</i> (2nd ed.). Springer. <a href="https://doi.org/10.1007/978-3-642-59223-2">https://doi.org/10.1007/978-3-642-59223-2</a></li>
+    <li>Stewart, J. (2015). <i>Calculus: Early transcendentals</i> (8th ed.). Cengage Learning.</li>
+  </ul>
+  <p class="cr">Created by <span class="nm">David Kelley</span>, School of Engineering and Technology, Central Michigan University. This simulator is licensed under a <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License (CC BY 4.0)</a>: you may share and adapt it for any purpose, including in your own courses, as long as you give credit and link to the license.</p>
+</div></footer>
+
+<script src="../assets/spline-core.js?v=6"></script>
+<script>
+{
+const{knots,plane,grid,nearest,grabRadius}=SplineCore;
+const $=id=>document.getElementById(id),PI=Math.PI;
+// lengths in mm, volumes in ml; n is the number of control points, r + 1 points are locked to the neck radius (r = 0: only the end point, which is free)
+const SH={water:{k:3,n:8,r:1,rn:12,hn:22,hs:15,tv:500,P:[[27,0],[34,0],[34,30],[31,75],[34,115],[34,150],[12,170],[12,182]]},
+  wine:{k:3,n:8,r:2,rn:9.5,hn:45,hs:40,tv:750,P:[[32,0],[36.5,0],[36.5,40],[36.5,120],[36.5,200],[9.5,212],[9.5,235],[9.5,255]]},
+  vase:{k:3,n:7,r:0,rn:45,hn:0,hs:40,tv:1500,P:[[34,0],[44,0],[70,60],[66,130],[22,165],[26,205],[45,235]]},
+  glass:{k:3,n:5,r:0,rn:41,hn:0,hs:15,tv:350,P:[[26,0],[32,0],[31,40],[36,85],[41,125]]}};
+const cl=o=>JSON.parse(JSON.stringify(o));
+const S={sh:'water',...cl(SH.water),w:2,ma:2.5,keep:true,t:.55,u:'mm',vu:'ml',show:{pts:true,comb:false},snap:false,all:false};
+const UN={mm:1,cm:10,in:25.4},VU={ml:1,floz:29.5735295625,in3:16.387064},VN={ml:'ml',floz:'fl oz',in3:'in³'},KEYS=['sh','k','n','r','rn','hn','hs','tv','P','w','ma','keep','u','vu'];
+const HI=[];
+const save=()=>{HI.push(JSON.stringify(Object.fromEntries(KEYS.map(q=>[q,S[q]]))));if(HI.length>80)HI.shift()};
+const sb=s=>`<sub>${s}</sub>`;
+const nz=(v,d)=>{const s=v.toFixed(d).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');return /^-?0$/.test(s)?'0':s};
+const mn=s=>String(s).replace(/-/g,'−');
+const sig=v=>{const a=Math.abs(v);if(a<1e-12)return'0';if(a>=1e5||a<1e-3){const e=Math.floor(Math.log10(a)+1e-9),m=v/10**e;return mn(nz(m,2))+' × 10'+String(e).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻')}return mn(nz(v,a>=1000?0:a>=100?1:a>=10?2:3))};
+const nice=(v,up)=>{const p=10**Math.floor(Math.log10(v)+1e-9),a=[1,2,5,10].map(q=>q*p);return up?a.find(q=>q>=v*(1-1e-9)):a.filter(q=>q<=v*(1+1e-9)).pop()};
+const ev=(c,x)=>{let v=0;for(let i=c.length-1;i>=0;i--)v=v*x+c[i];return v};
+const dv=c=>c.length>1?c.slice(1).map((v,i)=>v*(i+1)):[0];
+
+const polyN=(U,p,j)=>{const m=U.length-1;let N=Array.from({length:m},(_,i)=>[i===j?1:0]);
+  const lin=(P,c0,c1)=>{const r=Array(P.length+1).fill(0);P.forEach((c,k)=>{r[k]+=c0*c;r[k+1]+=c1*c});return r};
+  const add=(a,b)=>{const r=Array(Math.max(a.length,b.length)).fill(0);a.forEach((c,k)=>r[k]+=c);b.forEach((c,k)=>r[k]+=c);return r};
+  for(let k=1;k<=p;k++){const M=[];for(let i=0;i<m-k;i++){const a=U[i+k]-U[i],b=U[i+k+1]-U[i+1];M.push(add(a?lin(N[i],-U[i]/a,1/a):[0],b?lin(N[i+1],U[i+k+1]/b,-1/b):[0]))}N=M}
+  return N};
+// spans of the basis: polynomials in τ, 0 to 1
+const basis=(k,n)=>{const U=knots(n-1,k,'clamped'),sp=[];for(let j=k;j<n;j++)if(U[j]<U[j+1]){const a=U[j],w=U[j+1]-a;sp.push({j,a,w,N:polyN(U.map(v=>(v-a)/w),k,j)})}return{U,sp}};
+const grev=(U,k,n)=>Array.from({length:n},(_,i)=>{let s=0;for(let q=1;q<=k;q++)s+=U[i+q];return s/k});
+const solve=(A,b)=>{const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
+    for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];if(f)for(let j=c;j<=n;j++)M[r][j]-=f*M[c][j]}}
+  const x=Array(n).fill(0);for(let i=n-1;i>=0;i--){let v=M[i][n];for(let j=i+1;j<n;j++)v-=M[i][j]*x[j];x[i]=v/M[i][i]}return x};
+const L=v=>v/UN[S.u];
+const dec=()=>Math.max(0,Math.min(9,6-Math.floor(Math.log10(L(C.Ht))+1e-9)));
+const vol=v=>{const q=v/VU[S.vu];return mn(nz(q,q>=1000?1:q>=100?1:2))+' '+VN[S.vu]};
+const len=v=>mn(nz(L(v),S.u==='mm'?1:S.u==='cm'?2:3))+' '+S.u;
+
+/* ---------- the body curve and its exact volume ---------- */
+const mul=(a,b)=>{const r=Array(a.length+b.length-1).fill(0);a.forEach((p,i)=>b.forEach((q,j)=>r[i+j]+=p*q));return r};
+const body=(k,n,P)=>{const{U,sp}=basis(k,n);return{U,sp:sp.map(s=>{const c=[0,1].map(d=>{const c=Array(k+1).fill(0);for(let i=s.j-k;i<=s.j;i++)for(let q=0;q<=k;q++)c[q]+=(s.N[i][q]||0)*P[i][d];return c});
+  const G=[0,...mul(mul(c[0],c[0]),dv(c[1])).map((v,i)=>PI*v/(i+1)/1000)];return{a:s.a,w:s.w,x:c[0],y:c[1],G,v:ev(G,1)}})}};
+// volume of liquid up to height yf, in ml
+const fillV=(sp,rn,Hb,Ht,yf)=>{let V=0;for(const s of sp){const y1=ev(s.y,1);if(yf>=y1){V+=s.v;continue}if(yf>ev(s.y,0)){let a=0,b=1;for(let i=0;i<60;i++){const m=(a+b)/2;if(ev(s.y,m)<yf)a=m;else b=m}V+=ev(s.G,(a+b)/2)}return V}
+  return V+PI*rn*rn*Math.max(0,Math.min(yf,Ht)-Hb)/1000};
+const locked=i=>S.r>0&&i>=S.n-1-S.r;
+const scaled=(mode,s)=>{const sx=mode==='h'?1:s,sy=mode==='w'?1:s,K=S.keep&&S.hn>0;return{P:S.P.map(([x,y],i)=>[x*(K&&(locked(i)||i===S.n-1)?1:sx),y*sy]),rn:S.rn*(K?1:sx),hn:S.hn*(K?1:sy),hs:S.hs*(K?1:sy)}};
+const volOf=o=>{const Hb=o.P.at(-1)[1],Ht=Hb+o.hn;return fillV(body(S.k,S.n,o.P).sp,o.rn,Hb,Ht,Ht-o.hs)};
+// the factor that makes the volume at the fill line equal the target
+const factor=mode=>{let a=.02,b=30;const f=s=>volOf(scaled(mode,s))-S.tv;if(f(a)>0||f(b)<0)return null;for(let i=0;i<70;i++){const m=Math.sqrt(a*b);if(f(m)<0)a=m;else b=m}return Math.sqrt(a*b)};
+let dirty=true,C=null;
+const M=32;
+const compute=()=>{const{U,sp}=body(S.k,S.n,S.P),Hb=S.P.at(-1)[1],Ht=Hb+S.hn;S.hs=Math.max(0,Math.min(S.hs,Ht));C={U,sp,Hb,Ht,yf:Ht-S.hs};
+  C.pts=sp.flatMap((s,q)=>Array.from({length:M+1},(_,i)=>at(s,i/M)).slice(q?1:0));
+  C.vf=fillV(sp,S.rn,Hb,Ht,C.yf);C.vb=fillV(sp,S.rn,Hb,Ht,Ht);
+  let A=PI*S.P[0][0]**2+2*PI*S.rn*S.hn;sp.forEach(s=>{const dx=dv(s.x),dy=dv(s.y),n=100;for(let i=0;i<=n;i++){const t=i/n;A+=(i%n?i%2?4:2:1)/(3*n)*2*PI*ev(s.x,t)*Math.hypot(ev(dx,t),ev(dy,t))}});C.A=A/100; // cm²
+  C.mx=Math.max(S.rn,...C.pts.map(q=>q.p[0]));C.wd=C.pts.reduce((m,q)=>q.p[0]>m[0]?q.p:m,[0,0]);C.fac={a:factor('a'),w:factor('w'),h:factor('h')};dirty=false};
+const at=(s,t)=>{const dx=dv(s.x),dy=dv(s.y),x1=ev(dx,t),y1=ev(dy,t),x2=ev(dv(dx),t),y2=ev(dv(dy),t),l=Math.hypot(x1,y1)||1e-12;return{p:[ev(s.x,t),ev(s.y,t)],n:[y1/l,-x1/l],k:l<1e-9?0:(x1*y2-y1*x2)/l**3}};
+const spanAt=t=>{let q=0;C.sp.forEach((s,i)=>{if(t>=s.a-1e-12)q=i});const s=C.sp[q];return{q,s,t:Math.min(1,(t-s.a)/s.w)}};
+// keep the shape when the degree or number of points changes: least squares on the same parameter
+const refit=(k,n)=>{const old=C.sp,src=t=>{let s=old[0];old.forEach(q=>{if(t>=q.a-1e-12)s=q});const u=(t-s.a)/s.w;return[ev(s.x,u),ev(s.y,u)]},{U,sp}=basis(k,n),flat=S.P[1][1]===0,Hb=C.Hb,rows=[];
+  sp.forEach(s=>{for(let i=0;i<=24;i++){const r=Array(n).fill(0);for(let j=s.j-k;j<=s.j;j++)r[j]=ev(s.N[j],i/24);rows.push([r,src(s.a+s.w*i/24),s.w*(i%24?1:.5)])}});
+  const fit=(d,fix)=>{const x=Array(n).fill(0),fr=[];for(let i=0;i<n;i++){const f=fix(i);if(f===null)fr.push(i);else x[i]=f}if(!fr.length)return x;
+    const A=fr.map(a=>fr.map(b=>rows.reduce((q,[r,,w])=>q+w*r[a]*r[b],0))),b=fr.map(a=>rows.reduce((q,[r,p,w])=>q+w*r[a]*(p[d]-r.reduce((z,v,i)=>z+v*x[i],0)),0)),s=solve(A,b);fr.forEach((i,q)=>x[i]=s[q]);return x};
+  const X=fit(0,i=>i===0?S.P[0][0]:i===n-1||S.r&&i>=n-1-S.r?S.rn:null),Y=fit(1,i=>i===0||i===1&&flat?0:i===n-1?Hb:null);
+  for(let i=1;i<n;i++)Y[i]=Math.min(Hb,Math.max(Y[i-1],Y[i]));S.k=k;S.n=n;S.P=X.map((x,i)=>[Math.max(0,x),Y[i]]);dirty=true};
+
+/* ---------- the section picture ---------- */
+let hold=null; // view kept still while a point is dragged
+const ZM=SplineCore.zoomer($('cv'),()=>drawC());
+const dP=(a,X,Y)=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('');
+const view=()=>{const H=hold?hold[0]:C.Ht,w=hold?hold[1]:Math.max(C.mx,...S.P.map(q=>q[0])),hw=Math.max(.25,w*1.16/H),m=plane($('cv'),{x0:-hw,x1:hw,y0:-.03,y1:1.05},ZM.z),c=L(H),Q=m.R;
+  const rm={...m,u:m.u/c,WX:x=>m.WX(x/c),WY:y=>m.WY(y/c),R:{x0:Q.x0*c,x1:Q.x1*c,y0:Q.y0*c,y1:Q.y1*c}};
+  return{rm,st:nice(30/rm.u,true),X:x=>m.WX(x/H),Y:y=>m.WY(y/H),iX:p=>(p-m.WX(0))/m.u*H,iY:p=>(m.WY(0)-p)/m.u*H,u:m.u/H,H}};
+const drawC=()=>{const{rm,st,X,Y,u,H}=view(),R=C.pts.map(q=>q.p),side=[...R,...(S.hn?[[S.rn,C.Ht]]:[])],full=dP([...side,...side.map(q=>[-q[0],q[1]]).reverse()],X,Y);
+  let h=grid(rm,'gcv',st)+`<defs><clipPath id="lq"><rect x="0" y="${Y(C.yf)}" width="4000" height="4000"/></clipPath></defs><path class="wall" d="${full}Z"/><path class="liq" clip-path="url(#lq)" d="${full}Z"/><line class="dsh" x1="${X(0)}" x2="${X(0)}" y1="${Y(0)}" y2="${Y(C.Ht)}"/>`;
+  h+=`<path class="out" d="${dP([[0,0],...side.map(q=>[-q[0],q[1]])],X,Y)}M${X(0)} ${Y(0)}H${X(R[0][0])}"/>`+(S.hn?`<path class="out" d="${dP([[S.rn,C.Hb],[S.rn,C.Ht]],X,Y)}"/>`:'');
+  if(S.show.comb){const mk=Math.max(...C.pts.filter(q=>q.p[1]>.12*C.Ht).map(q=>Math.abs(q.k)),1e-9/H),E=C.pts.map(q=>{const e=.15*H*Math.max(-1.25,Math.min(1.25,q.k/mk));return[q.p[0]+q.n[0]*e,q.p[1]+q.n[1]*e]});h+=`<path class="cmb" d="${C.pts.map((q,i)=>`M${X(q.p[0]).toFixed(1)} ${Y(q.p[1]).toFixed(1)}L${X(E[i][0]).toFixed(1)} ${Y(E[i][1]).toFixed(1)}`).join('')}${dP(E,X,Y)}"/>`}
+  h+=`<path class="cu" stroke="var(--s)" d="${dP(R,X,Y)}"/>`;
+  // fill line
+  const a=X(-C.mx)-16,b=X(C.mx)+16;h+=`<line class="fl" x1="${a}" x2="${b}" y1="${Y(C.yf)}" y2="${Y(C.yf)}" stroke-dasharray="7 4"/><text class="lbl" x="${a}" y="${Y(C.yf)-7}" style="fill:var(--acc)">${vol(C.vf)}</text>`;
+  C.sp.slice(1).forEach(s=>{h+=`<circle class="kd" cx="${X(ev(s.x,0))}" cy="${Y(ev(s.y,0))}" r="3.5"/>`});
+  const z=spanAt(S.t),o=at(z.s,z.t);
+  if(S.show.pts){h+=`<path class="cpg" d="${dP(S.P,X,Y)}"/>`;S.P.forEach((q,i)=>{const x=X(q[0]),y=Y(q[1]);h+=(locked(i)?`<circle class="lk0" cx="${x}" cy="${y}" r="6.5"/>`:`<circle class="cp" cx="${x}" cy="${y}" r="7.5" fill="var(--s)"/>`)+`<text class="lbl" x="${x+(i?12:-12)}" y="${y+(q[1]===0?-9:5)}" text-anchor="${i?'start':'end'}" style="fill:var(--s)">P<tspan baseline-shift="sub" font-size="10">${i}</tspan></text>`})}
+  h+=`<circle class="ct" cx="${X(o.p[0])}" cy="${Y(o.p[1])}" r="5"/>`;$('cv').innerHTML=h};
+
+/* ---------- the solid view ---------- */
+const draw3=()=>{const cv=$('d3'),W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;if(!W)return;cv.width=W*d;cv.height=H*d;const g=cv.getContext('2d');g.scale(d,d);
+  const b=$('ti').value*PI/180,cb=Math.cos(b),sb=Math.sin(b),st=Math.max(1,Math.round(C.pts.length/44)),pr=C.pts.filter((_,i)=>i%st===0||i===C.pts.length-1).map(q=>[...q.p,...q.n]);if(S.hn)pr.push([S.rn,C.Hb+.001,1,0],[S.rn,C.Ht,1,0]);
+  const u=Math.min((W-36)/(2*C.mx),(H-36)/(C.Ht*cb+2*C.mx*sb)),cx=W/2,cy=H/2+C.Ht*cb*u/2,N=56,Q=[],lt=[-.45,.55,.7],ll=Math.hypot(...lt);
+  const pj=(x,y,f)=>{const z=x*Math.sin(f);return[cx+x*Math.cos(f)*u,cy-(y*cb-z*sb)*u,z*cb+y*sb]};
+  for(let i=0;i<pr.length-1;i++)for(let j=0;j<N;j++){const f=2*PI*j/N,e=2*PI*(j+1)/N,m=(f+e)/2,A=pj(pr[i][0],pr[i][1],f),B=pj(pr[i][0],pr[i][1],e),D=pj(pr[i+1][0],pr[i+1][1],e),E=pj(pr[i+1][0],pr[i+1][1],f),nr=pr[i][2]+pr[i+1][2],ny=pr[i][3]+pr[i+1][3],nl=Math.hypot(nr,ny)||1;
+    const nx=nr*Math.cos(m)/nl,nz0=nr*Math.sin(m)/nl,nY=ny/nl*cb-nz0*sb,nZ=nz0*cb+ny/nl*sb,out=nZ>0,l=(nx*lt[0]+nY*lt[1]+nZ*lt[2])/ll*(out?1:-1);Q.push([(A[2]+B[2]+D[2]+E[2])/4,A,B,D,E,out,Math.max(0,l)])}
+  Q.sort((p,q)=>p[0]-q[0]);
+  Q.forEach(([,A,B,D,E,out,l])=>{const s=out?.42+.58*l:.3+.35*l,h=out?l**10*45:0;g.fillStyle=g.strokeStyle=`rgb(${Math.min(255,95*s*1.1+h)|0},${Math.min(255,150*s*1.1+h)|0},${Math.min(255,240*s*1.05+h)|0})`;g.lineWidth=.8;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.lineTo(D[0],D[1]);g.lineTo(E[0],E[1]);g.closePath();g.fill();g.stroke()})};
+
+/* ---------- capacity graph ---------- */
+const drawV=()=>{const sv=$('vg'),W=sv.clientWidth,H=sv.clientHeight,l=64,r=W-16,T=30,B=H-44,q=VU[S.vu],top=Math.max(C.vb,S.tv)*1.08/q,wd=L(C.Ht),X=v=>l+v/wd*(r-l),Y=v=>B-v/top*(B-T);let h='';
+  const sx=nice(wd/((r-l)/70),true),sy=nice(top/((B-T)/40),true);
+  for(let v=0;v<=wd*(1+1e-9);v+=sx)h+=`<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}"/><text class="ax" x="${X(v)}" y="${B+18}" text-anchor="middle">${nz(v,3)}</text>`;
+  for(let v=0;v<=top;v+=sy)h+=`<line class="gl" x1="${l}" x2="${r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${l-8}" y="${Y(v)+4}" text-anchor="end">${nz(v,3)}</text>`;
+  const P=Array.from({length:161},(_,i)=>{const y=C.Ht*i/160;return[L(y),fillV(C.sp,S.rn,C.Hb,C.Ht,y)/q]});
+  h+=`<text class="lbl" x="${l}" y="${T-12}" style="fill:var(--s)">Volume, ${VN[S.vu]}</text><text class="ax" x="${r}" y="${B+38}" text-anchor="end">Fill height, ${S.u}</text>`;
+  h+=`<line class="dsh" style="stroke:var(--a)" x1="${l}" x2="${r}" y1="${Y(S.tv/q)}" y2="${Y(S.tv/q)}"/><text class="lbl" x="${l+8}" y="${Y(S.tv/q)-7}" style="fill:var(--a)">Target</text>`;
+  h+=`<path class="cu" stroke="var(--s)" d="${dP(P,X,Y)}"/><line class="fl" x1="${X(L(C.yf))}" x2="${X(L(C.yf))}" y1="${T}" y2="${B}" stroke-dasharray="7 4"/><circle class="ct" cx="${X(L(C.yf))}" cy="${Y(C.vf/q)}" r="6"/>`;sv.innerHTML=h};
+
+/* ---------- side panel ---------- */
+const row=(a,b,c='')=>`<div class="${c}"><span>${a}</span><b>${b}</b></div>`;
+const PR=[['tv','Target capacity',20,5000,'v','p1'],['hs','Fill line below the rim',0,150,'l','p1'],['hb','Body height',30,500,'l','p2'],['rn','Neck radius',4,100,'l','p2'],['hn','Neck height',0,150,'l','p2'],['w','Wall thickness',.2,10,'t','p2']];
+['p1','p2'].forEach(b=>$(b).innerHTML=PR.filter(p=>p[5]===b).map(([k,l])=>`<label for="r_${k}" id="l_${k}"></label><input id="r_${k}" type="range"><input id="v_${k}" type="number" step="any" inputmode="decimal" aria-label="${l}, exact value">`).join(''));
+const get=k=>k==='hb'?S.P.at(-1)[1]:S[k];
+const put=(k,v)=>{if(k==='hb'){const f=v/get('hb');S.P=S.P.map(q=>[q[0],q[1]*f]);S.P.at(-1)[1]=v}else if(k==='rn'){S.rn=v;S.P=S.P.map((q,i)=>locked(i)||i===S.n-1?[v,q[1]]:q)}else S[k]=v};
+const lims=([k,,a,b,ty])=>ty==='v'?[a,b,{ml:5,floz:.5,in3:.5}[S.vu],VU[S.vu]]:[a,k==='hs'?Math.min(b,C?C.Ht:b):b,ty==='t'?{mm:.1,cm:.01,in:.005}[S.u]:{mm:1,cm:.1,in:.05}[S.u],UN[S.u]];
+const drawP=()=>PR.forEach(p=>{const k=p[0],[a,b,st,f]=lims(p),r=$('r_'+k),n=$('v_'+k);$('l_'+k).textContent=(k==='rn'&&!S.hn?'Rim radius':p[1])+', '+(p[4]==='v'?VN[S.vu]:S.u);r.min=0;r.max=nz(b/f,3);r.step=st;r.min=nz(Math.ceil(a/f/st-1e-9)*st,4);r.value=get(k)/f;if(document.activeElement!==n)n.value=nz(get(k)/f,p[4]==='v'?2:3)});
+let msg='';
+const drawS=()=>{const d=C.vf-S.tv,ok=Math.abs(d)<.0005*S.tv;
+  $('ca').innerHTML=row('Holds, up to the fill line',vol(C.vf))+row('Difference from the target',ok?'on target':`<span class="warn">${d>0?'+':''}${vol(d)}</span>`)+row('Holds, filled to the rim',vol(C.vb));
+  $('kn').setAttribute('aria-pressed',S.keep&&S.hn>0);$('kn').disabled=!S.hn;document.querySelectorAll('#fitb button').forEach(b=>b.disabled=ok||C.fac[b.dataset.v]===null);
+  const t=[];if(msg)t.push(msg);if(C.yf<C.Hb&&S.hn>0)t.push('The fill line is below the neck.');if(!ok&&Object.values(C.fac).some(v=>v===null))t.push('A gray button cannot reach the target with this neck.');$('nt').textContent=t.join(' ');
+  $('fi').innerHTML=row('Total inside height',len(C.Ht))+row('Widest inside diameter',len(2*C.mx))+row('Inside surface area',S.u==='in'?nz(C.A/6.4516,1)+' in²':nz(C.A,1)+' cm²')+row('Wall mass, about',nz(C.A*S.w/10*S.ma,1)+' g')};
+
+/* ---------- boxes ---------- */
+const drawB=()=>{const f=v=>v===null?'–':v.toFixed(4),K=S.keep&&S.hn>0,rat=S.tv/C.vf,z=spanAt(S.t).q;
+  $('vq').innerHTML=`<div class="st2"><div><p>Cut the liquid into thin disks. A disk at height y has radius x and thickness dy, so its volume is π x² dy. Add up all the disks. On a spline, dy = y′(τ) dτ, so each span gives</p>
+    <p class="eq">V = <span class="tm">π ∫ x(τ)² y′(τ) dτ,</span> <span class="tm">τ from 0 to 1</span></p>
+    <p>With degree ${S.k}, the function inside is a polynomial of degree ${3*S.k-1}. The straight neck is a cylinder: ${S.hn?`π × ${nz(L(S.rn),4)}² × ${nz(L(S.hn),4)} ${S.u}³ = ${vol(PI*S.rn**2*S.hn/1000)}`:'here its height is 0'}.</p></div>
+    <div class="tws"><table class="jt num"><tr><th>Part</th><th>Heights, ${S.u}</th><th>Volume</th></tr>${C.sp.map((s,i)=>`<tr${i===z?' class="on"':''}><td>Span ${i+1}</td><td>${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)}</td><td>${vol(s.v)}</td></tr>`).join('')}${S.hn?`<tr><td>Neck</td><td>${nz(L(C.Hb),2)} to ${nz(L(C.Ht),2)}</td><td>${vol(PI*S.rn**2*S.hn/1000)}</td></tr>`:''}<tr><td><b>Filled to the rim</b></td><td></td><td><b>${vol(C.vb)}</b></td></tr></table></div></div>`;
+  const pw={a:['Whole shape','radii and heights','cube root',1/3],w:['Widths','radii only','square root',1/2],h:['Heights','heights only','the ratio itself',1]};
+  $('sq').innerHTML=`<div class="st2"><div><p>This shape holds ${vol(C.vf)} and the target is ${vol(S.tv)}, so the volume must change by a factor of ${rat.toFixed(4)}. Volume uses the radius twice and the height once. If everything scales together, including the neck and the fill line, the scale factor is a root of that ratio.</p><p>${K?'The neck is kept, because it has to fit a standard cap. Only the body is scaled, so the page searches for a slightly different factor.':`${S.hn?'The neck scales with the body':'There is no straight neck to keep'}, so the two right-hand columns agree.`}</p></div>
+    <div class="tws"><table class="jt num"><tr><th>Scale</th><th>Rule</th><th>By the rule</th><th>Needed here</th></tr>${Object.entries(pw).map(([k,q])=>`<tr><td>${q[0]}: ${q[1]}</td><td style="font-family:inherit">${q[2]}</td><td>${(rat**q[3]).toFixed(4)}</td><td>${f(C.fac[k])}</td></tr>`).join('')}</table></div></div>`;
+  const ns=C.sp.length;$('tb').innerHTML=`<p>Degree ${S.k}, ${S.n} control points, ${ns===1?'one span, so it is a Bézier curve':ns+' spans'}. x is the radius and y the height, in ${S.u}.</p><div class="terms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 40px">${S.P.map((q,i)=>row(`P${sb(i)}${locked(i)?' <span class="z0">locked radius</span>':''}`,`(${nz(L(q[0]),4)}, ${nz(L(q[1]),4)})`)).join('')}</div><p class="kvv" style="margin:12px 0 0">U = [ ${C.U.map(v=>nz(v,4)).join(', ')} ]</p>`;
+  $('pu').textContent=$('eu').textContent=$('gu').textContent=S.u;$('nl').textContent=S.hn?`Add the neck as a line from (${nz(L(S.rn),4)}, ${nz(L(C.Hb),4)}) to (${nz(L(S.rn),4)}, ${nz(L(C.Ht),4)}).`:''};
+const COP=[];
+const cpb=(lab,aria,plain,html)=>{COP.push([plain,html]);return `<button data-copy="${COP.length-1}" aria-label="${aria}">${lab}</button>`};
+const poly=(c,md,dc)=>{let h='';c.forEach((v,q)=>{const a=nz(Math.abs(v),dc);if(a==='0')return;const s=v<0;h+=h?(s?' − ':' + '):s?'−':'';h+=md==='p'?a+(q?'*t'+(q>1?'^'+q:''):''):`<span class="tm">${a}${q?` ${md==='h'?'t':'τ'}${q>1?`<sup>${q}</sup>`:''}`:''}</span>`});return md==='p'?(h||'0').replace(/−/g,'-'):h||'0'};
+let eqKey='';
+const drawE=force=>{const cur=spanAt(S.t).q;if(!force&&String(cur)===eqKey)return;eqKey=String(cur);COP.length=0;$('qa').setAttribute('aria-pressed',S.all);const dc=dec();
+  const cell=(s,q)=>{const ln=(n,c)=>{const v=c.map(L);return`<div class="eqb"><p class="eq">${n}(τ) = ${poly(v,'d',dc)}</p>${cpb(`Copy ${n}(t)`,`Copy ${n}(t), span ${q+1}`,`${n}(t) = ${poly(v,'p',dc)}`,`<p>${n}(t) = ${poly(v,'h',dc)}</p>`)}</div>`};
+    return`<div class="pc${q===cur?' on':''}"><h4 style="margin-top:0">Span ${q+1} of ${C.sp.length}: height ${nz(L(ev(s.y,0)),2)} to ${nz(L(ev(s.y,1)),2)} ${S.u}</h4>${ln('x',s.x)}${ln('y',s.y)}</div>`};
+  $('eq').innerHTML=S.all?C.sp.map(cell).join(''):cell(C.sp[cur],cur)};
+
+/* ---------- downloads ---------- */
+const line3=q=>[...q.map(v=>nz(L(v),dec())),'0'].join(' ');
+const FILES={prof:()=>[`bottle-profile-${S.u}.asc`,C.sp.flatMap((s,q)=>Array.from({length:17},(_,i)=>line3(at(s,i/16).p)).slice(q?1:0))],ctrl:()=>[`bottle-control-points-degree${S.k}-${S.u}.asc`,S.P.map(line3)]};
+document.querySelectorAll('[data-dl]').forEach(b=>b.addEventListener('click',()=>{const[name,rows]=FILES[b.dataset.dl](),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/plain'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}));
+
+/* ---------- controls ---------- */
+const press=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
+const drawUI=()=>{press('dg',S.k);press('jn',S.r);$('sh').value=S.sh;$('cu').value=S.u;$('vu').value=S.vu;$('ma').value=S.ma;document.querySelectorAll('#so button').forEach(b=>b.setAttribute('aria-pressed',String(S.show[b.dataset.v])));
+  const lo=Math.max(S.k+1,4);if($('np').dataset.lo!==String(lo)){$('np').dataset.lo=lo;$('np').innerHTML=Array.from({length:13-lo},(_,i)=>`<option>${i+lo}</option>`).join('')}$('np').value=S.n;
+  $('gs').setAttribute('aria-pressed',S.snap);$('gs').textContent=S.snap?'Grid Snap On':'Grid Snap Off';$('un').disabled=!HI.length};
+const drawT=()=>{$('t').value=S.t;const z=spanAt(S.t),o=at(z.s,z.t);$('to').textContent=`u = ${nz(S.t,3)}, x = ${nz(L(o.p[0]),2)}, y = ${nz(L(o.p[1]),2)} ${S.u}`;drawC();drawE()};
+const draw=()=>{if(dirty)compute();drawUI();drawP();drawS();drawB();eqKey='';drawT();drawV();draw3()};
+const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)f(b.dataset.v)});
+const load=v=>{Object.assign(S,cl(SH[v]),{sh:v});dirty=true};
+const chg=f=>{save();msg='';f();dirty=true;draw()};
+$('sh').addEventListener('change',e=>chg(()=>load(e.target.value)));
+$('rl').addEventListener('click',()=>chg(()=>load(S.sh)));
+const join=r=>{S.r=r;S.P=S.P.map((q,i)=>i>=S.n-1-S.r?[S.rn,q[1]]:q)};
+pick('dg',v=>chg(()=>{const k=+v;if(S.r>k-1)S.r=k-1;refit(k,Math.max(S.n,k+1))}));
+pick('jn',v=>chg(()=>{const r=+v;if(S.k<r+1){S.r=Math.min(S.r,r);refit(r+1,Math.max(S.n,4))}join(r)}));
+$('np').addEventListener('change',e=>chg(()=>refit(S.k,+e.target.value)));
+$('cu').addEventListener('change',e=>chg(()=>S.u=e.target.value));
+$('vu').addEventListener('change',e=>chg(()=>S.vu=e.target.value));
+$('ma').addEventListener('change',e=>chg(()=>S.ma=+e.target.value));
+$('kn').addEventListener('click',()=>chg(()=>S.keep=!S.keep));
+pick('fitb',v=>{const s=C.fac[v];if(s===null)return;chg(()=>{Object.assign(S,scaled(v,s));msg=`Scaled ${{a:'the whole shape',w:'the widths',h:'the heights'}[v]} by ${s.toFixed(4)}${S.keep&&S.hn?', keeping the neck':''}.`})});
+pick('so',v=>{S.show[v]=!S.show[v];drawUI();drawC()});
+PR.forEach(p=>{const k=p[0];let sv=false;const set=(x,strict)=>{const[a,b,,f]=lims(p),v=x*f;if(!isFinite(v)||strict&&(v<a-1e-9||v>b+1e-9))return;if(!sv){save();sv=true}msg='';put(k,Math.max(a,Math.min(b,v)));dirty=true;draw()};
+  $('r_'+k).addEventListener('input',e=>set(+e.target.value));$('r_'+k).addEventListener('change',()=>sv=false);
+  $('v_'+k).addEventListener('input',e=>{if(e.target.value!=='')set(+e.target.value,true)});$('v_'+k).addEventListener('change',e=>{if(e.target.value!=='')set(+e.target.value);sv=false;e.target.value=nz(get(k)/lims(p)[3],3)})});
+$('gs').addEventListener('click',()=>{S.snap=!S.snap;drawUI()});
+const undo=()=>{if(!HI.length)return;Object.assign(S,JSON.parse(HI.pop()));msg='';dirty=true;draw()};
+$('un').addEventListener('click',undo);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();undo()}});
+$('qa').addEventListener('click',()=>{S.all=!S.all;drawE(true)});
+$('t').addEventListener('input',e=>{S.t=+e.target.value;drawT();drawB()});
+$('ti').addEventListener('input',draw3);
+
+/* dragging control points */
+let drag=null;
+const loc=e=>{const r=$('cv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const hit=(px,py,r)=>{if(!S.show.pts)return -1;const f=view();return nearest(S.P.map(q=>[f.X(q[0]),f.Y(q[1])]),px,py,r)};
+$('cv').addEventListener('pointerdown',e=>{if(e.button!==0)return;const[px,py]=loc(e),i=hit(px,py,grabRadius(e));if(i<0)return;e.preventDefault();const f=view();drag={i,ox:f.X(S.P[i][0])-px,oy:f.Y(S.P[i][1])-py,saved:false};hold=[C.Ht,Math.max(C.mx,...S.P.map(q=>q[0]))];$('cv').setPointerCapture(e.pointerId)});
+$('cv').addEventListener('touchstart',e=>{const t=e.touches[0],r=$('cv').getBoundingClientRect();if(hit(t.clientX-r.left,t.clientY-r.top,32)>=0)e.preventDefault()},{passive:false}); // a finger on a point drags it, elsewhere it scrolls the page
+$('cv').addEventListener('pointermove',e=>{const[px,py]=loc(e);if(!drag){const i=hit(px,py,16);$('cv').style.cursor=i<0?'default':i===0?'ew-resize':locked(i)?'ns-resize':'move';return}
+  if(!drag.saved){save();drag.saved=true}msg='';
+  const f=view(),i=drag.i,n=S.n,sn=v=>{if(!S.snap)return v;const g=f.st/2*UN[S.u];return Math.round(v/g)*g};let x=sn(f.iX(px+drag.ox)),y=sn(f.iY(py+drag.oy));
+  x=locked(i)?S.rn:Math.max(i===n-1?1:0,Math.min(500,x));y=i===0?0:Math.max(S.P[i-1][1]+(i===n-1?1:0),Math.min(i===n-1?900:S.P[i+1][1],y));
+  S.P=S.P.map((q,j)=>j===i?[x,y]:q);if(i===n-1&&!locked(i))S.rn=x;dirty=true;draw()});
+const drop=()=>{if(drag){drag=null;hold=null;draw()}};$('cv').addEventListener('pointerup',drop);$('cv').addEventListener('pointercancel',drop);
+
+/* copy buttons: plain text for equation boxes, and a formatted version for Word or Docs */
+const copy=async([text,html])=>{try{await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);return true}catch(e){}
+  let ok=false;const h=e=>{e.preventDefault();e.stopPropagation();e.clipboardData.setData('text/plain',text);e.clipboardData.setData('text/html',html);ok=true};
+  document.addEventListener('copy',h,true);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h,true);return ok};
+$('eq').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const lab=b.lab=b.lab||b.textContent;copy(COP[+b.dataset.copy]).then(ok=>{b.textContent=ok?'Copied':'Copy failed';clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=lab,1800)})});
+
+window.claude?.hot?.snapshot?.(()=>({...Object.fromEntries(KEYS.map(q=>[q,S[q]])),t:S.t,show:S.show,snap:S.snap,all:S.all}));
+const start=d=>{if(d&&Array.isArray(d.P)&&d.P.length===d.n)Object.assign(S,d);dirty=true;draw();const ro=new ResizeObserver(()=>{drawC();drawV();draw3()});['cv','vg','d3'].forEach(i=>ro.observe($(i)))};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<!--
+  Visitor counting with GoatCounter (free, no cookies, no consent banner needed).
+  It is ON, sending visits to https://kelle1ds.goatcounter.com. To switch it off, set GOATCOUNTER_CODE to ''.
+  It never runs on claude.ai, which blocks outside scripts anyway.
+-->
+<script>
+{
+const GOATCOUNTER_CODE='kelle1ds';
+if(GOATCOUNTER_CODE&&!/(^|\.)claude\.ai$|claudeusercontent/.test(location.hostname)&&location.protocol.startsWith('http')){
+  const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+  s.dataset.goatcounter=`https://${GOATCOUNTER_CODE}.goatcounter.com/count`;document.body.appendChild(s)}
+}
+</script>
+</body>
+</html>
