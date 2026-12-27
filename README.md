@@ -16,6 +16,7 @@ Free, interactive teaching tools for spline curves. Students drag control points
 | Applications: cam design | `cam/` | Plate cam with a roller follower: rise and return as B-splines joined to the dwells with C0 to C3 continuity, cubic, 3-4-5 and 4-5-6-7 polynomial motions as special cases, velocity, acceleration and jerk, pressure angle, undercutting, cam profile points (ASC) and pitch curve equations for CAD |
 | Applications: bottle design | `bottle/` | Bottle, vase or glass as a revolved B-spline or Bézier (degree 3 to 7) profile with a straight neck (G0 to G2 join): exact volume, fill line, scaling to a target capacity, surface area and wall mass, profile points (ASC) and span equations for CAD |
 | Applications: ergonomic handle | `handle/` | Tool handle from two palm curves and a finger curve (the screwdriver is mirrored about its long axis), as B-splines or Bézier curves of degree 3 to 7: G0 to G2 join at the palm swell, curvature comb, reflection stripes on a 3D view, girth and length sized to a hand, curve, control and section points (ASC) and equations for CAD |
+| Applications: car body side profile | `car/` | Hood, windshield, roof and rear as four joined B-splines or Bézier curves of degree 3 to 7: G0 to G2 at each join, curvature comb, reflection stripes on a 3D view, wheelbase, length, height, head room and rear slope, curve and control points (ASC) and equations for CAD |
 
 Each simulator ends with classroom exercises (answers hidden until opened) and an APA reference list.
 
@@ -67,8 +68,11 @@ bottle/
 handle/
   index.html          the ergonomic handle simulator
   og-image.png        its preview picture
+car/
+  index.html          the car body side profile simulator
+  og-image.png        its preview picture
 applications/
-  index.html          the Applications page: cards for the airfoil, the cam, the bottle and the handle
+  index.html          the Applications page: cards for the airfoil, the cam, the bottle, the handle and the car
 README.md             this file
 LICENSE.md            the license (CC BY 4.0)
 ```
@@ -88,7 +92,7 @@ The page addresses in the `<head>` of each `index.html` (canonical link and soci
    - Repository name: `spline-simulators`
    - Visibility: **Public**
    - Click **Create repository**.
-3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the fourteen folders `assets`, `parametric`, `bezier`, `bspline`, `bspline-equations`, `nurbs`, `continuity`, `surfaces`, `alignment`, `airfoil`, `cam`, `bottle`, `handle` and `applications`. Dragging the folders keeps their structure. Click **Commit changes**.
+3. On the new repository's page, click **uploading an existing file**. Drag in the **contents** of the `spline-site` folder: `index.html`, `og-image.png`, `README.md`, `LICENSE.md` and the fifteen folders `assets`, `parametric`, `bezier`, `bspline`, `bspline-equations`, `nurbs`, `continuity`, `surfaces`, `alignment`, `airfoil`, `cam`, `bottle`, `handle`, `car` and `applications`. Dragging the folders keeps their structure. Click **Commit changes**.
 4. Go to **Settings** → **Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **main** and folder **/ (root)**, and click **Save**.
 5. After a minute or two, the site is live at
    `https://kelle1ds.github.io/spline-simulators/`
